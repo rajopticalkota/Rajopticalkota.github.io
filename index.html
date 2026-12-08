@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
     <title>Raj Optical Kota - Official Online Eyewear Store</title>
+    <link rel="manifest" id="dynamicManifest">
     <style>
         :root { --primary: #0f172a; --accent: #2563eb; --success: #16a34a; --whatsapp: #25D366; --danger: #dc2626; --bg: #f1f5f9; }
         * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
@@ -57,6 +58,24 @@
         .admin-section.active { display: block; }
         .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; background: #f8fafc; gap: 10px; }
         .summary-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px; border-radius: 8px; margin: 12px 0; }
+        
+        /* Eye Power Table Styling */
+        .power-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 8px; margin-bottom: 12px; display: none; }
+        .power-table { width: 100%; border-collapse: collapse; margin-top: 8px; background: #fff; border-radius: 6px; overflow: hidden; }
+        .power-table th, .power-table td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-size: 12px; }
+        .power-table th { background: #1e3a8a; color: #fff; }
+        .power-table input { width: 100%; padding: 6px 4px; border: 1px solid #e2e8f0; border-radius: 4px; text-align: center; font-size: 13px; }
+
+        /* Coupon Box Styling */
+        .coupon-box { background: #fefce8; border: 1px dashed #eab308; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; }
+        .coupon-row { display: flex; gap: 8px; margin-top: 5px; }
+        .coupon-row input { flex: 1; text-transform: uppercase; font-weight: 700; }
+
+        /* UPI QR Box Styling */
+        .upi-box { background: #fff; border: 2px dashed #2563eb; border-radius: 10px; padding: 14px; text-align: center; margin: 12px 0; }
+        .upi-box img { width: 185px; height: 185px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px; background: #fff; margin: 8px auto; display: block; }
+        .upi-badge { background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 13px; display: inline-block; margin-top: 4px; }
+
         #loadingOverlay { text-align: center; padding: 30px; font-weight: 600; color: #2563eb; }
     </style>
 </head>
@@ -73,7 +92,7 @@
             </div>
         </div>
         <div class="nav-btns">
-            <a href="raj-optical.apk" download="RajOpticalKota.apk" class="btn-success" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">📲 Install App</a>
+            <button id="installAppBtn" class="btn-success" onclick="triggerInstallApp()">📲 Install App</button>
             <button class="btn-outline" onclick="openModal('ordersModal'); renderCustomerOrders();">📦 My Orders</button>
             <button class="btn-dark" onclick="openAdmin()">⚙ Admin</button>
         </div>
@@ -130,16 +149,71 @@
                 <select id="selLens" onchange="calculateTotal()"></select>
                 <div id="lensPreviewBox" style="margin-top:8px; font-size:13px; color:#1e40af;"></div>
             </div>
+
+            <!-- AUTOMATIC EYE POWER TABLE -->
+            <div id="eyePowerBox" class="power-box">
+                <label style="color:#1e3a8a; font-weight:700; font-size:13px;">3. Apna Eye Power Bharein (Right Eye / Left Eye):</label>
+                <table class="power-table">
+                    <thead>
+                        <tr>
+                            <th>Eye</th>
+                            <th>SPH</th>
+                            <th>CYL</th>
+                            <th>AXIS</th>
+                            <th>ADD</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Right (RE)</strong></td>
+                            <td><input type="text" id="reSph" placeholder="0.00"></td>
+                            <td><input type="text" id="reCyl" placeholder="0.00"></td>
+                            <td><input type="text" id="reAxis" placeholder="180"></td>
+                            <td><input type="text" id="reAdd" placeholder="+0.00"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Left (LE)</strong></td>
+                            <td><input type="text" id="leSph" placeholder="0.00"></td>
+                            <td><input type="text" id="leCyl" placeholder="0.00"></td>
+                            <td><input type="text" id="leAxis" placeholder="180"></td>
+                            <td><input type="text" id="leAdd" placeholder="+0.00"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="font-size:11px; color:#475569; margin-top:5px;">* Agar abhi number yaad nahi hai to khali chhod dein, WhatsApp par slip bhej sakte hain.</p>
+            </div>
+
             <div class="row-2">
                 <div class="form-group"><label>Customer Name *</label><input type="text" id="custName" placeholder="Poora Naam"></div>
                 <div class="form-group"><label>Mobile Number *</label><input type="tel" id="custPhone" placeholder="10-digit Number"></div>
             </div>
-            <div class="form-group"><label>Eye Power (RE / LE):</label><input type="text" id="custPower" placeholder="e.g. RE -1.50, LE -1.75"></div>
             <div class="form-group"><label>Full Delivery Address *</label><textarea id="custAddress" rows="2" placeholder="House No, City, State, Pincode"></textarea></div>
+
+            <!-- COUPON CODE BOX -->
+            <div class="coupon-box">
+                <label style="font-size:13px; font-weight:700; color:#854d0e;">🎟 Promo / Coupon Code Lagayein (20% OFF ke liye RAJ200):</label>
+                <div class="coupon-row">
+                    <input type="text" id="couponInput" placeholder="e.g. RAJ200" oninput="checkCouponAuto()">
+                    <button type="button" class="btn-dark" onclick="applyCoupon()">Apply</button>
+                </div>
+                <p id="couponMsg" style="font-size:12px; margin-top:5px; font-weight:600;"></p>
+            </div>
+
             <div class="summary-box">
+                <div id="priceBreakdown" style="font-size:13px; color:#334155; margin-bottom:4px;"></div>
                 <p><strong>Total Payable Amount:</strong> <span id="totalPriceDisplay" style="font-size:22px; color:var(--success); font-weight:800;">₹0</span></p>
                 <p style="font-size:12px; color:#166534;">✅ 2-Day Return Policy Shamil Hai (Manufacturer defect ya power mistake par)</p>
             </div>
+
+            <!-- AUTOMATIC UPI QR CODE -->
+            <div class="upi-box">
+                <h4 style="color:#0f172a; font-size:15px;">💳 Scan & Pay Online (Auto Amount QR)</h4>
+                <p style="font-size:12px; color:#475569;">PhonePe, Google Pay, Paytm se scan karein</p>
+                <img id="upiQrImage" src="" alt="UPI QR Code">
+                <div class="upi-badge">UPI ID: 7742280636-3@ybl</div>
+                <p style="font-size:11px; color:#16a34a; font-weight:600; margin-top:6px;">Payment karne ke baad niche button dabakar WhatsApp par screenshot bhejein</p>
+            </div>
+
             <button class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">📲 Confirm Order & WhatsApp par Bhejein</button>
         </div>
     </div>
@@ -158,11 +232,12 @@
         <div class="modal-content">
             <button class="close-btn" onclick="closeModal('appModal')">✕</button>
             <h2>📲 Raj Optical Kota App Install Karein</h2>
-            <p class="meta" style="margin-top:8px;">Is app ko apne phone mein install karein—jaise hi Admin naya frame ya offer dalega, aapko turant live dikhega:</p>
+            <p class="meta" style="margin-top:8px;">Apne phone mein direct App install karne ke liye niche diye gaye 1-step ko follow karein:</p>
             <ul style="margin: 15px 20px; line-height: 1.8; font-size: 14px;">
-                <li><strong>Android (Chrome):</strong> Upar 3 dots (⋮) par dabayein ➔ <b>"Add to Home screen"</b> ya <b>"Install app"</b> chunein.</li>
+                <li><strong>Android (Chrome):</strong> Browser ke upar right side mein 3 dots (⋮) par dabayein ➔ <b>"Add to Home screen"</b> ya <b>"Install app"</b> par click karein.</li>
                 <li><strong>iPhone (Safari):</strong> Niche Share button (⬆) dabayein ➔ <b>"Add to Home Screen"</b> chunein.</li>
             </ul>
+            <button class="btn-success" style="width:100%; margin-top:8px;" onclick="downloadOfflineAppFile()">📥 Direct Offline App File Save Karein</button>
         </div>
     </div>
 
@@ -239,6 +314,60 @@
         // PERMANENT LIVE FIREBASE DATABASE URL
         const DB_URL = "https://rajopticalkota-default-rtdb.firebaseio.com";
         const STORE_WHATSAPP = "917742280636";
+        const STORE_UPI_ID = "7742280636-3@ybl";
+
+        // Dynamic PWA Setup (Single-File Manifest + Service Worker for Instant Install)
+        let deferredPrompt = null;
+        (function setupPWA() {
+            const manifest = {
+                name: "Raj Optical Kota",
+                short_name: "Raj Optical",
+                start_url: window.location.href,
+                display: "standalone",
+                background_color: "#ffffff",
+                theme_color: "#0f172a",
+                icons: [
+                    { src: "https://via.placeholder.com/192/2563eb/ffffff?text=ROK", sizes: "192x192", type: "image/png" },
+                    { src: "https://via.placeholder.com/512/2563eb/ffffff?text=ROK", sizes: "512x512", type: "image/png" }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            document.getElementById('dynamicManifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+
+            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                const swCode = "self.addEventListener('fetch', function(e) {});";
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+        })();
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        async function triggerInstallApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                if (outcome === 'accepted') return;
+            }
+            // Instant Download fallback if browser doesn't trigger native prompt
+            downloadOfflineAppFile();
+            openModal('appModal');
+        }
+
+        function downloadOfflineAppFile() {
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: "text/html" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "RajOpticalKota-App.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
 
         let storeData = {
             pass: "2026",
@@ -272,6 +401,7 @@
         };
 
         let selectedFrame = null;
+        let isCouponApplied = false;
 
         async function loadCloudData() {
             try {
@@ -322,7 +452,6 @@
 
         window.onload = () => {
             loadCloudData();
-            // Auto-refresh live store every 25 seconds so customers see new items automatically
             setInterval(loadCloudData, 25000);
         };
 
@@ -409,6 +538,15 @@
             document.getElementById('buyFrameTitle').innerText = `Order: ${selectedFrame.model}`;
             document.getElementById('buyFrameDetails').innerText = `Colour: ${selectedFrame.color} | Size: ${selectedFrame.size} | Frame Price: ₹${selectedFrame.price}`;
             document.getElementById('selVision').value = "Frame Only";
+            
+            // Reset Coupon & Eye Power Inputs
+            isCouponApplied = false;
+            document.getElementById('couponInput').value = "";
+            document.getElementById('couponMsg').innerText = "";
+            ['reSph', 'reCyl', 'reAxis', 'reAdd', 'leSph', 'leCyl', 'leAxis', 'leAdd'].forEach(id => {
+                document.getElementById(id).value = "";
+            });
+
             updateLensDropdown();
             openModal('buyModal');
         }
@@ -416,52 +554,127 @@
         function updateLensDropdown() {
             const vType = document.getElementById('selVision').value;
             const box = document.getElementById('lensSelectBox');
+            const powerBox = document.getElementById('eyePowerBox');
             const sel = document.getElementById('selLens');
-            if (vType === "Frame Only") { box.style.display = "none"; }
-            else {
+            
+            if (vType === "Frame Only") { 
+                box.style.display = "none"; 
+                powerBox.style.display = "none";
+            } else {
                 box.style.display = "block";
+                powerBox.style.display = "block";
                 const matching = (storeData.lenses || []).filter(l => l.vision === vType);
                 sel.innerHTML = matching.length ? matching.map(l => `<option value="${l.id}">${l.brand} - ${l.feature} (+₹${l.price})</option>`).join('') : `<option value="">Available nahi hai</option>`;
             }
             calculateTotal();
         }
 
-        function calculateTotal() {
-            let total = Number(selectedFrame.price);
+        function checkCouponAuto() {
+            const code = document.getElementById('couponInput').value.trim().toUpperCase();
+            if (code === "RAJ200") {
+                applyCoupon();
+            } else if (isCouponApplied) {
+                isCouponApplied = false;
+                document.getElementById('couponMsg').innerText = "";
+                calculateTotal();
+            }
+        }
+
+        function applyCoupon() {
+            const code = document.getElementById('couponInput').value.trim().toUpperCase();
+            const msg = document.getElementById('couponMsg');
+            if (code === "RAJ200") {
+                isCouponApplied = true;
+                msg.style.color = "#16a34a";
+                msg.innerText = "🎉 Badhai ho! RAJ200 code se 20% Discount lag gaya hai!";
+            } else {
+                isCouponApplied = false;
+                msg.style.color = "#dc2626";
+                msg.innerText = "❌ Galat Coupon Code! 20% OFF ke liye RAJ200 dalein.";
+            }
+            calculateTotal();
+        }
+
+        function getBillDetails() {
+            let subtotal = Number(selectedFrame.price);
             const vType = document.getElementById('selVision').value;
+            let lens = null;
+            if (vType !== "Frame Only") {
+                lens = (storeData.lenses || []).find(l => l.id === Number(document.getElementById('selLens').value));
+                if (lens) subtotal += Number(lens.price);
+            }
+            const discount = isCouponApplied ? Math.round(subtotal * 0.20) : 0;
+            const finalTotal = subtotal - discount;
+            return { subtotal, discount, finalTotal, lens };
+        }
+
+        function calculateTotal() {
+            const { subtotal, discount, finalTotal, lens } = getBillDetails();
             const preview = document.getElementById('lensPreviewBox');
             preview.innerHTML = "";
-            if (vType !== "Frame Only") {
-                const lens = (storeData.lenses || []).find(l => l.id === Number(document.getElementById('selLens').value));
-                if (lens) {
-                    total += Number(lens.price);
-                    preview.innerHTML = `Selected: <b>${lens.brand} (${lens.vision})</b> - ${lens.feature}` + (lens.img ? `<br><img src="${lens.img}" style="height:55px; margin-top:5px; border-radius:6px;">` : "");
-                }
+            if (lens) {
+                preview.innerHTML = `Selected: <b>${lens.brand} (${lens.vision})</b> - ${lens.feature}` + (lens.img ? `<br><img src="${lens.img}" style="height:55px; margin-top:5px; border-radius:6px;">` : "");
             }
-            document.getElementById('totalPriceDisplay').innerText = `₹${total}`;
+
+            const breakdown = document.getElementById('priceBreakdown');
+            if (isCouponApplied) {
+                breakdown.innerHTML = `Original Bill: <s>₹${subtotal}</s> | <span style="color:#16a34a; font-weight:700;">RAJ200 Discount (20%): -₹${discount}</span>`;
+            } else {
+                breakdown.innerHTML = "";
+            }
+
+            document.getElementById('totalPriceDisplay').innerText = `₹${finalTotal}`;
+            
+            // Update Automatic UPI QR Code with Discounted Final Amount
+            const upiLink = `upi://pay?pa=${STORE_UPI_ID}&pn=Raj%20Optical%20Kota&am=${finalTotal}&cu=INR`;
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiLink)}`;
+            document.getElementById('upiQrImage').src = qrApiUrl;
+        }
+
+        function getFormattedPower() {
+            const vType = document.getElementById('selVision').value;
+            if (vType === "Frame Only") return "Only Frame (No Power)";
+
+            const reS = document.getElementById('reSph').value.trim() || "0.00";
+            const reC = document.getElementById('reCyl').value.trim() || "0.00";
+            const reA = document.getElementById('reAxis').value.trim() || "-";
+            const reAd = document.getElementById('reAdd').value.trim() || "-";
+
+            const leS = document.getElementById('leSph').value.trim() || "0.00";
+            const leC = document.getElementById('leCyl').value.trim() || "0.00";
+            const leA = document.getElementById('leAxis').value.trim() || "-";
+            const leAd = document.getElementById('leAdd').value.trim() || "-";
+
+            const isAllEmpty = [reS, reC, leS, leC].every(v => v === "0.00") && [reA, reAd, leA, leAd].every(v => v === "-");
+            if (isAllEmpty) return "WhatsApp par slip bhejenge";
+
+            return `RE [SPH:${reS}, CYL:${reC}, AXIS:${reA}, ADD:${reAd}] | LE [SPH:${leS}, CYL:${leC}, AXIS:${leA}, ADD:${leAd}]`;
         }
 
         async function placeOrder() {
             const name = document.getElementById('custName').value.trim();
             const phone = document.getElementById('custPhone').value.trim();
             const address = document.getElementById('custAddress').value.trim();
-            const power = document.getElementById('custPower').value.trim() || "WhatsApp par bhejenge";
             if (!name || !phone || !address) return alert("Naam, Mobile aur Address bharein!");
-            const vType = document.getElementById('selVision').value;
-            const lens = vType !== "Frame Only" ? (storeData.lenses || []).find(l => l.id === Number(document.getElementById('selLens').value)) : null;
-            const total = Number(selectedFrame.price) + (lens ? Number(lens.price) : 0);
+            
+            const { subtotal, discount, finalTotal, lens } = getBillDetails();
+            const power = getFormattedPower();
+            const couponText = isCouponApplied ? `RAJ200 (-₹${discount})` : "None";
+
             const order = {
                 orderId: "ROK" + Math.floor(100000 + Math.random() * 900000),
                 date: new Date().toLocaleDateString('hi-IN'),
                 frame: `${selectedFrame.model} (${selectedFrame.color}, ${selectedFrame.size})`,
                 lens: lens ? `${lens.brand} - ${lens.vision} (${lens.feature})` : "Only Frame",
-                power, customer: `${name} (${phone})`, address, total, status: "Order Placed"
+                power, customer: `${name} (${phone})`, address,
+                coupon: couponText, total: finalTotal, status: "Order Placed"
             };
             if (!storeData.orders) storeData.orders = [];
             storeData.orders.unshift(order);
             await saveCloudData();
             closeModal('buyModal');
-            const waText = `*NEW ORDER - RAJ OPTICAL KOTA*%0A*Order ID:* ${order.orderId}%0A*Customer:* ${name} (${phone})%0A*Frame:* ${order.frame}%0A*Lens:* ${order.lens}%0A*Power:* ${power}%0A*Address:* ${address}%0A*Total:* ₹${total}`;
+            
+            const waText = `*NEW ORDER - RAJ OPTICAL KOTA*%0A*Order ID:* ${order.orderId}%0A*Customer:* ${name} (${phone})%0A*Frame:* ${order.frame}%0A*Lens:* ${order.lens}%0A*Eye Power:* ${power}%0A*Address:* ${address}%0A*Coupon:* ${couponText}%0A*Final Payable:* ₹${finalTotal}%0A*UPI ID:* ${STORE_UPI_ID}`;
             window.open(`https://wa.me/${STORE_WHATSAPP}?text=${waText}`, '_blank');
         }
 
@@ -562,7 +775,7 @@
 
         function renderAdminOrders() {
             const ords = storeData.orders || [];
-            document.getElementById('adminOrdersList').innerHTML = ords.length ? ords.map((o, idx) => `<div class="list-item" style="flex-direction:column; align-items:flex-start;"><strong>${o.orderId} - ${o.customer}</strong><p style="font-size:13px;">Frame: ${o.frame} | Lens: ${o.lens} | Power: ${o.power} | Address: ${o.address} | Total: ₹${o.total} (${o.status})</p><button class="btn-success" onclick="markDelivered(${idx})">Mark Delivered</button></div>`).join('') : "<p>Koi order nahi hai.</p>";
+            document.getElementById('adminOrdersList').innerHTML = ords.length ? ords.map((o, idx) => `<div class="list-item" style="flex-direction:column; align-items:flex-start;"><strong>${o.orderId} - ${o.customer}</strong><p style="font-size:13px;">Frame: ${o.frame} | Lens: ${o.lens}<br><b>Power:</b> ${o.power}<br>Address: ${o.address} | Coupon: ${o.coupon || 'None'} | Total: ₹${o.total} (${o.status})</p><button class="btn-success" onclick="markDelivered(${idx})">Mark Delivered</button></div>`).join('') : "<p>Koi order nahi hai.</p>";
         }
 
         async function markDelivered(idx) {
