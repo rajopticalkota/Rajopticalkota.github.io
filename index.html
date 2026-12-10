@@ -1,825 +1,1159 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0f172a">
-    <title>Raj Optical Kota - Official Online Eyewear Store</title>
-    <link rel="manifest" id="dynamicManifest">
-    <style>
-        :root { --primary: #0f172a; --accent: #2563eb; --success: #16a34a; --whatsapp: #25D366; --danger: #dc2626; --bg: #f1f5f9; }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
-        body { background: var(--bg); color: #1e293b; padding-bottom: 60px; }
-        .top-banner { background: linear-gradient(90deg, #1e3a8a, #2563eb); color: #fff; text-align: center; padding: 10px 15px; font-size: 14px; font-weight: 600; }
-        .policy-bar { background: #fef08a; color: #854d0e; text-align: center; padding: 9px 15px; font-size: 13px; font-weight: 700; border-bottom: 2px solid #fde047; }
-        header { background: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 100; }
-        .brand { display: flex; align-items: center; gap: 12px; }
-        .brand img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #eff6ff; }
-        .brand h1 { font-size: 20px; color: var(--primary); }
-        .brand p { font-size: 12px; color: #475569; margin-top: 2px; }
-        .live-badge { display: inline-flex; align-items: center; gap: 5px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; margin-top: 4px; }
-        .live-dot { width: 7px; height: 7px; background: #16a34a; border-radius: 50%; display: inline-block; }
-        .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-        button { cursor: pointer; border: none; border-radius: 7px; padding: 9px 14px; font-weight: 600; font-size: 13px; transition: 0.2s; }
-        .btn-primary { background: var(--accent); color: #fff; }
-        .btn-dark { background: var(--primary); color: #fff; }
-        .btn-success { background: var(--success); color: #fff; }
-        .btn-wa { background: var(--whatsapp); color: #fff; font-size: 15px; }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #334155; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 15px; }
-        .ad-banner { background: #0f172a; color: #fff; border-radius: 12px; padding: 15px; margin-top: 15px; display: none; text-align: center; }
-        .ad-banner h3 { font-size: 15px; margin-bottom: 8px; color: #93c5fd; }
-        .ad-banner video { width: 100%; max-width: 650px; max-height: 340px; border-radius: 8px; background: #000; }
-        .filters { background: #fff; padding: 12px; border-radius: 10px; margin: 15px 0; display: flex; flex-wrap: wrap; gap: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
-        .filters select, .filters input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-size: 13px; flex: 1; min-width: 140px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 10px; }
-        .card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06); display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #e2e8f0; }
-        .card-media { position: relative; height: 240px; background: #e2e8f0; overflow: hidden; }
-        .card-media img, .card-media video { width: 100%; height: 100%; object-fit: cover; }
-        .thumb-row { display: flex; gap: 6px; padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; overflow-x: auto; }
-        .thumb-row img, .thumb-row span { width: 46px; height: 46px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid transparent; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #0f172a; color: #fff; font-size: 11px; font-weight: bold; }
-        .thumb-row img.active, .thumb-row span.active { border-color: var(--accent); }
-        .card-body { padding: 14px; }
-        .badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: 700; margin-bottom: 6px; }
-        .price { font-size: 21px; font-weight: 800; color: var(--success); margin: 6px 0; }
-        .meta { font-size: 13px; color: #475569; line-height: 1.5; }
-        .policy-tag { display: inline-block; margin-top: 6px; font-size: 11px; color: #854d0e; background: #fef9c3; padding: 3px 7px; border-radius: 4px; font-weight: 600; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); z-index: 1000; overflow-y: auto; padding: 15px; }
-        .modal-content { background: #fff; max-width: 720px; margin: 15px auto; border-radius: 14px; padding: 22px; position: relative; }
-        .close-btn { position: absolute; right: 15px; top: 15px; background: #e2e8f0; color: #0f172a; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; }
-        .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin: 12px 0 16px; }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
-        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        @media (max-width: 550px) { .row-2 { grid-template-columns: 1fr; } }
-        .admin-section { display: none; }
-        .admin-section.active { display: block; }
-        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; background: #f8fafc; gap: 10px; }
-        .summary-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px; border-radius: 8px; margin: 12px 0; }
-        
-        /* Eye Power Table Styling */
-        .power-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 8px; margin-bottom: 12px; display: none; }
-        .power-table { width: 100%; border-collapse: collapse; margin-top: 8px; background: #fff; border-radius: 6px; overflow: hidden; }
-        .power-table th, .power-table td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-size: 12px; }
-        .power-table th { background: #1e3a8a; color: #fff; }
-        .power-table input { width: 100%; padding: 6px 4px; border: 1px solid #e2e8f0; border-radius: 4px; text-align: center; font-size: 13px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raj Optical Kota - Official Eyewear Store</title>
+<style>
+  :root {
+    --primary: #0b3c5d;
+    --secondary: #1d6fa5;
+    --accent: #f39c12;
+    --success: #27ae60;
+    --danger: #e74c3c;
+    --light: #f4f7f6;
+    --dark: #2c3e50;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: var(--light); color: var(--dark); padding-bottom: 60px; }
 
-        /* Coupon Box Styling */
-        .coupon-box { background: #fefce8; border: 1px dashed #eab308; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; }
-        .coupon-row { display: flex; gap: 8px; margin-top: 5px; }
-        .coupon-row input { flex: 1; text-transform: uppercase; font-weight: 700; }
+  /* Header & Navigation */
+  header {
+    background: var(--primary); color: #fff; padding: 12px 16px;
+    position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .brand-box { display: flex; align-items: center; gap: 10px; }
+  .brand-box img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid var(--accent); }
+  .brand-title h1 { font-size: 19px; }
+  .brand-title p { font-size: 11px; color: #ddd; }
+  .nav-tabs { display: flex; gap: 6px; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 8px; }
+  .nav-btn {
+    flex: 1; padding: 8px; border: none; border-radius: 6px; background: rgba(255,255,255,0.12);
+    color: #fff; font-weight: bold; font-size: 13px; cursor: pointer;
+  }
+  .nav-btn.active { background: var(--accent); color: #000; }
 
-        /* UPI QR Box Styling */
-        .upi-box { background: #fff; border: 2px dashed #2563eb; border-radius: 10px; padding: 14px; text-align: center; margin: 12px 0; }
-        .upi-box img { width: 185px; height: 185px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px; background: #fff; margin: 8px auto; display: block; }
-        .upi-badge { background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 13px; display: inline-block; margin-top: 4px; }
+  /* Sections */
+  .view-section { display: none; padding: 14px; max-width: 1200px; margin: auto; }
+  .view-section.active { display: block; }
 
-        #loadingOverlay { text-align: center; padding: 30px; font-weight: 600; color: #2563eb; }
-    </style>
+  /* Search & Filter Bar */
+  .search-box { margin-bottom: 10px; }
+  .search-box input {
+    width: 100%; padding: 10px 14px; border: 1px solid #ccc; border-radius: 8px;
+    font-size: 14px; background: #fff;
+  }
+  .filter-bar { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 12px; margin-bottom: 6px; }
+  .filter-btn {
+    padding: 6px 14px; border: 1px solid var(--secondary); border-radius: 20px;
+    background: #fff; color: var(--secondary); font-size: 13px; white-space: nowrap; cursor: pointer;
+  }
+  .filter-btn.active { background: var(--secondary); color: #fff; font-weight: bold; }
+
+  /* Product Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; }
+  .card {
+    background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08); display: flex; flex-direction: column;
+    content-visibility: auto; contain-intrinsic-size: 360px;
+  }
+  .media-box { position: relative; width: 100%; height: 220px; background: #eef2f5; }
+  .media-box img, .media-box video { width: 100%; height: 100%; object-fit: cover; }
+  .badge-type {
+    position: absolute; top: 10px; left: 10px; background: rgba(11,60,93,0.9);
+    color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;
+  }
+  .badge-stock {
+    position: absolute; top: 10px; right: 10px; background: var(--success);
+    color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;
+  }
+  .badge-stock.out { background: var(--danger); }
+  .thumb-strip {
+    display: flex; gap: 5px; padding: 6px 10px; background: #fafafa; overflow-x: auto; border-bottom: 1px solid #eee;
+  }
+  .thumb-strip img, .thumb-strip .vid-thumb {
+    width: 42px; height: 42px; object-fit: cover; border-radius: 4px; cursor: pointer;
+    border: 2px solid transparent; flex-shrink: 0;
+  }
+  .thumb-strip img.active-thumb, .thumb-strip .vid-thumb.active-thumb { border-color: var(--accent); }
+  .vid-thumb {
+    background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold;
+  }
+  .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .card-title { font-size: 16px; font-weight: bold; color: var(--primary); margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: #555; margin-bottom: 8px; }
+  .card-price { font-size: 18px; font-weight: bold; color: var(--success); margin-bottom: 10px; }
+  .btn-select {
+    width: 100%; padding: 10px; background: var(--primary); color: #fff;
+    border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px;
+  }
+  .btn-load-more {
+    display: block; width: 100%; max-width: 340px; margin: 20px auto; padding: 12px;
+    background: var(--secondary); color: #fff; border: none; border-radius: 8px;
+    font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+
+  /* Dashboard Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat-card { background: #fff; padding: 12px; border-radius: 8px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .stat-card h3 { font-size: 20px; color: var(--primary); }
+  .stat-card p { font-size: 12px; color: #666; }
+
+  /* Admin Tabs & Forms */
+  .admin-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .subtab-btn {
+    padding: 8px 12px; border: 1px solid var(--primary); border-radius: 6px;
+    background: #fff; color: var(--primary); font-weight: bold; font-size: 12px; cursor: pointer;
+  }
+  .subtab-btn.active { background: var(--primary); color: #fff; }
+  .admin-panel { display: none; background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .admin-panel.active { display: block; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px;
+  }
+  .btn-primary {
+    width: 100%; padding: 11px; background: var(--success); color: #fff;
+    border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+
+  /* Manage List Cards */
+  .list-item {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 8px; background: #fafafa;
+  }
+  .stock-box { width: 65px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; text-align: center; }
+  .btn-del { background: var(--danger); color: #fff; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+
+  /* Modals */
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+    z-index: 2000; overflow-y: auto; padding: 14px;
+  }
+  .modal-content {
+    background: #fff; max-width: 650px; margin: 15px auto; border-radius: 12px;
+    padding: 18px; position: relative; box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+  }
+  .close-btn { position: absolute; top: 10px; right: 15px; font-size: 26px; font-weight: bold; cursor: pointer; color: #666; }
+
+  /* Lens Cards inside Order Modal */
+  .lens-card {
+    border: 2px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 8px; cursor: pointer;
+  }
+  .lens-card.selected { border-color: var(--success); background: #eafaf1; }
+  .lens-media { display: flex; gap: 6px; margin-top: 6px; overflow-x: auto; }
+  .lens-media img, .lens-media video { width: 70px; height: 55px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; }
+
+  /* UPI & Invoice */
+  .upi-box { background: #f3e5f5; border: 1px solid #ce93d8; padding: 12px; border-radius: 8px; margin: 12px 0; text-align: center; }
+  .btn-upi {
+    display: inline-block; width: 100%; background: #5f259f; color: #fff; padding: 11px;
+    border-radius: 6px; text-decoration: none; font-weight: bold; margin-top: 8px;
+  }
+  .btn-wa {
+    width: 100%; background: #25D366; color: #fff; border: none; padding: 11px;
+    border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 8px;
+  }
+
+  @media print {
+    body * { visibility: hidden; }
+    #invoiceModal, #invoiceModal * { visibility: visible; }
+    #invoiceModal { position: absolute; left: 0; top: 0; width: 100%; background: #fff; }
+    .no-print { display: none !important; }
+  }
+</style>
 </head>
 <body>
-    <div class="top-banner">🎉 SPECIAL OFFER: Blue Cut Lens sirf ₹399 mein! | 🚚 All India FREE Home Delivery | 🎟 Code: RAJ200 (20% OFF)</div>
-    <div class="policy-bar">🔄 2-Day Return Policy: Manufacturer defect ya Power mistake par 100% replacement/return! | 📞 Kota Store: 7742280636</div>
-    <header>
-        <div class="brand">
-            <img id="storeLogo" src="https://via.placeholder.com/100/2563eb/ffffff?text=ROK" alt="Raj Optical Kota">
-            <div>
-                <h1>RAJ OPTICAL KOTA</h1>
-                <p>📍 A-111, Kishorpura, Kota, Rajasthan | 📞 7742280636</p>
-                <div class="live-badge"><span class="live-dot"></span> <span id="syncStatusText">Live Cloud Connected</span></div>
-            </div>
-        </div>
-        <div class="nav-btns">
-            <button id="installAppBtn" class="btn-success" onclick="triggerInstallApp()">📲 Install App</button>
-            <button class="btn-outline" onclick="openModal('ordersModal'); renderCustomerOrders();">📦 My Orders</button>
-            <button class="btn-dark" onclick="openAdmin()">⚙ Admin</button>
-        </div>
-    </header>
-    <div class="container">
-        <div id="storeAdContainer" class="ad-banner">
-            <h3>🎬 Raj Optical Kota - Special Offer & Collection Video</h3>
-            <video id="storeAdVideo" controls></video>
-        </div>
-        <div class="filters">
-            <select id="filterCat" onchange="renderProducts()">
-                <option value="All">All Eyewear (Men/Women/Kids)</option>
-                <option value="Men">👨 Men</option>
-                <option value="Women">👩 Women</option>
-                <option value="Kids">🧒 Kids</option>
-            </select>
-            <select id="filterType" onchange="renderProducts()">
-                <option value="All">All Frame Types</option>
-                <option value="Full Frame">Full Frame</option>
-                <option value="Half Frame">Half Frame</option>
-                <option value="Rimless">Rimless</option>
-                <option value="Supra Frame">Supra Frame</option>
-            </select>
-            <select id="filterSize" onchange="renderProducts()">
-                <option value="All">All Sizes (S / M / L)</option>
-                <option value="Small">Small</option>
-                <option value="Medium">Medium</option>
-                <option value="Large">Large</option>
-            </select>
-            <input type="text" id="searchBox" placeholder="🔍 Model No. ya Colour search karein..." onkeyup="renderProducts()">
-        </div>
-        <h2>👓 All Eyewear Collection</h2>
-        <div id="loadingOverlay">⏳ Live Store Load Ho Raha Hai...</div>
-        <div id="productGrid" class="grid"></div>
+
+<header>
+  <div class="top-bar">
+    <div class="brand-box">
+      <img id="headerLogo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230b3c5d'/><text x='50' y='62' font-size='34' font-weight='bold' fill='%23f39c12' text-anchor='middle'>ROK</text></svg>" alt="Logo">
+      <div class="brand-title">
+        <h1>Raj Optical Kota</h1>
+        <p>A-111, Kishorpura, Kota | Call &amp; WhatsApp: 7742280636</p>
+      </div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-btn active" onclick="switchMainView('storeView', this)">👓 Store</button>
+    <button class="nav-btn" onclick="switchMainView('ordersView', this)">📦 My Orders</button>
+    <button class="nav-btn" onclick="openAdminGate()">⚙️ Admin</button>
+  </div>
+</header>
+
+<!-- 1. STORE VIEW -->
+<div id="storeView" class="view-section active">
+  <div class="search-box">
+    <input type="text" id="storeSearchInput" placeholder="🔍 Search frames by name, style, or details..." oninput="resetAndRenderStore()">
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFrameFilter('All', this)">All Frames</button>
+    <button class="filter-btn" onclick="setFrameFilter('Full Frame', this)">Full Frame</button>
+    <button class="filter-btn" onclick="setFrameFilter('Half Frame', this)">Half Frame</button>
+    <button class="filter-btn" onclick="setFrameFilter('Rimless', this)">Rimless</button>
+    <button class="filter-btn" onclick="setFrameFilter('Round', this)">Round</button>
+  </div>
+  <div id="loadingText" style="text-align:center; padding:12px; font-weight:bold; color:var(--secondary);">Syncing Live Store...</div>
+  <div id="storeGrid" class="grid"></div>
+  <button id="loadMoreBtn" class="btn-load-more" style="display:none;" onclick="loadMoreFrames()">Load More Frames ↓</button>
+</div>
+
+<!-- 2. MY ORDERS & TRACKING VIEW -->
+<div id="ordersView" class="view-section">
+  <div style="background:#fff; padding:16px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+    <h3 style="color:var(--primary); margin-bottom:10px;">My Orders &amp; Live Status</h3>
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <input type="tel" id="trackPhoneInput" placeholder="Enter your Mobile Number to track orders" style="flex:1; padding:9px; border:1px solid #ccc; border-radius:6px;">
+      <button onclick="trackCustomerOrders()" style="padding:9px 16px; background:var(--primary); color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Track</button>
+    </div>
+    <div id="customerOrdersList"></div>
+  </div>
+</div>
+
+<!-- 3. ADMIN VIEW -->
+<div id="adminView" class="view-section">
+  <div class="stats-grid">
+    <div class="stat-card"><h3 id="statFrames">0</h3><p>Total Frames</p></div>
+    <div class="stat-card"><h3 id="statLenses">0</h3><p>Lens Options</p></div>
+    <div class="stat-card"><h3 id="statOrders">0</h3><p>Total Orders</p></div>
+  </div>
+
+  <div class="admin-subtabs">
+    <button class="subtab-btn active" onclick="switchAdminSubtab('panelFrames', this)">Frames &amp; Listing</button>
+    <button class="subtab-btn" onclick="switchAdminSubtab('panelLenses', this)">Lens Brands &amp; Listing</button>
+    <button class="subtab-btn" onclick="switchAdminSubtab('panelOrders', this)">Customer Orders</button>
+    <button class="subtab-btn" onclick="switchAdminSubtab('panelSettings', this)">⚙️ Logo &amp; Password</button>
+  </div>
+
+  <!-- Admin Panel 1: Frames -->
+  <div id="panelFrames" class="admin-panel active">
+    <h3 style="margin-bottom:12px; color:var(--primary);">Add New Frame (4 to 5 HD Photos + 1 Video)</h3>
+    <div class="form-group">
+      <label>1. Frame Title *</label>
+      <input type="text" id="fTitle" placeholder="e.g. Premium Titanium Full Frame">
+    </div>
+    <div class="form-group">
+      <label>2. Frame Category / Type *</label>
+      <select id="fCategory">
+        <option value="Full Frame">Full Frame</option>
+        <option value="Half Frame">Half Frame</option>
+        <option value="Rimless">Rimless</option>
+        <option value="Round">Round</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>3. Frame Price (₹ Frame Only) *</label>
+      <input type="number" id="fPrice" placeholder="e.g. 999">
+    </div>
+    <div class="form-group">
+      <label>4. Available Stock Quantity *</label>
+      <input type="number" id="fStock" value="10" placeholder="e.g. 10">
+    </div>
+    <div class="form-group">
+      <label>5. Frame Details &amp; Specifications (Optional)</label>
+      <textarea id="fDetails" rows="2" placeholder="Size, Material, Color, Weight..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>6. Upload 4 to 5 HD Frame Photos (Select multiple at once) *</label>
+      <input type="file" id="fPhotos" accept="image/*" multiple>
+    </div>
+    <div class="form-group">
+      <label>7. Upload 1 HD Ad Video (Optional)</label>
+      <input type="file" id="fVideo" accept="video/*">
+    </div>
+    <button class="btn-primary" id="btnPublishFrame" onclick="publishFrame()">Publish Frame Live</button>
+
+    <h3 style="margin:20px 0 10px; color:var(--primary);">Manage Store Frames (Stock &amp; Delete)</h3>
+    <input type="text" id="adminFrameSearch" placeholder="🔍 Search frames in admin..." oninput="renderAdminFrameList()" style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;">
+    <div id="adminFrameList"></div>
+  </div>
+
+  <!-- Admin Panel 2: Lenses -->
+  <div id="panelLenses" class="admin-panel">
+    <h3 style="margin-bottom:12px; color:var(--primary);">Add Lens Option (2-3 Photos + 1 Video)</h3>
+    <div class="form-group">
+      <label>Lens Category *</label>
+      <select id="lType">
+        <option value="Single Vision">Single Vision</option>
+        <option value="Bifocal">Bifocal</option>
+        <option value="Progressive">Progressive</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Lens Brand *</label>
+      <select id="lBrand">
+        <option value="Essilor">Essilor</option>
+        <option value="Crizal">Crizal</option>
+        <option value="Zeiss">Zeiss</option>
+        <option value="Nova">Nova</option>
+        <option value="Kodak">Kodak</option>
+        <option value="AR Smart Blue Cut">AR Smart Blue Cut</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Lens Index *</label>
+      <input type="text" id="lIndex" placeholder="e.g. 1.56, 1.60, 1.67, 1.74">
+    </div>
+    <div class="form-group">
+      <label>Lens Price (₹) *</label>
+      <input type="number" id="lPrice" placeholder="e.g. 1200">
+    </div>
+    <div class="form-group">
+      <label>Lens Features &amp; Details *</label>
+      <textarea id="lFeatures" rows="2" placeholder="Anti-Glare, Blue Cut, Scratch Resistant, UV Protection..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Upload 2 to 3 Lens Photos (Select multiple at once)</label>
+      <input type="file" id="lPhotos" accept="image/*" multiple>
+    </div>
+    <div class="form-group">
+      <label>Upload 1 Lens Ad Video (Optional)</label>
+      <input type="file" id="lVideo" accept="video/*">
+    </div>
+    <button class="btn-primary" id="btnPublishLens" onclick="publishLens()">Save &amp; Publish Lens Option</button>
+
+    <h3 style="margin:20px 0 10px; color:var(--primary);">Existing Lens Options</h3>
+    <div id="adminLensList"></div>
+  </div>
+
+  <!-- Admin Panel 3: Orders -->
+  <div id="panelOrders" class="admin-panel">
+    <h3 style="margin-bottom:12px; color:var(--primary);">Manage Customer Orders</h3>
+    <div id="adminOrdersList"></div>
+  </div>
+
+  <!-- Admin Panel 4: Logo & Password -->
+  <div id="panelSettings" class="admin-panel">
+    <h3 style="margin-bottom:12px; color:var(--primary);">Store Logo &amp; Password Settings</h3>
+    <div class="form-group">
+      <label>Upload Store Logo</label>
+      <input type="file" id="logoFileInput" accept="image/*">
+      <button class="btn-primary" style="margin-top:8px;" onclick="saveNewLogo()">Update Store Logo</button>
+    </div>
+    <hr style="margin:18px 0;">
+    <div class="form-group">
+      <label>Change Admin Password (Current Default: 2026)</label>
+      <input type="text" id="newPasswordInput" placeholder="Enter new admin password">
+      <button class="btn-primary" style="margin-top:8px; background:var(--secondary);" onclick="saveNewPassword()">Change Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER ORDER & LENS MODAL -->
+<div id="orderModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal('orderModal')">&times;</span>
+    <h2 id="mFrameTitle" style="color:var(--primary); margin-bottom:4px;"></h2>
+    <div style="font-weight:bold; color:var(--success); margin-bottom:8px;">Frame Price: ₹ <span id="mFramePrice">0</span></div>
+
+    <div id="mFrameDetailsBox" style="background:#f8f9fa; padding:8px; border-radius:6px; margin-bottom:12px; display:none;">
+      <strong style="font-size:13px;">Frame Details &amp; Specifications:</strong>
+      <p id="mFrameDetailsText" style="font-size:13px; color:#444; margin-top:2px;"></p>
     </div>
 
-    <!-- BUY MODAL -->
-    <div id="buyModal" class="modal">
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeModal('buyModal')">✕</button>
-            <h2 id="buyFrameTitle">Frame & Lens Order Karein</h2>
-            <p id="buyFrameDetails" class="meta" style="margin-top:4px;"></p>
-            <div class="form-group" style="margin-top:10px;">
-                <label>1. Vision Type Chunein (Single Vision / Bifocal / Progressive):</label>
-                <select id="selVision" onchange="updateLensDropdown()">
-                    <option value="Frame Only">Only Frame (Bina Lens ke)</option>
-                    <option value="Single Vision">Single Vision (Dur ya Paas ke liye)</option>
-                    <option value="Bifocal">Bifocal (Kryptok / D-Seg)</option>
-                    <option value="Progressive">Progressive (No-Line Multifocal)</option>
-                </select>
-            </div>
-            <div class="form-group" id="lensSelectBox" style="display:none;">
-                <label>2. Branded Lens Chunein (Essilor, Crizal, Zeiss, Nova, Kodak):</label>
-                <select id="selLens" onchange="calculateTotal()"></select>
-                <div id="lensPreviewBox" style="margin-top:8px; font-size:13px; color:#1e40af;"></div>
-            </div>
+    <h4 style="margin-bottom:6px;">Select Your Lens Package:</h4>
+    <div class="form-group">
+      <select id="mLensFilter" onchange="renderOrderLenses()">
+        <option value="All">All Lens Types (Single Vision / Bifocal / Progressive)</option>
+        <option value="Single Vision">Single Vision</option>
+        <option value="Bifocal">Bifocal</option>
+        <option value="Progressive">Progressive</option>
+      </select>
+    </div>
+    <div id="mLensList" style="max-height:240px; overflow-y:auto; margin-bottom:12px;"></div>
 
-            <!-- AUTOMATIC EYE POWER TABLE -->
-            <div id="eyePowerBox" class="power-box">
-                <label style="color:#1e3a8a; font-weight:700; font-size:13px;">3. Apna Eye Power Bharein (Right Eye / Left Eye):</label>
-                <table class="power-table">
-                    <thead>
-                        <tr>
-                            <th>Eye</th>
-                            <th>SPH</th>
-                            <th>CYL</th>
-                            <th>AXIS</th>
-                            <th>ADD</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Right (RE)</strong></td>
-                            <td><input type="text" id="reSph" placeholder="0.00"></td>
-                            <td><input type="text" id="reCyl" placeholder="0.00"></td>
-                            <td><input type="text" id="reAxis" placeholder="180"></td>
-                            <td><input type="text" id="reAdd" placeholder="+0.00"></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Left (LE)</strong></td>
-                            <td><input type="text" id="leSph" placeholder="0.00"></td>
-                            <td><input type="text" id="leCyl" placeholder="0.00"></td>
-                            <td><input type="text" id="leAxis" placeholder="180"></td>
-                            <td><input type="text" id="leAdd" placeholder="+0.00"></td>
-                        </tr>
-                    </tbody>
-                </table>
-                <p style="font-size:11px; color:#475569; margin-top:5px;">* Agar abhi number yaad nahi hai to khali chhod dein, WhatsApp par slip bhej sakte hain.</p>
-            </div>
-
-            <div class="row-2">
-                <div class="form-group"><label>Customer Name *</label><input type="text" id="custName" placeholder="Poora Naam"></div>
-                <div class="form-group"><label>Mobile Number *</label><input type="tel" id="custPhone" placeholder="10-digit Number"></div>
-            </div>
-            <div class="form-group"><label>Full Delivery Address *</label><textarea id="custAddress" rows="2" placeholder="House No, City, State, Pincode"></textarea></div>
-
-            <!-- COUPON CODE BOX -->
-            <div class="coupon-box">
-                <label style="font-size:13px; font-weight:700; color:#854d0e;">🎟 Promo / Coupon Code Lagayein (20% OFF ke liye RAJ200):</label>
-                <div class="coupon-row">
-                    <input type="text" id="couponInput" placeholder="e.g. RAJ200" oninput="checkCouponAuto()">
-                    <button type="button" class="btn-dark" onclick="applyCoupon()">Apply</button>
-                </div>
-                <p id="couponMsg" style="font-size:12px; margin-top:5px; font-weight:600;"></p>
-            </div>
-
-            <div class="summary-box">
-                <div id="priceBreakdown" style="font-size:13px; color:#334155; margin-bottom:4px;"></div>
-                <p><strong>Total Payable Amount:</strong> <span id="totalPriceDisplay" style="font-size:22px; color:var(--success); font-weight:800;">₹0</span></p>
-                <p style="font-size:12px; color:#166534;">✅ 2-Day Return Policy Shamil Hai (Manufacturer defect ya power mistake par)</p>
-            </div>
-
-            <!-- AUTOMATIC UPI QR CODE -->
-            <div class="upi-box">
-                <h4 style="color:#0f172a; font-size:15px;">💳 Scan & Pay Online (Auto Amount QR)</h4>
-                <p style="font-size:12px; color:#475569;">PhonePe, Google Pay, Paytm se scan karein</p>
-                <img id="upiQrImage" src="" alt="UPI QR Code">
-                <div class="upi-badge">UPI ID: 7742280636-3@ybl</div>
-                <p style="font-size:11px; color:#16a34a; font-weight:600; margin-top:6px;">Payment karne ke baad niche button dabakar WhatsApp par screenshot bhejein</p>
-            </div>
-
-            <button class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">📲 Confirm Order & WhatsApp par Bhejein</button>
-        </div>
+    <div id="mLensFeaturesBox" style="background:#eef7ff; padding:8px; border-radius:6px; margin-bottom:12px; display:none;">
+      <strong style="font-size:13px;">Lens Features &amp; Details:</strong>
+      <p id="mLensFeaturesText" style="font-size:13px; color:#333; margin-top:2px;"></p>
     </div>
 
-    <!-- ORDERS MODAL -->
-    <div id="ordersModal" class="modal">
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeModal('ordersModal')">✕</button>
-            <h2>📦 Aapke Orders & Status</h2>
-            <div id="customerOrdersList" style="margin-top:15px;"></div>
-        </div>
+    <h3 style="margin-bottom:10px; color:var(--primary);">Complete Your Order (Total Payable: ₹ <span id="mTotalPayable">0</span>)</h3>
+    <div class="form-group"><input type="text" id="oName" placeholder="Full Name *"></div>
+    <div class="form-group"><input type="tel" id="oPhone" placeholder="Mobile / WhatsApp Number *"></div>
+    <div class="form-group"><input type="text" id="oPower" placeholder="Eye Power / Prescription (Optional)"></div>
+    <div class="form-group"><input type="text" id="oAddress" placeholder="Complete Delivery Address *"></div>
+
+    <div class="upi-box">
+      <strong>Instant Online UPI Payment (Total: ₹ <span id="mUpiAmount">0</span>)</strong>
+      <p style="font-size:12px; margin-top:4px;">Tap below to open PhonePe, Google Pay, or Paytm directly with the exact total amount:<br><strong>UPI ID: 7742280636-3@ybl</strong></p>
+      <a id="upiDirectBtn" href="#" onclick="updateUpiHref()" class="btn-upi">Pay Now via PhonePe / GPay / Paytm</a>
     </div>
 
-    <!-- APP MODAL -->
-    <div id="appModal" class="modal">
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeModal('appModal')">✕</button>
-            <h2>📲 Raj Optical Kota App Install Karein</h2>
-            <p class="meta" style="margin-top:8px;">Apne phone mein direct App install karne ke liye niche diye gaye 1-step ko follow karein:</p>
-            <ul style="margin: 15px 20px; line-height: 1.8; font-size: 14px;">
-                <li><strong>Android (Chrome):</strong> Browser ke upar right side mein 3 dots (⋮) par dabayein ➔ <b>"Add to Home screen"</b> ya <b>"Install app"</b> par click karein.</li>
-                <li><strong>iPhone (Safari):</strong> Niche Share button (⬆) dabayein ➔ <b>"Add to Home Screen"</b> chunein.</li>
-            </ul>
-            <button class="btn-success" style="width:100%; margin-top:8px;" onclick="downloadOfflineAppFile()">📥 Direct Offline App File Save Karein</button>
-        </div>
+    <button class="btn-wa" onclick="confirmAndPlaceOrder()">Confirm &amp; Place Order</button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div id="passModal" class="modal">
+  <div class="modal-content" style="max-width:360px;">
+    <span class="close-btn" onclick="closeModal('passModal')">&times;</span>
+    <h3 style="margin-bottom:12px; color:var(--primary);">Admin Login</h3>
+    <div class="form-group">
+      <input type="password" id="adminPassField" placeholder="Enter Password (2026)">
     </div>
+    <button class="btn-primary" onclick="checkAdminPass()">Login</button>
+  </div>
+</div>
 
-    <!-- ADMIN MODAL -->
-    <div id="adminModal" class="modal">
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeModal('adminModal')">✕</button>
-            <h2>⚙ Raj Optical Kota - Live Admin Panel</h2>
-            <div class="tabs">
-                <button class="btn-primary" onclick="switchTab('tabFrames')">+ Add Frame (4 Photos)</button>
-                <button class="btn-outline" onclick="switchTab('tabManageFrames'); renderAdminFrames();">Manage Frames</button>
-                <button class="btn-outline" onclick="switchTab('tabLenses'); renderAdminLenses();">Branded Lenses</button>
-                <button class="btn-outline" onclick="switchTab('tabOrders'); renderAdminOrders();">All Orders</button>
-                <button class="btn-outline" onclick="switchTab('tabSettings')">🖼 Logo, Video & Password</button>
-            </div>
-
-            <div id="tabFrames" class="admin-section active">
-                <h3>Naya Frame Live Karein (Up to 4 HD Photos + Video)</h3>
-                <div class="row-2" style="margin-top:10px;">
-                    <div class="form-group"><label>Frame Model Number *</label><input type="text" id="fModel" placeholder="e.g. ROK-2026-GLD"></div>
-                    <div class="form-group"><label>Frame Price (₹) *</label><input type="number" id="fPrice" placeholder="e.g. 999"></div>
-                </div>
-                <div class="row-2">
-                    <div class="form-group"><label>Frame Colour *</label><input type="text" id="fColor" placeholder="e.g. Black Gold"></div>
-                    <div class="form-group"><label>Size</label><select id="fSize"><option value="Small">Small</option><option value="Medium" selected>Medium</option><option value="Large">Large</option></select></div>
-                </div>
-                <div class="row-2">
-                    <div class="form-group"><label>Category</label><select id="fCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option></select></div>
-                    <div class="form-group"><label>Frame Type</label><select id="fType"><option value="Full Frame">Full Frame</option><option value="Half Frame">Half Frame</option><option value="Rimless">Rimless</option><option value="Supra Frame">Supra Frame</option></select></div>
-                </div>
-                <div class="row-2">
-                    <div class="form-group"><label>Photo 1 (Main HD) *</label><input type="file" id="fImg1" accept="image/*"></div>
-                    <div class="form-group"><label>Photo 2 (Side Angle)</label><input type="file" id="fImg2" accept="image/*"></div>
-                    <div class="form-group"><label>Photo 3 (Close-up)</label><input type="file" id="fImg3" accept="image/*"></div>
-                    <div class="form-group"><label>Photo 4 (Extra View)</label><input type="file" id="fImg4" accept="image/*"></div>
-                </div>
-                <div class="form-group"><label>Product Video (MP4 - Optional, Max 8MB)</label><input type="file" id="fVideo" accept="video/*"></div>
-                <button id="uploadFrameBtn" class="btn-success" style="width:100%; padding:12px;" onclick="addFrame()">🚀 Upload & Sabhi Customers ko Live Karein</button>
-            </div>
-
-            <div id="tabManageFrames" class="admin-section"><h3>Live Frames List</h3><div id="adminFramesList" style="margin-top:10px;"></div></div>
-
-            <div id="tabLenses" class="admin-section">
-                <h3>Branded Lens Add Karein</h3>
-                <div class="row-2" style="margin-top:10px;">
-                    <div class="form-group"><label>Lens Brand *</label><select id="lBrand"><option value="Essilor">Essilor</option><option value="Crizal">Crizal</option><option value="Zeiss">Zeiss</option><option value="Nova">Nova</option><option value="Kodak">Kodak</option><option value="Raj Optical Special">Raj Optical Special</option></select></div>
-                    <div class="form-group"><label>Vision Type *</label><select id="lVision"><option value="Single Vision">Single Vision</option><option value="Bifocal">Bifocal</option><option value="Progressive">Progressive</option></select></div>
-                </div>
-                <div class="row-2">
-                    <div class="form-group"><label>Lens Feature & Index *</label><input type="text" id="lFeature" placeholder="e.g. Blue Cut (1.56)"></div>
-                    <div class="form-group"><label>Lens Price (₹) *</label><input type="number" id="lPrice" placeholder="e.g. 699"></div>
-                </div>
-                <div class="form-group"><label>Lens Photo (1 Photo - Optional)</label><input type="file" id="lImg" accept="image/*"></div>
-                <button class="btn-primary" style="width:100%; padding:10px;" onclick="addLens()">+ Lens Live Karein</button>
-                <hr style="margin:15px 0;"><div id="adminLensesList"></div>
-            </div>
-
-            <div id="tabOrders" class="admin-section"><h3>Customer Orders (Live)</h3><div id="adminOrdersList" style="margin-top:10px;"></div></div>
-
-            <div id="tabSettings" class="admin-section">
-                <h3>🖼 Store Logo Change Karein (Sabhi Customers ko dikhega)</h3>
-                <div class="form-group"><input type="file" id="logoInput" accept="image/*"><button class="btn-primary" style="margin-top:8px;" onclick="updateLogo()">Save & Update Logo Live</button></div>
-                <hr style="margin:15px 0;">
-                <h3>🎬 Home Page Store Ad Video Upload Karein (Max 8MB)</h3>
-                <div class="form-group"><input type="file" id="adVideoInput" accept="video/*"><div style="margin-top:8px; display:flex; gap:8px;"><button class="btn-success" onclick="updateAdVideo()">Upload Ad Video Live</button><button class="btn-danger" onclick="removeAdVideo()">Remove Video</button></div></div>
-                <hr style="margin:15px 0;">
-                <h3>🔐 Admin Password Change Karein</h3>
-                <div class="row-2"><div class="form-group"><input type="password" id="newPass" placeholder="Naya Password"></div><button class="btn-dark" style="height:39px;" onclick="changePassword()">Update Password</button></div>
-            </div>
-        </div>
+<!-- TAX INVOICE MODAL -->
+<div id="invoiceModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn no-print" onclick="closeModal('invoiceModal')">&times;</span>
+    <div style="text-align:center; border-bottom:2px solid var(--primary); padding-bottom:10px; margin-bottom:14px;">
+      <h2 style="color:var(--primary);">RAJ OPTICAL KOTA</h2>
+      <p style="font-size:12px;">A-111, Kishorpura, Kota, Rajasthan | Phone: +91 7742280636</p>
+      <h4 style="margin-top:6px; background:#eee; padding:4px;">TAX INVOICE / CUSTOMER RECEIPT</h4>
     </div>
+    <div id="invoiceBody" style="font-size:14px; line-height:1.7;"></div>
+    <p style="text-align:center; margin-top:16px; font-weight:bold; color:var(--primary);">Thank you for shopping with Raj Optical Kota!</p>
+    <button class="btn-primary no-print" style="margin-top:14px;" onclick="window.print()">Download / Print Invoice (PDF)</button>
+  </div>
+</div>
 
-    <script>
-        // PERMANENT LIVE FIREBASE DATABASE URL
-        const DB_URL = "https://rajopticalkota-default-rtdb.firebaseio.com";
-        const STORE_WHATSAPP = "917742280636";
-        const STORE_UPI_ID = "7742280636-3@ybl";
+<script>
+  const DB_URL = "https://rajopticalkota-default-rtdb.firebaseio.com";
+  const UPI_ID = "7742280636-3@ybl";
+  const SHOP_WA = "917742280636";
+  const PAGE_SIZE = 24;
 
-        // Dynamic PWA Setup (Single-File Manifest + Service Worker for Instant Install)
-        let deferredPrompt = null;
-        (function setupPWA() {
-            const manifest = {
-                name: "Raj Optical Kota",
-                short_name: "Raj Optical",
-                start_url: window.location.href,
-                display: "standalone",
-                background_color: "#ffffff",
-                theme_color: "#0f172a",
-                icons: [
-                    { src: "https://via.placeholder.com/192/2563eb/ffffff?text=ROK", sizes: "192x192", type: "image/png" },
-                    { src: "https://via.placeholder.com/512/2563eb/ffffff?text=ROK", sizes: "512x512", type: "image/png" }
-                ]
-            };
-            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-            document.getElementById('dynamicManifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+  let framesDB = {};
+  let lensesDB = {};
+  let ordersDB = {};
+  let appConfig = { password: "2026", logo: "" };
+  let activeCategory = "All";
+  let visibleCount = PAGE_SIZE;
+  let currentFrame = null;
+  let currentLens = null;
 
-            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-                const swCode = "self.addEventListener('fetch', function(e) {});";
-                const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-            }
-        })();
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
+  // IndexedDB Instant Cache Engine (For 1000+ Products & 200+ Videos Zero-Lag Opening)
+  const CacheDB = {
+    open() {
+      return new Promise((res, rej) => {
+        const req = indexedDB.open("ROK_UltraFastCache", 1);
+        req.onupgradeneeded = (e) => e.target.result.createObjectStore("kv");
+        req.onsuccess = (e) => res(e.target.result);
+        req.onerror = rej;
+      });
+    },
+    async get(key) {
+      try {
+        const db = await this.open();
+        return new Promise((res) => {
+          const tx = db.transaction("kv", "readonly");
+          const req = tx.objectStore("kv").get(key);
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => res(null);
         });
+      } catch (e) { return null; }
+    },
+    async set(key, val) {
+      try {
+        const db = await this.open();
+        const tx = db.transaction("kv", "readwrite");
+        tx.objectStore("kv").put(val, key);
+      } catch (e) {}
+    }
+  };
 
-        async function triggerInstallApp() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                deferredPrompt = null;
-                if (outcome === 'accepted') return;
-            }
-            // Instant Download fallback if browser doesn't trigger native prompt
-            downloadOfflineAppFile();
-            openModal('appModal');
+  window.onload = async () => {
+    // 1. Instant Load from Local Cache in < 50ms
+    const cached = await CacheDB.get("store_snapshot");
+    if (cached) {
+      framesDB = cached.frames || {};
+      lensesDB = cached.lenses || {};
+      ordersDB = cached.orders || {};
+      if (cached.settings) {
+        if (cached.settings.password) appConfig.password = cached.settings.password;
+        if (cached.settings.logo) {
+          appConfig.logo = cached.settings.logo;
+          document.getElementById("headerLogo").src = cached.settings.logo;
         }
+      }
+      document.getElementById("loadingText").style.display = "none";
+      updateStats();
+      resetAndRenderStore();
+    }
 
-        function downloadOfflineAppFile() {
-            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-            const blob = new Blob([htmlContent], { type: "text/html" });
-            const a = document.createElement("a");
-            a.href = URL.createObjectURL(blob);
-            a.download = "RajOpticalKota-App.html";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+    // 2. Background Live Cloud Sync
+    await loadSettings();
+    await syncAllData();
+  };
+
+  async function loadSettings() {
+    try {
+      const res = await fetch(`${DB_URL}/settings.json`);
+      const data = await res.json();
+      if (data) {
+        if (data.password) appConfig.password = data.password;
+        if (data.logo) {
+          appConfig.logo = data.logo;
+          document.getElementById("headerLogo").src = data.logo;
         }
+      }
+    } catch (e) {}
+  }
 
-        let storeData = {
-            pass: "2026",
-            logo: "",
-            adVideo: "",
-            frames: [
-                {
-                    id: 101,
-                    model: "ROK-2026-PRO",
-                    color: "Matte Black",
-                    size: "Medium",
-                    price: 799,
-                    cat: "Men",
-                    type: "Full Frame",
-                    photos: [
-                        "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=700",
-                        "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=700"
-                    ],
-                    video: ""
-                }
-            ],
-            lenses: [
-                { id: 1, brand: "Raj Optical Special", vision: "Single Vision", feature: "Blue Cut Lens Offer (1.56)", price: 399, img: "" },
-                { id: 2, brand: "Crizal", vision: "Single Vision", feature: "Prevencia Blue Cut (1.56)", price: 1499, img: "" },
-                { id: 3, brand: "Essilor", vision: "Bifocal", feature: "Kryptok Hard Coat (1.50)", price: 999, img: "" },
-                { id: 4, brand: "Zeiss", vision: "Progressive", feature: "SmartLife Progressive (1.60)", price: 3499, img: "" },
-                { id: 5, brand: "Nova", vision: "Single Vision", feature: "Drive & Night Blue Cut (1.56)", price: 899, img: "" },
-                { id: 6, brand: "Kodak", vision: "Progressive", feature: "Easy2 Digital Multifocal (1.56)", price: 2499, img: "" }
-            ],
-            orders: []
+  async function syncAllData() {
+    try {
+      const [fRes, lRes, oRes] = await Promise.all([
+        fetch(`${DB_URL}/store.json`),
+        fetch(`${DB_URL}/lenses.json`),
+        fetch(`${DB_URL}/orders.json`)
+      ]);
+      framesDB = (await fRes.json()) || {};
+      lensesDB = (await lRes.json()) || {};
+      ordersDB = (await oRes.json()) || {};
+
+      await CacheDB.set("store_snapshot", {
+        frames: framesDB, lenses: lensesDB, orders: ordersDB, settings: appConfig
+      });
+
+      document.getElementById("loadingText").style.display = "none";
+      updateStats();
+      resetAndRenderStore();
+      if (document.getElementById("adminView").classList.contains("active")) {
+        renderAdminPanelLists();
+      }
+    } catch (e) {
+      if (Object.keys(framesDB).length === 0) {
+        document.getElementById("loadingText").innerText = "Offline mode or slow network. Retrying...";
+      }
+    }
+  }
+
+  function updateStats() {
+    document.getElementById("statFrames").innerText = Object.keys(framesDB).length;
+    document.getElementById("statLenses").innerText = Object.keys(lensesDB).length;
+    document.getElementById("statOrders").innerText = Object.keys(ordersDB).length;
+  }
+
+  function switchMainView(viewId, btn) {
+    document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(viewId).classList.add("active");
+    if (btn) btn.classList.add("active");
+  }
+
+  function openAdminGate() {
+    document.getElementById("adminPassField").value = "";
+    document.getElementById("passModal").style.display = "block";
+  }
+
+  function checkAdminPass() {
+    const val = document.getElementById("adminPassField").value;
+    if (val === appConfig.password) {
+      closeModal("passModal");
+      document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("adminView").classList.add("active");
+      document.querySelectorAll(".nav-btn")[2].classList.add("active");
+      renderAdminPanelLists();
+    } else {
+      alert("Wrong Password!");
+    }
+  }
+
+  function switchAdminSubtab(tabId, btn) {
+    document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".subtab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = "none";
+  }
+
+  // Ultra-Fast WebP HD Image Compressor (High Sharpness, Tiny Memory Footprint for 1000+ Products)
+  function compressImage(file, maxW = 1080, qual = 0.80) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const webp = canvas.toDataURL("image/webp", qual);
+          resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", qual));
         };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
-        let selectedFrame = null;
-        let isCouponApplied = false;
+  function encodeVideo(file) {
+    return new Promise((resolve, reject) => {
+      if (file.size > 20 * 1024 * 1024) {
+        alert("Please select a video under 20MB for fast playback.");
+        reject("Large file");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
 
-        async function loadCloudData() {
-            try {
-                const res = await fetch(`${DB_URL}/store.json`);
-                const data = await res.json();
-                if (data) {
-                    if (data.pass) storeData.pass = data.pass;
-                    if (data.logo !== undefined) storeData.logo = data.logo;
-                    if (data.adVideo !== undefined) storeData.adVideo = data.adVideo;
-                    if (data.frames) storeData.frames = Array.isArray(data.frames) ? data.frames : Object.values(data.frames);
-                    if (data.lenses) storeData.lenses = Array.isArray(data.lenses) ? data.lenses : Object.values(data.lenses);
-                    if (data.orders) storeData.orders = Array.isArray(data.orders) ? data.orders : Object.values(data.orders);
-                } else {
-                    await saveCloudData();
-                }
-                document.getElementById('syncStatusText').innerText = "Live Cloud Synced ✅";
-            } catch (err) {
-                document.getElementById('syncStatusText').innerText = "Offline Mode";
-            }
-            applyStoreBranding();
-            document.getElementById('loadingOverlay').style.display = "none";
-            renderProducts();
+  // Paginated & Filtered Store Rendering (Handles 1000+ Frames Smoothly)
+  function setFrameFilter(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    resetAndRenderStore();
+  }
+
+  function resetAndRenderStore() {
+    visibleCount = PAGE_SIZE;
+    renderStoreGrid();
+  }
+
+  function loadMoreFrames() {
+    visibleCount += PAGE_SIZE;
+    renderStoreGrid();
+  }
+
+  function getFilteredFrameKeys() {
+    const q = (document.getElementById("storeSearchInput").value || "").trim().toLowerCase();
+    return Object.keys(framesDB).reverse().filter(key => {
+      const item = framesDB[key];
+      if (!item || !item.title) return false;
+      const cat = item.category || "Full Frame";
+      if (activeCategory !== "All" && cat !== activeCategory) return false;
+      if (q && !item.title.toLowerCase().includes(q) && !(item.details || "").toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function renderStoreGrid() {
+    const grid = document.getElementById("storeGrid");
+    const loadBtn = document.getElementById("loadMoreBtn");
+    const filteredKeys = getFilteredFrameKeys();
+
+    if (filteredKeys.length === 0) {
+      grid.innerHTML = "<p style='grid-column:1/-1; text-align:center; padding:20px;'>No matching frames found.</p>";
+      loadBtn.style.display = "none";
+      return;
+    }
+
+    const slice = filteredKeys.slice(0, visibleCount);
+    const fallbackImg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='220'><rect width='300' height='220' fill='%23eef2f5'/><text x='150' y='115' font-size='18' fill='%230b3c5d' text-anchor='middle'>Raj Optical Kota</text></svg>";
+
+    const frag = document.createDocumentFragment();
+    slice.forEach(key => {
+      const item = framesDB[key];
+      const cat = item.category || "Full Frame";
+      const photos = item.photos || (item.img ? [item.img] : [fallbackImg]);
+      const stock = item.stock !== undefined ? parseInt(item.stock) : 10;
+
+      let thumbs = photos.map((p, i) =>
+        `<img loading="lazy" src="${p}" class="${i === 0 ? 'active-thumb' : ''}" onclick="changeCardMedia('${key}', 'img', '${p}', this)">`
+      ).join("");
+      if (item.video || item.hasVideo) {
+        thumbs += `<div class="vid-thumb" onclick="changeCardMedia('${key}', 'vid', '${key}', this)">▶ AD</div>`;
+      }
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="media-box" id="cMedia_${key}">
+          <span class="badge-type">${cat}</span>
+          <span class="badge-stock ${stock <= 0 ? 'out' : ''}">${stock > 0 ? 'Stock: ' + stock : 'Out of Stock'}</span>
+          <img loading="lazy" src="${photos[0]}" alt="${item.title}">
+        </div>
+        <div class="thumb-strip">${thumbs}</div>
+        <div class="card-body">
+          <div>
+            <div class="card-title">${item.title}</div>
+            ${item.details ? `<div class="card-desc">${item.details}</div>` : ""}
+          </div>
+          <div>
+            <div class="card-price">₹ ${item.price}</div>
+            <button class="btn-select" ${stock <= 0 ? 'disabled style="background:#999;"' : ''} onclick="openOrderBox('${key}')">
+              ${stock > 0 ? 'Choose Lens & Order' : 'Out of Stock'}
+            </button>
+          </div>
+        </div>`;
+      frag.appendChild(card);
+    });
+
+    grid.innerHTML = "";
+    grid.appendChild(frag);
+
+    if (filteredKeys.length > visibleCount) {
+      loadBtn.style.display = "block";
+      loadBtn.innerText = `Load More Frames (${filteredKeys.length - visibleCount} remaining) ↓`;
+    } else {
+      loadBtn.style.display = "none";
+    }
+  }
+
+  // On-Demand Video Fetcher (Loads Video Only When Customer Taps ▶ AD)
+  async function changeCardMedia(key, type, srcOrKey, thumb) {
+    const box = document.getElementById(`cMedia_${key}`);
+    thumb.parentElement.querySelectorAll("img, .vid-thumb").forEach(el => el.classList.remove("active-thumb"));
+    thumb.classList.add("active-thumb");
+
+    const item = framesDB[key];
+    const cat = item.category || "Full Frame";
+    const stock = item.stock !== undefined ? parseInt(item.stock) : 10;
+    const badges = `<span class="badge-type">${cat}</span><span class="badge-stock ${stock <= 0 ? 'out' : ''}">${stock > 0 ? 'Stock: ' + stock : 'Out of Stock'}</span>`;
+
+    if (type === "img") {
+      box.innerHTML = `${badges}<img src="${srcOrKey}">`;
+    } else {
+      if (item.video) {
+        box.innerHTML = `${badges}<video src="${item.video}" controls autoplay playsinline></video>`;
+      } else {
+        box.innerHTML = `${badges}<div style="display:flex;align-items:center;justify-content:center;height:100%;font-weight:bold;color:var(--primary);">Loading HD Video...</div>`;
+        try {
+          const vRes = await fetch(`${DB_URL}/videos/store_${key}.json`);
+          const vData = await vRes.json();
+          if (vData) {
+            item.video = vData;
+            box.innerHTML = `${badges}<video src="${vData}" controls autoplay playsinline></video>`;
+          } else {
+            box.innerHTML = `${badges}<div style="display:flex;align-items:center;justify-content:center;height:100%;">Video unavailable</div>`;
+          }
+        } catch (e) {
+          box.innerHTML = `${badges}<div style="display:flex;align-items:center;justify-content:center;height:100%;">Error loading video</div>`;
         }
+      }
+    }
+  }
 
-        async function saveCloudData() {
-            document.getElementById('syncStatusText').innerText = "Saving Live...";
-            try {
-                await fetch(`${DB_URL}/store.json`, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(storeData)
-                });
-                document.getElementById('syncStatusText').innerText = "Live Cloud Synced ✅";
-            } catch (err) {
-                alert("Internet ya Database error! Kripya dobara koshish karein.");
-            }
-        }
+  // Order Modal & On-Demand Lens Video
+  function openOrderBox(key) {
+    currentFrame = { key, ...framesDB[key] };
+    currentLens = null;
 
-        function applyStoreBranding() {
-            if (storeData.logo) document.getElementById('storeLogo').src = storeData.logo;
-            if (storeData.adVideo) {
-                document.getElementById('storeAdContainer').style.display = 'block';
-                document.getElementById('storeAdVideo').src = storeData.adVideo;
-            } else {
-                document.getElementById('storeAdContainer').style.display = 'none';
-            }
-        }
+    document.getElementById("mFrameTitle").innerText = currentFrame.title;
+    document.getElementById("mFramePrice").innerText = currentFrame.price;
 
-        window.onload = () => {
-            loadCloudData();
-            setInterval(loadCloudData, 25000);
-        };
+    if (currentFrame.details) {
+      document.getElementById("mFrameDetailsBox").style.display = "block";
+      document.getElementById("mFrameDetailsText").innerText = currentFrame.details;
+    } else {
+      document.getElementById("mFrameDetailsBox").style.display = "none";
+    }
 
-        function compressImage(file) {
-            return new Promise((resolve) => {
-                if (!file) return resolve("");
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.src = e.target.result;
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        const MAX_W = 900;
-                        const scale = MAX_W / img.width;
-                        canvas.width = img.width > MAX_W ? MAX_W : img.width;
-                        canvas.height = img.width > MAX_W ? img.height * scale : img.height;
-                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.80));
-                    };
-                };
-            });
-        }
+    document.getElementById("mLensFeaturesBox").style.display = "none";
+    renderOrderLenses();
+    recalcOrderPrice();
+    document.getElementById("orderModal").style.display = "block";
+  }
 
-        function readFileAsDataURL(file) {
-            return new Promise((resolve) => {
-                if (!file) return resolve("");
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.readAsDataURL(file);
-            });
-        }
+  function renderOrderLenses() {
+    const container = document.getElementById("mLensList");
+    const filter = document.getElementById("mLensFilter").value;
+    container.innerHTML = `
+      <div class="lens-card ${!currentLens ? 'selected' : ''}" onclick="selectOrderLens(null, this)">
+        <strong>Frame Only - No Lens (₹0)</strong>
+      </div>`;
 
-        function renderProducts() {
-            const cat = document.getElementById('filterCat').value;
-            const type = document.getElementById('filterType').value;
-            const size = document.getElementById('filterSize').value;
-            const search = document.getElementById('searchBox').value.toLowerCase();
-            const grid = document.getElementById('productGrid');
-            grid.innerHTML = "";
-            const filtered = (storeData.frames || []).filter(f =>
-                (cat === 'All' || f.cat === cat) &&
-                (type === 'All' || f.type === type) &&
-                (size === 'All' || f.size === size) &&
-                (f.model.toLowerCase().includes(search) || f.color.toLowerCase().includes(search))
-            );
-            if (!filtered.length) {
-                grid.innerHTML = "<p style='padding:15px; background:#fff; border-radius:8px;'>Koi frame nahi mila.</p>";
-                return;
-            }
-            filtered.forEach(f => {
-                const photos = f.photos || [];
-                let thumbs = photos.map((p, idx) => `<img src="${p}" class="${idx === 0 ? 'active' : ''}" onclick="switchMedia(${f.id}, 'img', '${p}', this)">`).join('');
-                if (f.video) thumbs += `<span onclick="switchMedia(${f.id}, 'video', '${f.video}', this)">▶ Video</span>`;
-                grid.innerHTML += `
-                    <div class="card">
-                        <div>
-                            <div class="card-media" id="media-${f.id}"><img src="${photos[0] || ''}"></div>
-                            <div class="thumb-row">${thumbs}</div>
-                            <div class="card-body">
-                                <span class="badge">${f.cat} • ${f.type}</span>
-                                <h3>Model: ${f.model}</h3>
-                                <div class="price">₹${f.price}</div>
-                                <div class="meta">🎨 <b>Colour:</b> ${f.color} | 📏 <b>Size:</b> ${f.size}</div>
-                                <span class="policy-tag">🔄 2-Day Return Policy (Defect / Power Mistake)</span>
-                            </div>
-                        </div>
-                        <div style="padding: 0 14px 14px;">
-                            <button class="btn-primary" style="width:100%; padding:11px;" onclick="openBuyModal(${f.id})">👓 Select Lens & Order Now</button>
-                        </div>
-                    </div>`;
-            });
-        }
+    Object.keys(lensesDB).forEach(k => {
+      const l = lensesDB[k];
+      if (!l) return;
+      const type = l.type || "Single Vision";
+      if (filter !== "All" && type !== filter) return;
 
-        function switchMedia(id, type, src, el) {
-            const box = document.getElementById(`media-${id}`);
-            box.innerHTML = type === 'img' ? `<img src="${src}">` : `<video src="${src}" controls autoplay style="width:100%; height:100%; object-fit:cover;"></video>`;
-            el.parentElement.querySelectorAll('img, span').forEach(n => n.classList.remove('active'));
-            el.classList.add('active');
-        }
+      const isSel = currentLens && currentLens.key === k;
+      let media = "";
+      if (l.photos && l.photos.length) media += l.photos.map(p => `<img loading="lazy" src="${p}">`).join("");
+      if (l.video || l.hasVideo) {
+        media += `<button type="button" onclick="event.stopPropagation(); playLensVideo('${k}', this)" style="padding:4px 8px; background:#000; color:#fff; border:none; border-radius:4px; font-size:11px; cursor:pointer;">▶ Watch Lens Ad</button>`;
+      }
 
-        function openBuyModal(frameId) {
-            selectedFrame = storeData.frames.find(f => f.id === frameId);
-            document.getElementById('buyFrameTitle').innerText = `Order: ${selectedFrame.model}`;
-            document.getElementById('buyFrameDetails').innerText = `Colour: ${selectedFrame.color} | Size: ${selectedFrame.size} | Frame Price: ₹${selectedFrame.price}`;
-            document.getElementById('selVision').value = "Frame Only";
-            
-            // Reset Coupon & Eye Power Inputs
-            isCouponApplied = false;
-            document.getElementById('couponInput').value = "";
-            document.getElementById('couponMsg').innerText = "";
-            ['reSph', 'reCyl', 'reAxis', 'reAdd', 'leSph', 'leCyl', 'leAxis', 'leAdd'].forEach(id => {
-                document.getElementById(id).value = "";
-            });
+      const div = document.createElement("div");
+      div.className = `lens-card ${isSel ? 'selected' : ''}`;
+      div.onclick = () => selectOrderLens(k, div);
+      div.innerHTML = `
+        <div style="display:flex; justify-content:space-between;">
+          <strong>${l.brand || ''} - ${type} (Index: ${l.index || '1.56'})</strong>
+          <strong style="color:var(--success);">₹ ${l.price}</strong>
+        </div>
+        ${l.features ? `<div style="font-size:12px; color:#555; margin-top:3px;">${l.features}</div>` : ""}
+        ${media ? `<div class="lens-media" id="lMedia_${k}">${media}</div>` : ""}`;
+      container.appendChild(div);
+    });
+  }
 
-            updateLensDropdown();
-            openModal('buyModal');
-        }
+  async function playLensVideo(k, btn) {
+    const l = lensesDB[k];
+    const holder = document.getElementById(`lMedia_${k}`);
+    if (l.video) {
+      btn.outerHTML = `<video src="${l.video}" controls autoplay playsinline style="width:140px; height:85px;"></video>`;
+    } else {
+      btn.innerText = "Loading...";
+      const res = await fetch(`${DB_URL}/videos/lens_${k}.json`);
+      const vData = await res.json();
+      if (vData) {
+        l.video = vData;
+        btn.outerHTML = `<video src="${vData}" controls autoplay playsinline style="width:140px; height:85px;"></video>`;
+      } else {
+        btn.innerText = "No Video";
+      }
+    }
+  }
 
-        function updateLensDropdown() {
-            const vType = document.getElementById('selVision').value;
-            const box = document.getElementById('lensSelectBox');
-            const powerBox = document.getElementById('eyePowerBox');
-            const sel = document.getElementById('selLens');
-            
-            if (vType === "Frame Only") { 
-                box.style.display = "none"; 
-                powerBox.style.display = "none";
-            } else {
-                box.style.display = "block";
-                powerBox.style.display = "block";
-                const matching = (storeData.lenses || []).filter(l => l.vision === vType);
-                sel.innerHTML = matching.length ? matching.map(l => `<option value="${l.id}">${l.brand} - ${l.feature} (+₹${l.price})</option>`).join('') : `<option value="">Available nahi hai</option>`;
-            }
-            calculateTotal();
-        }
+  function selectOrderLens(key, el) {
+    document.querySelectorAll(".lens-card").forEach(c => c.classList.remove("selected"));
+    el.classList.add("selected");
+    currentLens = key ? { key, ...lensesDB[key] } : null;
 
-        function checkCouponAuto() {
-            const code = document.getElementById('couponInput').value.trim().toUpperCase();
-            if (code === "RAJ200") {
-                applyCoupon();
-            } else if (isCouponApplied) {
-                isCouponApplied = false;
-                document.getElementById('couponMsg').innerText = "";
-                calculateTotal();
-            }
-        }
+    if (currentLens && currentLens.features) {
+      document.getElementById("mLensFeaturesBox").style.display = "block";
+      document.getElementById("mLensFeaturesText").innerText = currentLens.features;
+    } else {
+      document.getElementById("mLensFeaturesBox").style.display = "none";
+    }
+    recalcOrderPrice();
+  }
 
-        function applyCoupon() {
-            const code = document.getElementById('couponInput').value.trim().toUpperCase();
-            const msg = document.getElementById('couponMsg');
-            if (code === "RAJ200") {
-                isCouponApplied = true;
-                msg.style.color = "#16a34a";
-                msg.innerText = "🎉 Badhai ho! RAJ200 code se 20% Discount lag gaya hai!";
-            } else {
-                isCouponApplied = false;
-                msg.style.color = "#dc2626";
-                msg.innerText = "❌ Galat Coupon Code! 20% OFF ke liye RAJ200 dalein.";
-            }
-            calculateTotal();
-        }
+  function recalcOrderPrice() {
+    const f = parseFloat(currentFrame.price) || 0;
+    const l = currentLens ? (parseFloat(currentLens.price) || 0) : 0;
+    const total = f + l;
+    document.getElementById("mTotalPayable").innerText = total;
+    document.getElementById("mUpiAmount").innerText = total;
+  }
 
-        function getBillDetails() {
-            let subtotal = Number(selectedFrame.price);
-            const vType = document.getElementById('selVision').value;
-            let lens = null;
-            if (vType !== "Frame Only") {
-                lens = (storeData.lenses || []).find(l => l.id === Number(document.getElementById('selLens').value));
-                if (lens) subtotal += Number(lens.price);
-            }
-            const discount = isCouponApplied ? Math.round(subtotal * 0.20) : 0;
-            const finalTotal = subtotal - discount;
-            return { subtotal, discount, finalTotal, lens };
-        }
+  function updateUpiHref() {
+    const total = document.getElementById("mTotalPayable").innerText;
+    document.getElementById("upiDirectBtn").href = `upi://pay?pa=${UPI_ID}&pn=Raj%20Optical%20Kota&am=${total}&cu=INR`;
+  }
 
-        function calculateTotal() {
-            const { subtotal, discount, finalTotal, lens } = getBillDetails();
-            const preview = document.getElementById('lensPreviewBox');
-            preview.innerHTML = "";
-            if (lens) {
-                preview.innerHTML = `Selected: <b>${lens.brand} (${lens.vision})</b> - ${lens.feature}` + (lens.img ? `<br><img src="${lens.img}" style="height:55px; margin-top:5px; border-radius:6px;">` : "");
-            }
+  async function confirmAndPlaceOrder() {
+    const name = document.getElementById("oName").value.trim();
+    const phone = document.getElementById("oPhone").value.trim();
+    const power = document.getElementById("oPower").value.trim();
+    const address = document.getElementById("oAddress").value.trim();
 
-            const breakdown = document.getElementById('priceBreakdown');
-            if (isCouponApplied) {
-                breakdown.innerHTML = `Original Bill: <s>₹${subtotal}</s> | <span style="color:#16a34a; font-weight:700;">RAJ200 Discount (20%): -₹${discount}</span>`;
-            } else {
-                breakdown.innerHTML = "";
-            }
+    if (!name || !phone || !address) {
+      alert("Please fill Full Name, Mobile Number, and Delivery Address.");
+      return;
+    }
 
-            document.getElementById('totalPriceDisplay').innerText = `₹${finalTotal}`;
-            
-            // Update Automatic UPI QR Code with Discounted Final Amount
-            const upiLink = `upi://pay?pa=${STORE_UPI_ID}&pn=Raj%20Optical%20Kota&am=${finalTotal}&cu=INR`;
-            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiLink)}`;
-            document.getElementById('upiQrImage').src = qrApiUrl;
-        }
+    const total = Number(document.getElementById("mTotalPayable").innerText);
+    const lensDesc = currentLens ? `${currentLens.brand} (${currentLens.type}, Index ${currentLens.index})` : "Frame Only - No Lens";
+    const orderId = "ROK" + Math.floor(100000 + Math.random() * 900000);
 
-        function getFormattedPower() {
-            const vType = document.getElementById('selVision').value;
-            if (vType === "Frame Only") return "Only Frame (No Power)";
+    const newOrder = {
+      orderId, name, phone, power, address,
+      frameTitle: currentFrame.title,
+      framePrice: currentFrame.price,
+      lensDesc,
+      lensPrice: currentLens ? currentLens.price : 0,
+      total,
+      status: "Confirmed",
+      date: new Date().toLocaleDateString("en-IN")
+    };
 
-            const reS = document.getElementById('reSph').value.trim() || "0.00";
-            const reC = document.getElementById('reCyl').value.trim() || "0.00";
-            const reA = document.getElementById('reAxis').value.trim() || "-";
-            const reAd = document.getElementById('reAdd').value.trim() || "-";
+    await fetch(`${DB_URL}/orders.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newOrder)
+    });
 
-            const leS = document.getElementById('leSph').value.trim() || "0.00";
-            const leC = document.getElementById('leCyl').value.trim() || "0.00";
-            const leA = document.getElementById('leAxis').value.trim() || "-";
-            const leAd = document.getElementById('leAdd').value.trim() || "-";
+    if (currentFrame.stock !== undefined && currentFrame.stock > 0) {
+      await fetch(`${DB_URL}/store/${currentFrame.key}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stock: Number(currentFrame.stock) - 1 })
+      });
+    }
 
-            const isAllEmpty = [reS, reC, leS, leC].every(v => v === "0.00") && [reA, reAd, leA, leAd].every(v => v === "-");
-            if (isAllEmpty) return "WhatsApp par slip bhejenge";
+    closeModal("orderModal");
+    await syncAllData();
 
-            return `RE [SPH:${reS}, CYL:${reC}, AXIS:${reA}, ADD:${reAd}] | LE [SPH:${leS}, CYL:${leC}, AXIS:${leA}, ADD:${leAd}]`;
-        }
+    const waText = `*New Order: ${orderId}*%0A*Name:* ${name}%0A*Phone:* ${phone}%0A*Frame:* ${currentFrame.title} (₹${currentFrame.price})%0A*Lens:* ${lensDesc} (₹${newOrder.lensPrice})%0A*Total:* ₹${total}%0A*Power:* ${power || 'N/A'}%0A*Address:* ${address}`;
+    window.open(`https://wa.me/${SHOP_WA}?text=${waText}`, "_blank");
+    alert(`Order Placed Successfully! Your Order ID is ${orderId}`);
+  }
 
-        async function placeOrder() {
-            const name = document.getElementById('custName').value.trim();
-            const phone = document.getElementById('custPhone').value.trim();
-            const address = document.getElementById('custAddress').value.trim();
-            if (!name || !phone || !address) return alert("Naam, Mobile aur Address bharein!");
-            
-            const { subtotal, discount, finalTotal, lens } = getBillDetails();
-            const power = getFormattedPower();
-            const couponText = isCouponApplied ? `RAJ200 (-₹${discount})` : "None";
+  function trackCustomerOrders() {
+    const phone = document.getElementById("trackPhoneInput").value.trim();
+    const box = document.getElementById("customerOrdersList");
+    box.innerHTML = "";
 
-            const order = {
-                orderId: "ROK" + Math.floor(100000 + Math.random() * 900000),
-                date: new Date().toLocaleDateString('hi-IN'),
-                frame: `${selectedFrame.model} (${selectedFrame.color}, ${selectedFrame.size})`,
-                lens: lens ? `${lens.brand} - ${lens.vision} (${lens.feature})` : "Only Frame",
-                power, customer: `${name} (${phone})`, address,
-                coupon: couponText, total: finalTotal, status: "Order Placed"
-            };
-            if (!storeData.orders) storeData.orders = [];
-            storeData.orders.unshift(order);
-            await saveCloudData();
-            closeModal('buyModal');
-            
-            const waText = `*NEW ORDER - RAJ OPTICAL KOTA*%0A*Order ID:* ${order.orderId}%0A*Customer:* ${name} (${phone})%0A*Frame:* ${order.frame}%0A*Lens:* ${order.lens}%0A*Eye Power:* ${power}%0A*Address:* ${address}%0A*Coupon:* ${couponText}%0A*Final Payable:* ₹${finalTotal}%0A*UPI ID:* ${STORE_UPI_ID}`;
-            window.open(`https://wa.me/${STORE_WHATSAPP}?text=${waText}`, '_blank');
-        }
+    const matched = Object.keys(ordersDB).map(k => ({ key: k, ...ordersDB[k] })).filter(o => o.phone === phone);
+    if (matched.length === 0) {
+      box.innerHTML = "<p>No orders found for this mobile number.</p>";
+      return;
+    }
 
-        function renderCustomerOrders() {
-            const list = document.getElementById('customerOrdersList');
-            const ords = storeData.orders || [];
-            list.innerHTML = ords.length ? ords.map(o => `<div class="list-item" style="flex-direction:column; align-items:flex-start;"><strong>Order ID: ${o.orderId} | ${o.status}</strong><p style="font-size:13px;">Frame: ${o.frame} | Lens: ${o.lens} | Total: ₹${o.total}</p></div>`).join('') : "<p>Koi order nahi hai.</p>";
-        }
+    matched.reverse().forEach(o => {
+      box.innerHTML += `
+        <div style="border:1px solid #ddd; border-radius:8px; padding:12px; margin-bottom:10px; background:#fafafa;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <strong>Order #${o.orderId} (${o.date})</strong>
+            <span style="background:var(--secondary); color:#fff; padding:2px 8px; border-radius:4px; font-size:12px;">${o.status}</span>
+          </div>
+          <p style="font-size:13px;">Frame: ${o.frameTitle} | Lens: ${o.lensDesc}</p>
+          <p style="font-size:14px; font-weight:bold; color:var(--success); margin-top:4px;">Total: ₹${o.total}</p>
+          ${o.status === "Delivered" ? `<button class="btn-primary" style="padding:6px 12px; font-size:13px; margin-top:6px;" onclick='openInvoice(${JSON.stringify(o)})'>📄 Download Tax Invoice</button>` : ""}
+        </div>`;
+    });
+  }
 
-        function openAdmin() {
-            const pass = prompt("Admin Password darj karein:");
-            if (pass === storeData.pass) openModal('adminModal');
-            else if (pass !== null) alert("❌ Galat Password!");
-        }
+  function openInvoice(o) {
+    document.getElementById("invoiceBody").innerHTML = `
+      <p><strong>Invoice / Order No:</strong> ${o.orderId}</p>
+      <p><strong>Date:</strong> ${o.date}</p>
+      <p><strong>Customer Name:</strong> ${o.name}</p>
+      <p><strong>Mobile:</strong> ${o.phone}</p>
+      <p><strong>Address:</strong> ${o.address}</p>
+      <hr style="margin:10px 0;">
+      <p><strong>Frame:</strong> ${o.frameTitle} — ₹${o.framePrice}</p>
+      <p><strong>Lens Package:</strong> ${o.lensDesc} — ₹${o.lensPrice}</p>
+      <p><strong>Eye Power:</strong> ${o.power || 'Zero / Not Provided'}</p>
+      <hr style="margin:10px 0;">
+      <h3 style="color:var(--success);">Grand Total Paid: ₹${o.total}</h3>`;
+    document.getElementById("invoiceModal").style.display = "block";
+  }
 
-        function switchTab(tabId) {
-            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-        }
+  // Publish Frame (Videos Stored in Separate Node so Main Store Always Loads in <1 Sec)
+  async function publishFrame() {
+    const title = document.getElementById("fTitle").value.trim();
+    const category = document.getElementById("fCategory").value;
+    const price = document.getElementById("fPrice").value.trim();
+    const stock = document.getElementById("fStock").value.trim();
+    const details = document.getElementById("fDetails").value.trim();
+    const photoFiles = document.getElementById("fPhotos").files;
+    const videoFile = document.getElementById("fVideo").files[0];
 
-        async function addFrame() {
-            const model = document.getElementById('fModel').value.trim();
-            const price = document.getElementById('fPrice').value;
-            const color = document.getElementById('fColor').value.trim();
-            const f1 = document.getElementById('fImg1').files[0];
-            if (!model || !price || !color || !f1) return alert("Model, Price, Colour aur Photo 1 zaroori hai!");
-            
-            const btn = document.getElementById('uploadFrameBtn');
-            btn.innerText = "⏳ Uploading Live... Please Wait";
-            btn.disabled = true;
+    if (!title || !price || photoFiles.length === 0) {
+      alert("Please fill Title, Price, and select 4 to 5 HD photos.");
+      return;
+    }
 
-            const photos = [
-                await compressImage(f1),
-                await compressImage(document.getElementById('fImg2').files[0]),
-                await compressImage(document.getElementById('fImg3').files[0]),
-                await compressImage(document.getElementById('fImg4').files[0])
-            ].filter(p => p !== "");
+    const btn = document.getElementById("btnPublishFrame");
+    btn.innerText = "Uploading HD Media... Please Wait";
+    btn.disabled = true;
 
-            const vidFile = document.getElementById('fVideo').files[0];
-            if (vidFile && vidFile.size > 8 * 1024 * 1024) {
-                btn.innerText = "🚀 Upload & Sabhi Customers ko Live Karein";
-                btn.disabled = false;
-                return alert("Video 8MB se chhota rakhein taaki sabhi mobile par fast chale!");
-            }
-            const video = await readFileAsDataURL(vidFile);
+    try {
+      const photos = [];
+      const count = Math.min(photoFiles.length, 5);
+      for (let i = 0; i < count; i++) {
+        photos.push(await compressImage(photoFiles[i]));
+      }
 
-            if (!storeData.frames) storeData.frames = [];
-            storeData.frames.unshift({
-                id: Date.now(), model, color, price: Number(price),
-                size: document.getElementById('fSize').value,
-                cat: document.getElementById('fCat').value,
-                type: document.getElementById('fType').value,
-                photos, video
-            });
+      const hasVideo = !!videoFile;
+      const postRes = await fetch(`${DB_URL}/store.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title, category, price: Number(price), stock: Number(stock || 10),
+          details, photos, hasVideo, createdAt: Date.now()
+        })
+      });
+      const postData = await postRes.json();
 
-            await saveCloudData();
-            btn.innerText = "🚀 Upload & Sabhi Customers ko Live Karein";
-            btn.disabled = false;
-            alert("✅ Frame Sabhi Customers ke App & Store par Live ho gaya hai!");
-            renderProducts();
-            closeModal('adminModal');
-        }
+      if (videoFile && postData && postData.name) {
+        const videoData = await encodeVideo(videoFile);
+        await fetch(`${DB_URL}/videos/store_${postData.name}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(videoData)
+        });
+      }
 
-        function renderAdminFrames() {
-            document.getElementById('adminFramesList').innerHTML = (storeData.frames || []).map(f => `<div class="list-item"><div><strong>${f.model}</strong> (${f.color}) - ₹${f.price}</div><button class="btn-danger" onclick="deleteFrame(${f.id})">Delete</button></div>`).join('');
-        }
+      alert("Frame Published Live!");
+      document.getElementById("fTitle").value = "";
+      document.getElementById("fPrice").value = "";
+      document.getElementById("fDetails").value = "";
+      document.getElementById("fPhotos").value = "";
+      document.getElementById("fVideo").value = "";
+      await syncAllData();
+    } catch (e) {
+      alert("Error uploading frame.");
+    } finally {
+      btn.innerText = "Publish Frame Live";
+      btn.disabled = false;
+    }
+  }
 
-        async function deleteFrame(id) {
-            storeData.frames = storeData.frames.filter(f => f.id !== id);
-            await saveCloudData();
-            renderAdminFrames();
-            renderProducts();
-        }
+  // Publish Lens (Separate Video Node for Zero Lag)
+  async function publishLens() {
+    const type = document.getElementById("lType").value;
+    const brand = document.getElementById("lBrand").value;
+    const index = document.getElementById("lIndex").value.trim();
+    const price = document.getElementById("lPrice").value.trim();
+    const features = document.getElementById("lFeatures").value.trim();
+    const photoFiles = document.getElementById("lPhotos").files;
+    const videoFile = document.getElementById("lVideo").files[0];
 
-        async function addLens() {
-            const brand = document.getElementById('lBrand').value;
-            const vision = document.getElementById('lVision').value;
-            const feature = document.getElementById('lFeature').value.trim();
-            const price = document.getElementById('lPrice').value;
-            if (!feature || !price) return alert("Feature aur Price bharein!");
-            const img = await compressImage(document.getElementById('lImg').files[0]);
-            if (!storeData.lenses) storeData.lenses = [];
-            storeData.lenses.push({ id: Date.now(), brand, vision, feature, price: Number(price), img });
-            await saveCloudData();
-            alert("✅ Branded Lens Live ho gaya!");
-            renderAdminLenses();
-        }
+    if (!price || !features) {
+      alert("Please enter Lens Price and Features.");
+      return;
+    }
 
-        function renderAdminLenses() {
-            document.getElementById('adminLensesList').innerHTML = (storeData.lenses || []).map(l => `<div class="list-item"><div><strong>${l.brand} (${l.vision})</strong> - ${l.feature} : ₹${l.price}</div><button class="btn-danger" onclick="deleteLens(${l.id})">Delete</button></div>`).join('');
-        }
+    const btn = document.getElementById("btnPublishLens");
+    btn.innerText = "Uploading Lens... Please Wait";
+    btn.disabled = true;
 
-        async function deleteLens(id) {
-            storeData.lenses = storeData.lenses.filter(l => l.id !== id);
-            await saveCloudData();
-            renderAdminLenses();
-        }
+    try {
+      const photos = [];
+      const count = Math.min(photoFiles.length, 3);
+      for (let i = 0; i < count; i++) {
+        photos.push(await compressImage(photoFiles[i], 850, 0.80));
+      }
 
-        function renderAdminOrders() {
-            const ords = storeData.orders || [];
-            document.getElementById('adminOrdersList').innerHTML = ords.length ? ords.map((o, idx) => `<div class="list-item" style="flex-direction:column; align-items:flex-start;"><strong>${o.orderId} - ${o.customer}</strong><p style="font-size:13px;">Frame: ${o.frame} | Lens: ${o.lens}<br><b>Power:</b> ${o.power}<br>Address: ${o.address} | Coupon: ${o.coupon || 'None'} | Total: ₹${o.total} (${o.status})</p><button class="btn-success" onclick="markDelivered(${idx})">Mark Delivered</button></div>`).join('') : "<p>Koi order nahi hai.</p>";
-        }
+      const hasVideo = !!videoFile;
+      const postRes = await fetch(`${DB_URL}/lenses.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type, brand, index: index || "1.56", price: Number(price),
+          features, photos, hasVideo, createdAt: Date.now()
+        })
+      });
+      const postData = await postRes.json();
 
-        async function markDelivered(idx) {
-            storeData.orders[idx].status = "Delivered ✅";
-            await saveCloudData();
-            renderAdminOrders();
-        }
+      if (videoFile && postData && postData.name) {
+        const videoData = await encodeVideo(videoFile);
+        await fetch(`${DB_URL}/videos/lens_${postData.name}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(videoData)
+        });
+      }
 
-        async function updateLogo() {
-            const file = document.getElementById('logoInput').files[0];
-            if (!file) return alert("Logo chunein!");
-            storeData.logo = await compressImage(file);
-            await saveCloudData();
-            applyStoreBranding();
-            alert("✅ Logo sabhi customers ke liye live update ho gaya!");
-        }
+      alert("Lens Option Published Live!");
+      document.getElementById("lIndex").value = "";
+      document.getElementById("lPrice").value = "";
+      document.getElementById("lFeatures").value = "";
+      document.getElementById("lPhotos").value = "";
+      document.getElementById("lVideo").value = "";
+      await syncAllData();
+    } catch (e) {
+      alert("Error uploading lens.");
+    } finally {
+      btn.innerText = "Save & Publish Lens Option";
+      btn.disabled = false;
+    }
+  }
 
-        async function updateAdVideo() {
-            const file = document.getElementById('adVideoInput').files[0];
-            if (!file) return alert("Video chunein!");
-            if (file.size > 8 * 1024 * 1024) return alert("Ad Video 8MB se chhota rakhein!");
-            storeData.adVideo = await readFileAsDataURL(file);
-            await saveCloudData();
-            applyStoreBranding();
-            alert("✅ Store Ad Video sabhi customers ke liye live ho gaya!");
-        }
+  function renderAdminPanelLists() {
+    renderAdminFrameList();
+    const lList = document.getElementById("adminLensList");
+    const oList = document.getElementById("adminOrdersList");
+    lList.innerHTML = ""; oList.innerHTML = "";
 
-        async function removeAdVideo() {
-            storeData.adVideo = "";
-            await saveCloudData();
-            applyStoreBranding();
-            alert("Ad Video hata diya gaya।");
-        }
+    Object.keys(lensesDB).reverse().forEach(k => {
+      const l = lensesDB[k];
+      if (!l) return;
+      lList.innerHTML += `
+        <div class="list-item">
+          <div><strong>${l.brand} - ${l.type}</strong> (Index: ${l.index}) - ₹${l.price}</div>
+          <button class="btn-del" onclick="removeFirebaseItem('lenses', '${k}')">Delete</button>
+        </div>`;
+    });
 
-        async function changePassword() {
-            const np = document.getElementById('newPass').value.trim();
-            if (!np) return alert("Naya password likhein!");
-            storeData.pass = np;
-            await saveCloudData();
-            alert("✅ Admin Password update ho gaya!");
-        }
+    Object.keys(ordersDB).reverse().forEach(k => {
+      const o = ordersDB[k];
+      if (!o) return;
+      oList.innerHTML += `
+        <div class="list-item">
+          <div>
+            <strong>#${o.orderId} - ${o.name} (${o.phone})</strong><br>
+            <span style="font-size:12px;">${o.frameTitle} + ${o.lensDesc} | Total: ₹${o.total}</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select onchange="updateOrderStatus('${k}', this.value)" style="padding:5px; border-radius:4px;">
+              <option value="Confirmed" ${o.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+              <option value="Packaging" ${o.status === 'Packaging' ? 'selected' : ''}>Packaging</option>
+              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+            <button class="btn-del" onclick="removeFirebaseItem('orders', '${k}')">Delete</button>
+          </div>
+        </div>`;
+    });
+  }
 
-        function openModal(id) { document.getElementById(id).style.display = 'block'; }
-        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-    </script>
+  function renderAdminFrameList() {
+    const fList = document.getElementById("adminFrameList");
+    const q = (document.getElementById("adminFrameSearch").value || "").trim().toLowerCase();
+    fList.innerHTML = "";
+
+    const keys = Object.keys(framesDB).reverse().filter(k => {
+      const f = framesDB[k];
+      return f && f.title && (!q || f.title.toLowerCase().includes(q));
+    }).slice(0, 60);
+
+    keys.forEach(k => {
+      const f = framesDB[k];
+      const stk = f.stock !== undefined ? f.stock : 10;
+      fList.innerHTML += `
+        <div class="list-item">
+          <div><strong>${f.title}</strong> (${f.category || 'Full Frame'}) - ₹${f.price}</div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <label style="font-size:12px;">Stock:</label>
+            <input type="number" class="stock-box" value="${stk}" onchange="updateFrameStock('${k}', this.value)">
+            <button class="btn-del" onclick="removeFirebaseItem('store', '${k}')">Delete</button>
+          </div>
+        </div>`;
+    });
+  }
+
+  async function updateFrameStock(key, val) {
+    await fetch(`${DB_URL}/store/${key}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ stock: Number(val) })
+    });
+    await syncAllData();
+  }
+
+  async function updateOrderStatus(key, status) {
+    await fetch(`${DB_URL}/orders/${key}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    });
+    await syncAllData();
+  }
+
+  async function removeFirebaseItem(folder, key) {
+    if (!confirm("Delete permanently?")) return;
+    await fetch(`${DB_URL}/${folder}/${key}.json`, { method: "DELETE" });
+    if (folder === "store") await fetch(`${DB_URL}/videos/store_${key}.json`, { method: "DELETE" });
+    if (folder === "lenses") await fetch(`${DB_URL}/videos/lens_${key}.json`, { method: "DELETE" });
+    await syncAllData();
+  }
+
+  async function saveNewLogo() {
+    const file = document.getElementById("logoFileInput").files[0];
+    if (!file) { alert("Select a logo image first."); return; }
+    const logo = await compressImage(file, 300, 0.85);
+    await fetch(`${DB_URL}/settings.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ logo })
+    });
+    document.getElementById("headerLogo").src = logo;
+    alert("Store Logo Updated!");
+  }
+
+  async function saveNewPassword() {
+    const pass = document.getElementById("newPasswordInput").value.trim();
+    if (!pass) { alert("Enter a new password."); return; }
+    await fetch(`${DB_URL}/settings.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: pass })
+    });
+    appConfig.password = pass;
+    document.getElementById("newPasswordInput").value = "";
+    alert("Password Changed Successfully!");
+  }
+</script>
 </body>
 </html>
