@@ -46,6 +46,31 @@
         .mrp-strike { font-size: 14px; color: #94a3b8; text-decoration: line-through; font-weight: 500; margin-left: 6px; }
         .meta { font-size: 13px; color: #475569; line-height: 1.5; }
         .policy-tag { display: inline-block; margin-top: 6px; font-size: 11px; color: #854d0e; background: #fef9c3; padding: 3px 7px; border-radius: 4px; font-weight: 600; }
+        /* Customer-friendly individual lens comparison cards */
+        .lens-card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin-top:12px; }
+        .lens-option-card { border:1.5px solid #dbe3ef; border-radius:11px; padding:12px; background:#fff; display:flex; flex-direction:column; gap:8px; transition:.18s; }
+        .lens-option-card.selected { border:2px solid #2563eb; background:#eff6ff; box-shadow:0 0 0 2px #bfdbfe; }
+        .lens-card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+        .lens-brand { font-size:15px; font-weight:800; color:#0f172a; }
+        .lens-name { font-size:13px; color:#475569; margin-top:3px; }
+        .lens-price { color:#15803d; font-size:19px; font-weight:800; white-space:nowrap; }
+        .lens-chips { display:flex; flex-wrap:wrap; gap:5px; }
+        .lens-chip { font-size:11px; padding:4px 7px; border-radius:20px; background:#e2e8f0; color:#334155; }
+        .lens-details { font-size:12px; color:#475569; line-height:1.5; border-top:1px solid #e2e8f0; padding-top:8px; }
+        .lens-details b { color:#1e293b; }
+        .lens-select-btn { width:100%; padding:9px; background:#2563eb; color:white; }
+        .lens-option-card.selected .lens-select-btn { background:#15803d; }
+        .lens-option-card.is-hidden { display:none; }
+        .lens-option-card.compact { padding:8px 10px; gap:5px; }
+        .lens-option-card.compact .lens-price { font-size:16px; }
+        .lens-option-card.compact .lens-brand { font-size:13px; }
+        .lens-option-card.compact .lens-name { font-size:11px; }
+        .lens-option-card.compact .lens-chips { gap:4px; }
+        .lens-option-card.compact .lens-chip { font-size:10px; padding:2px 6px; }
+        .lens-option-card.compact .lens-details { font-size:10px; line-height:1.3; padding-top:5px; }
+        .lens-option-card.compact img { display:none; }
+        .lens-option-card.compact .lens-select-btn { width:auto; align-self:flex-start; padding:5px 9px; font-size:11px; }
+        .lens-empty { padding:12px; background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; color:#9a3412; font-size:13px; }
         .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); z-index: 1000; overflow-y: auto; padding: 15px; }
         .modal-content { background: #fff; max-width: 720px; margin: 15px auto; border-radius: 14px; padding: 22px; position: relative; }
         .close-btn { position: absolute; right: 15px; top: 15px; background: #e2e8f0; color: #0f172a; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; }
@@ -165,10 +190,11 @@
                 </select>
             </div>
             <div class="form-group" id="lensSelectBox" style="display:none;">
-                <label>2. Choose a Lens (Brand, Index, Features & Price):</label>
-                <select id="selLens" onchange="calculateTotal()"></select>
-                <div id="lensPreviewBox" style="margin-top:8px; font-size:13px; color:#1e40af;"></div>
-                <p style="font-size:12px;color:#64748b;margin-top:6px;">Compare available lens brands, index, features and prices before selecting. Lens prices are added to the frame price.</p>
+                <label>2. Apna Lens Chunein — har lens ki alag jankari aur tulna dekhein:</label>
+                <select id="selLens" onchange="calculateTotal()" style="display:none;"></select>
+                <div id="lensCards" class="lens-card-grid" aria-live="polite"></div>
+                <div id="lensPreviewBox" style="margin-top:8px; font-size:11px; color:#1e40af;"></div>
+                <p id="lensHint" style="font-size:11px;color:#64748b;margin-top:5px;">Lens select karte hi order details par pahunch jayenge. Lens ki keemat frame price mein judegi.</p>
             </div>
 
             <!-- EYE POWER TABLE -->
@@ -240,11 +266,6 @@
                 </div>
                 <img id="upiQrImage" src="" alt="UPI QR">
                 <div class="upi-badge">UPI ID: 7742280636-3@ybl</div>
-                <div style="margin-top:12px; text-align:left;">
-                    <label for="upiUtr" style="display:block;font-size:13px;font-weight:700;margin-bottom:5px;">Enter the 12-digit UTR / Transaction ID after payment</label>
-                    <input id="upiUtr" type="text" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="12-digit UTR Number" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;">
-                </div>
-                <p style="font-size:11px; color:#854d0e; margin-top:8px;">Note: Submitting a UTR does not automatically verify your payment. The store will confirm receipt of the payment.</p>
             </div>
 
             <button class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">✅ Confirm Order & Send on WhatsApp</button>
@@ -328,8 +349,12 @@
                     <div class="form-group"><label>Vision Type *</label><select id="lVision"><option value="Single Vision">Single Vision</option><option value="Bifocal">Bifocal</option><option value="Progressive">Progressive</option></select></div>
                 </div>
                 <div class="row-2">
+                    <div class="form-group"><label>Lens Name / Model</label><input type="text" id="lName" placeholder="e.g. Prevencia / SmartLife"></div>
                     <div class="form-group"><label>Lens Index *</label><input type="text" id="lIndex" placeholder="e.g. 1.56, 1.60, 1.67"></div>
-                    <div class="form-group"><label>Lens Features *</label><input type="text" id="lFeature" placeholder="e.g. Blue Cut, Anti-Glare, Photochromic"></div>
+                </div>
+                <div class="form-group"><label>Lens Features *</label><input type="text" id="lFeature" placeholder="e.g. Blue Cut, Anti-Glare, Photochromic"></div>
+                <div class="row-2">
+                    <div class="form-group"><label>Fayde / Benefits</label><textarea id="lBenefits" rows="2" placeholder="Is lens ke fayde likhein"></textarea></div>
                 </div>
                 <div class="form-group"><label>Lens Price (₹) *</label><input type="number" id="lPrice" min="0" step="1" placeholder="e.g. 699"></div>
                 <div class="form-group"><label>Lens Photo (Optional)</label><input type="file" id="lImg" accept="image/*"></div>
@@ -588,7 +613,6 @@
             document.getElementById('buyFrameDetails').innerText = `Color: ${selectedFrame.color} | Size: ${selectedFrame.size || 'Medium'} | Frame Price: ₹${selectedFrame.price}`;
             document.getElementById('selVision').value = "Single Vision";
             document.getElementById('payMethod').value = "UPI Online";
-            document.getElementById('upiUtr').value = "";
             toggleUpiBox();
             
             isCouponApplied = false;
@@ -610,22 +634,81 @@
             const box = document.getElementById('lensSelectBox');
             const powerBox = document.getElementById('eyePowerBox');
             const sel = document.getElementById('selLens');
-            
+            const cards = document.getElementById('lensCards');
+
             if (vType === "Frame Only") {
                 box.style.display = "none";
                 powerBox.style.display = "none";
                 sel.disabled = false;
                 sel.innerHTML = "";
+                cards.innerHTML = "";
             } else {
                 box.style.display = "block";
                 powerBox.style.display = "block";
                 const matching = (storeData.lenses || []).filter(l => l.vision === vType);
-                sel.disabled = matching.length === 0;
-                sel.innerHTML = matching.length
-                    ? matching.map(l => `<option value="${l.id}">${l.brand} | Index ${l.index || "Not specified"} | ${l.feature} | ₹${Number(l.price || 0).toLocaleString('en-IN')}</option>`).join('')
-                    : `<option value="">No ${vType} lenses available. Please contact the store.</option>`;
+                if (!matching.length) {
+                    sel.disabled = true;
+                    sel.innerHTML = '<option value="">No lens available</option>';
+                    cards.innerHTML = `<div class="lens-empty">${vType} ke lens abhi available nahi hain. Kripya store se sampark karein.</div>`;
+                } else {
+                    sel.disabled = false;
+                    sel.innerHTML = matching.map(l => `<option value="${l.id}">${l.brand} ${l.name || ''} | Index ${l.index || "Not specified"} | ₹${Number(l.price || 0).toLocaleString('en-IN')}</option>`).join('');
+                    cards.innerHTML = matching.map(l => {
+                        const safeId = Number(l.id);
+                        const name = l.name || l.feature || 'Optical Lens';
+                        const benefits = l.benefits || 'Is lens ke fayde ki jankari store se confirm karein.';
+                        return `<article class="lens-option-card" id="lens-card-${safeId}">
+                            <div class="lens-card-top"><div><div class="lens-brand">${l.brand || 'Lens Brand'}</div><div class="lens-name">${name}</div></div><div class="lens-price">₹${Number(l.price || 0).toLocaleString('en-IN')}</div></div>
+                            <div class="lens-chips"><span class="lens-chip">${l.vision}</span><span class="lens-chip">Index ${l.index || 'Not specified'}</span></div>
+                            ${l.img ? `<img src="${l.img}" alt="${name}" style="width:100%;height:105px;object-fit:contain;border-radius:7px;background:#f8fafc;">` : ''}
+                            <div class="lens-details"><b>Features:</b> ${l.feature || 'Not specified'}<br><b>Fayde:</b> ${benefits}</div>
+                            <button type="button" class="lens-select-btn" onclick="selectLensCard(${safeId})">Select This Lens</button>
+                        </article>`;
+                    }).join('');
+                    const currentId = Number(sel.value);
+                    const keepCurrent = matching.some(l => Number(l.id) === currentId);
+                    if (!keepCurrent) sel.value = String(matching[0].id);
+                    highlightSelectedLens();
+                }
             }
             calculateTotal();
+        }
+
+        function selectLensCard(lensId) {
+            const sel = document.getElementById('selLens');
+            const exists = Array.from(sel.options).some(option => Number(option.value) === Number(lensId));
+            if (!exists) return;
+            const alreadySelected = Number(sel.value) === Number(lensId);
+            // Selected lens par dobara click karne se customer sabhi lenses dekhkar change kar sakta hai.
+            if (alreadySelected && document.getElementById(`lens-card-${Number(lensId)}`)?.classList.contains('compact')) {
+                document.querySelectorAll('.lens-option-card').forEach(card => {
+                    card.classList.remove('is-hidden', 'compact');
+                });
+                const hint = document.getElementById('lensHint');
+                if (hint) hint.textContent = 'Dusra lens chunne ke liye kisi bhi card par Select karein.';
+                return;
+            }
+            sel.value = String(lensId);
+            highlightSelectedLens(true);
+            calculateTotal();
+            const nextStep = document.getElementById('eyePowerBox');
+            if (nextStep) nextStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function highlightSelectedLens(collapseOthers = false) {
+            const selectedId = Number(document.getElementById('selLens').value);
+            document.querySelectorAll('.lens-option-card').forEach(card => {
+                const isSelected = card.id === `lens-card-${selectedId}`;
+                card.classList.toggle('selected', isSelected);
+                if (collapseOthers) {
+                    card.classList.toggle('is-hidden', !isSelected);
+                    card.classList.toggle('compact', isSelected);
+                }
+                const btn = card.querySelector('.lens-select-btn');
+                if (btn) btn.textContent = isSelected ? '✓ Selected — Change' : 'Select This Lens';
+            });
+            const hint = document.getElementById('lensHint');
+            if (hint && collapseOthers) hint.textContent = 'Aapka chuna hua lens hi dikh raha hai. Badalne ke liye “Selected — Change” dabayein.';
         }
 
         function checkCouponAuto() {
@@ -669,7 +752,8 @@
         function calculateTotal() {
             const { subtotal, discount, finalTotal, lens } = getBillDetails();
             const preview = document.getElementById('lensPreviewBox');
-            preview.innerHTML = lens ? `<b>Selected Lens:</b> ${lens.brand} | <b>Type:</b> ${lens.vision} | <b>Index:</b> ${lens.index || "Not specified"} | <b>Features:</b> ${lens.feature} | <b>Lens Price:</b> ₹${Number(lens.price || 0).toLocaleString('en-IN')}` + (lens.img ? `<br><img src="${lens.img}" style="height:55px; margin-top:5px; border-radius:6px;">` : "") : "";
+            preview.innerHTML = lens ? `<div style="background:#ecfdf5;border:1px solid #bbf7d0;border-radius:7px;padding:6px 8px;font-size:10px;line-height:1.3;"><b>✓ Selected:</b> ${lens.brand} ${lens.name || ''} · Index ${lens.index || "—"} · ₹${Number(lens.price || 0).toLocaleString('en-IN')}</div>` : "";
+            highlightSelectedLens();
 
             const breakdown = document.getElementById('priceBreakdown');
             breakdown.innerHTML = isCouponApplied ? `Original Bill: <s>₹${subtotal}</s> | <span style="color:#16a34a; font-weight:700;">RAJ200 Discount (20%): -₹${discount}</span>` : "";
@@ -723,13 +807,9 @@
             const phone = document.getElementById('custPhone').value.trim();
             const address = document.getElementById('custAddress').value.trim();
             const payMethod = document.getElementById('payMethod').value;
-            const utr = document.getElementById('upiUtr').value.trim();
             if (!name || !phone || !address) return alert("Please enter your name, mobile number and delivery address.");
             if (document.getElementById('selVision').value !== "Frame Only" && !getBillDetails().lens) {
                 return alert("No lens is available for this vision type. Please choose another type or contact the store.");
-            }
-            if (payMethod === "UPI Online" && !/^[0-9]{12}$/.test(utr)) {
-                return alert("After making the UPI payment, enter the 12-digit UTR / transaction ID.");
             }
             
             const { subtotal, discount, finalTotal, lens } = getBillDetails();
@@ -742,7 +822,7 @@
                 frame: `${selectedFrame.model} (${selectedFrame.color}, ${selectedFrame.size || 'Medium'})`,
                 lens: lens ? `${lens.brand} - ${lens.vision} (Index ${lens.index || "Not specified"}; ${lens.feature}; ₹${lens.price})` : "Only Frame",
                 power, customer: `${name} (${phone})`, phone: phone, address,
-                payment: payMethod, utr: payMethod === "UPI Online" ? utr : "",
+                payment: payMethod, utr: "",
                 paymentStatus: payMethod === "UPI Online" ? "Pending Verification" : "COD",
                 trackingCode: String(Math.floor(100000 + Math.random() * 900000)),
                 coupon: couponText, subtotal, discount, total: finalTotal,
@@ -754,7 +834,7 @@
             closeModal('buyModal');
             alert(`Order placed successfully!\nOrder ID: ${order.orderId}\nYour private tracking code: ${order.trackingCode}\nPlease save both. You will need them with your mobile number to view this order.`);
             
-            const waText = `*NEW ORDER - RAJ OPTICAL KOTA*%0A*Order ID:* ${order.orderId}%0A*Customer:* ${name} (${phone})%0A*Frame:* ${order.frame}%0A*Lens:* ${order.lens}%0A*Eye Power:* ${power}%0A*Payment:* ${payMethod}%0A*UTR:* ${order.utr || 'N/A'}%0A*Payment Status:* ${order.paymentStatus}%0A*Address:* ${address}%0A*Coupon:* ${couponText}%0A*Final Payable:* ₹${finalTotal}`;
+            const waText = `*NEW ORDER - RAJ OPTICAL KOTA*%0A*Order ID:* ${order.orderId}%0A*Customer:* ${name} (${phone})%0A*Frame:* ${order.frame}%0A*Lens:* ${order.lens}%0A*Eye Power:* ${power}%0A*Payment:* ${payMethod}%0A*Payment Status:* ${order.paymentStatus}%0A*Address:* ${address}%0A*Coupon:* ${couponText}%0A*Final Payable:* ₹${finalTotal}`;
             window.open(`https://wa.me/${STORE_WHATSAPP}?text=${waText}`, '_blank');
         }
 
@@ -899,16 +979,20 @@
         async function addLens() {
             const brand = document.getElementById('lBrand').value;
             const vision = document.getElementById('lVision').value;
+            const name = document.getElementById('lName').value.trim();
             const index = document.getElementById('lIndex').value.trim();
             const feature = document.getElementById('lFeature').value.trim();
+            const benefits = document.getElementById('lBenefits').value.trim();
             const price = document.getElementById('lPrice').value;
             if (!index || !feature || price === "" || Number(price) < 0) return alert("Please enter the lens index, features and a valid price.");
             const img = await compressImage(document.getElementById('lImg').files[0]);
             if (!storeData.lenses) storeData.lenses = [];
-            storeData.lenses.push({ id: Date.now(), brand, vision, index, feature, price: Number(price), img });
+            storeData.lenses.push({ id: Date.now(), brand, name, vision, index, feature, benefits, price: Number(price), img });
             await saveCloudData();
+            document.getElementById('lName').value = "";
             document.getElementById('lIndex').value = "";
             document.getElementById('lFeature').value = "";
+            document.getElementById('lBenefits').value = "";
             document.getElementById('lPrice').value = "";
             document.getElementById('lImg').value = "";
             alert("Lens option saved successfully.");
@@ -916,7 +1000,7 @@
         }
 
         function renderAdminLenses() {
-            document.getElementById('adminLensesList').innerHTML = (storeData.lenses || []).map(l => `<div class="list-item"><div><strong>${l.brand} (${l.vision})</strong> - Index ${l.index || "Not specified"} | ${l.feature} | ₹${Number(l.price || 0).toLocaleString('en-IN')}</div><button class="btn-danger" onclick="deleteLens(${l.id})">Delete</button></div>`).join('');
+            document.getElementById('adminLensesList').innerHTML = (storeData.lenses || []).map(l => `<div class="list-item"><div><strong>${l.brand} ${l.name || ''} (${l.vision})</strong><br><small>Index ${l.index || "Not specified"} | ${l.feature || 'No features'} | ₹${Number(l.price || 0).toLocaleString('en-IN')}</small><br><small>Fayde: ${l.benefits || 'Not added'}</small></div><button class="btn-danger" onclick="deleteLens(${l.id})">Delete</button></div>`).join('');
         }
 
         async function deleteLens(id) {
