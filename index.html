@@ -112,6 +112,60 @@
         .skeleton-img { height: 210px; background: #e2e8f0; }
         .skeleton-line { height: 14px; background: #e2e8f0; margin: 14px; border-radius: 6px; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+        /* Compact frame-selection / booking details */
+        #buyModal { padding: 8px; }
+        #buyModal .modal-content {
+            max-width: 560px;
+            max-height: calc(100vh - 16px);
+            overflow-y: auto;
+            margin: 8px auto;
+            padding: 14px;
+            border-radius: 11px;
+        }
+        #buyModal h2 { font-size: 17px; padding-right: 34px; }
+        #buyFrameDetails { font-size: 11px; line-height: 1.35; }
+        #buyModal .form-group { margin-bottom: 7px; }
+        #buyModal .form-group label,
+        #buyModal #eyePowerBox > label { font-size: 11px !important; margin-bottom: 3px; }
+        #buyModal .form-group input,
+        #buyModal .form-group select,
+        #buyModal .form-group textarea,
+        #buyModal select {
+            padding: 7px 9px;
+            font-size: 12px;
+            border-radius: 5px;
+        }
+        #buyModal .lens-card-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 7px; margin-top: 7px; }
+        #buyModal .lens-option-card { padding: 8px; gap: 5px; border-radius: 8px; }
+        #buyModal .lens-brand { font-size: 12px; }
+        #buyModal .lens-name { font-size: 10px; }
+        #buyModal .lens-price { font-size: 15px; }
+        #buyModal .lens-chip { font-size: 9px; padding: 2px 5px; }
+        #buyModal .lens-details { font-size: 10px; line-height: 1.3; padding-top: 5px; }
+        #buyModal .lens-select-btn { padding: 6px 8px; font-size: 10px; }
+        #buyModal .power-box, #buyModal .coupon-box, #buyModal .summary-box, #buyModal .upi-box {
+            padding: 8px; margin: 7px 0; border-radius: 7px;
+        }
+        #buyModal .power-table { margin-top: 5px; }
+        #buyModal .power-table th, #buyModal .power-table td { padding: 3px 2px; font-size: 10px; }
+        #buyModal .power-table input { padding: 4px 2px; font-size: 10px; }
+        #buyModal .row-2 { gap: 7px; }
+        #buyModal .coupon-row { gap: 5px; }
+        #buyModal .coupon-box label { font-size: 11px !important; }
+        #buyModal .summary-box p { font-size: 11px; }
+        #buyModal #totalPriceDisplay { font-size: 18px !important; }
+        #buyModal .upi-box h4 { font-size: 13px !important; }
+        #buyModal .upi-box img { width: 130px; height: 130px; margin: 5px auto; }
+        #buyModal .upi-box button { padding: 7px !important; font-size: 11px; }
+        #buyModal .btn-wa { padding: 9px !important; font-size: 12px; }
+        @media (max-width: 550px) {
+            #buyModal .modal-content { padding: 11px; margin: 4px auto; max-height: calc(100vh - 8px); }
+            #buyModal .lens-card-grid { grid-template-columns: 1fr; }
+            #buyModal .row-2 { grid-template-columns: 1fr 1fr; }
+            #buyModal .power-table th, #buyModal .power-table td { font-size: 9px; }
+            #buyModal .power-table input { font-size: 9px; }
+        }
     </style>
 </head>
 <body>
