@@ -671,26 +671,25 @@
             const desired = Array.isArray(storeData[kind]) ? storeData[kind] : [];
             status.innerText = 'Saving products…';
             try {
-                const response = await fetch(`${url}?ts=${Date.now()}`, {
-                    method: 'PUT', cache: 'no-store',
+                const response = await fetch(url, {
+                    method: 'PUT',
+                    cache: 'no-store',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(desired)
                 });
                 const responseText = await response.text();
-                if (!response.ok) throw new Error(`Firebase write ${response.status}: ${responseText || response.statusText}`);
-                const check = await fetch(`${url}?ts=${Date.now()}&verify=1`, { cache: 'no-store' });
-                if (!check.ok) throw new Error(`Firebase verify ${check.status}: ${await check.text()}`);
-                const saved = await check.json();
-                const normalize = value => JSON.stringify(Array.isArray(value) ? value : (value ? Object.values(value) : []));
-                if (normalize(saved) !== normalize(desired)) throw new Error('Firebase returned different product data after saving. Check /store path and Database Rules.');
-                storeData[kind] = Array.isArray(saved) ? saved : (saved ? Object.values(saved) : []);
-                status.innerText = 'Cloud Connected ✅';
+                if (!response.ok) {
+                    throw new Error(`Firebase ${response.status}: ${responseText || response.statusText}`);
+                }
+                // Firebase omits null-valued properties in its response, so byte-for-byte
+                // JSON comparison incorrectly rejects successful updates.
+                status.innerText = 'Cloud Saved ✓';
                 await saveLocalCache();
                 return true;
             } catch (err) {
                 status.innerText = 'Save failed';
-                console.error(`Firebase ${kind} save/verify failed:`, err);
-                alert(`Product update/delete save nahi hua. Firebase error: ${err.message || 'Network error'}. Database Rules mein /store/${kind} par read aur write permission check karein.`);
+                console.error(`Firebase ${kind} save failed:`, err);
+                alert(`Product save nahi hua. Firebase error: ${err.message || 'Network error'}. Internet aur Firebase Database Rules mein /store/${kind} ki write permission check karein.`);
                 return false;
             }
         }
@@ -739,23 +738,33 @@
         setInterval(loadCloudData, 120000);
 
         function compressImage(file) {
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 if (!file) return resolve("");
                 const reader = new FileReader();
-                reader.readAsDataURL(file);
+                reader.onerror = () => reject(new Error('Photo read nahi ho paayi.'));
                 reader.onload = (e) => {
                     const img = new Image();
-                    img.src = e.target.result;
+                    img.onerror = () => reject(new Error('Photo format open nahi hua.'));
                     img.onload = () => {
                         const canvas = document.createElement('canvas');
-                        const MAX_W = 1200;
-                        const scale = MAX_W / img.width;
-                        canvas.width = img.width > MAX_W ? MAX_W : img.width;
-                        canvas.height = img.width > MAX_W ? img.height * scale : img.height;
-                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.78));
+                        // Keep catalogue photos lightweight for faster Firebase upload on mobile data.
+                        const MAX_SIDE = 640;
+                        const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
+                        canvas.width = Math.max(1, Math.round(img.width * scale));
+                        canvas.height = Math.max(1, Math.round(img.height * scale));
+                        const ctx = canvas.getContext('2d', { alpha: false });
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        // JPEG quality .50 substantially reduces base64 size stored in Realtime Database.
+                        let data = canvas.toDataURL('image/jpeg', 0.50);
+                        if (data.length > 550000) data = canvas.toDataURL('image/jpeg', 0.38);
+                        resolve(data);
+                        canvas.width = 1; canvas.height = 1;
                     };
+                    img.src = e.target.result;
                 };
+                reader.readAsDataURL(file);
             });
         }
 
@@ -1142,16 +1151,21 @@
             if (!model || !price || !color || !f1) return alert("Model, offer price, color, and Photo 1 are required.");
             
             const btn = document.getElementById('uploadFrameBtn');
-            btn.innerText = "⏳ Uploading Live... Please Wait";
+            btn.innerText = "⏳ Photos compress ho rahi hain…";
             btn.disabled = true;
 
-            const photos = [
-                await compressImage(f1),
-                await compressImage(document.getElementById('fImg2').files[0]),
-                await compressImage(document.getElementById('fImg3').files[0]),
-                await compressImage(document.getElementById('fImg4').files[0])
-            ].filter(p => p !== "");
+            let photos = [];
+            try {
+                const selectedPhotos = [f1, document.getElementById('fImg2').files[0],
+                    document.getElementById('fImg3').files[0], document.getElementById('fImg4').files[0]].filter(Boolean);
+                photos = (await Promise.all(selectedPhotos.map(file => compressImage(file)))).filter(Boolean);
+            } catch (photoError) {
+                btn.innerText = "🚀 Save & Publish Frame";
+                btn.disabled = false;
+                return alert(photoError.message || 'Photo compress nahi ho paayi.');
+            }
 
+            btn.innerText = "☁️ Firebase par upload ho raha hai…";
             const vidFile = document.getElementById('fVideo').files[0];
             if (vidFile && vidFile.size > 8 * 1024 * 1024) {
                 btn.innerText = "🚀 Save & Publish Frame";
