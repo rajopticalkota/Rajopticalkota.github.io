@@ -439,7 +439,7 @@
                 </div>
                 <div class="form-group"><label>Lens Price (₹) *</label><input type="number" id="lPrice" min="0" step="1" placeholder="e.g. 699"></div>
                 <div class="form-group"><label>Lens Photo (Optional)</label><input type="file" id="lImg" accept="image/*"></div>
-                <button class="btn-primary" style="width:100%; padding:10px;" onclick="addLens()">+ Add Lens Option</button>
+                <button id="saveLensBtn" class="btn-primary" style="width:100%; padding:10px;" onclick="addLens()">+ Add Lens Option</button><button id="cancelLensEditBtn" class="btn-outline" style="display:none;width:100%;margin-top:6px;" onclick="cancelLensEdit()">Cancel Edit</button>
                 <hr style="margin:15px 0;"><div id="adminLensesList"></div>
             </div>
 
@@ -661,6 +661,38 @@
             if (orders !== null) storeData.orders = Array.isArray(orders) ? orders : Object.values(orders);
             if (adVideo !== null) storeData.adVideo = adVideo;
             fullStoreLoaded = true;
+        }
+
+        // Save one catalogue directly and verify the value by reading it back.
+        async function saveCatalogData(kind) {
+            const status = document.getElementById('syncStatusText');
+            if (!['frames', 'lenses'].includes(kind)) return false;
+            const url = `${DB_URL}/store/${kind}.json`;
+            const desired = Array.isArray(storeData[kind]) ? storeData[kind] : [];
+            status.innerText = 'Saving products…';
+            try {
+                const response = await fetch(`${url}?ts=${Date.now()}`, {
+                    method: 'PUT', cache: 'no-store',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(desired)
+                });
+                const responseText = await response.text();
+                if (!response.ok) throw new Error(`Firebase write ${response.status}: ${responseText || response.statusText}`);
+                const check = await fetch(`${url}?ts=${Date.now()}&verify=1`, { cache: 'no-store' });
+                if (!check.ok) throw new Error(`Firebase verify ${check.status}: ${await check.text()}`);
+                const saved = await check.json();
+                const normalize = value => JSON.stringify(Array.isArray(value) ? value : (value ? Object.values(value) : []));
+                if (normalize(saved) !== normalize(desired)) throw new Error('Firebase returned different product data after saving. Check /store path and Database Rules.');
+                storeData[kind] = Array.isArray(saved) ? saved : (saved ? Object.values(saved) : []);
+                status.innerText = 'Cloud Connected ✅';
+                await saveLocalCache();
+                return true;
+            } catch (err) {
+                status.innerText = 'Save failed';
+                console.error(`Firebase ${kind} save/verify failed:`, err);
+                alert(`Product update/delete save nahi hua. Firebase error: ${err.message || 'Network error'}. Database Rules mein /store/${kind} par read aur write permission check karein.`);
+                return false;
+            }
         }
 
         async function saveCloudData() {
@@ -1129,66 +1161,83 @@
             const video = await readFileAsDataURL(vidFile);
 
             if (!storeData.frames) storeData.frames = [];
+            const newFrameId = Date.now();
             storeData.frames.unshift({
-                id: Date.now(), model, color, price: Number(price), mrp: mrp ? Number(mrp) : null,
+                id: newFrameId, model, color, price: Number(price), mrp: mrp ? Number(mrp) : null,
                 size: document.getElementById('fSize').value,
                 cat: document.getElementById('fCat').value,
                 type: document.getElementById('fType').value,
                 photos, video
             });
 
-            await saveCloudData();
+            const saved = await saveCatalogData("frames");
             btn.innerText = "🚀 Save & Publish Frame";
             btn.disabled = false;
+            if (!saved) { storeData.frames = storeData.frames.filter(f => f.id !== newFrameId); renderProducts(); return; }
             alert("✅ Frame published successfully!");
             renderProducts();
             closeModal('adminModal');
         }
 
         function renderAdminFrames() {
-            document.getElementById('adminFramesList').innerHTML = (storeData.frames || []).map(f => `<div class="list-item"><div><strong>${f.model}</strong> (${f.color}) - ₹${f.price}</div><div style="display:flex;gap:6px;"><button class="btn-outline" onclick="editFrame(${f.id})">Edit</button><button class="btn-danger" onclick="deleteFrame(${f.id})">Delete</button></div></div>`).join('');
+            const list = document.getElementById('adminFramesList');
+            list.innerHTML = (storeData.frames || []).map((f, index) => `<div class="list-item"><div><strong>${f.model || 'Unnamed frame'}</strong> (${f.color || ''}) - ₹${Number(f.price || 0).toLocaleString('en-IN')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-outline" onclick="editFrameAt(${index})">Edit</button><button class="btn-danger" onclick="deleteFrameAt(${index})">Delete</button></div></div>`).join('') || '<p>No frames added yet.</p>';
         }
-
-        // Edit an existing frame without changing its photos, video, size or category.
+        async function editFrameAt(index) {
+            const frame = (storeData.frames || [])[index];
+            if (!frame) return alert('Product list changed. Reopen Manage Frames and try again.');
+            const model = prompt('Frame model / title:', frame.model || ''); if (model === null) return;
+            const color = prompt('Frame color:', frame.color || ''); if (color === null) return;
+            const priceText = prompt('Offer price (₹):', String(frame.price ?? '')); if (priceText === null) return;
+            const mrpText = prompt('MRP (₹), blank if not applicable:', frame.mrp == null ? '' : String(frame.mrp)); if (mrpText === null) return;
+            const price = Number(priceText), mrp = mrpText.trim() === '' ? null : Number(mrpText);
+            if (!model.trim() || !color.trim() || priceText.trim() === '' || !Number.isFinite(price) || price < 0 || (mrp !== null && (!Number.isFinite(mrp) || mrp < 0))) return alert('Please enter valid product details and prices.');
+            const previous = { ...frame }; Object.assign(frame, { model:model.trim(), color:color.trim(), price, mrp });
+            if (await saveCatalogData('frames')) { renderAdminFrames(); renderProducts(); alert('Product updated successfully.'); }
+            else { Object.assign(frame, previous); renderAdminFrames(); renderProducts(); }
+        }
+        async function deleteFrameAt(index) {
+            const frames = storeData.frames || [], frame = frames[index];
+            if (!frame) return alert('Product list changed. Reopen Manage Frames and try again.');
+            if (!confirm(`Delete ${frame.model || 'this product'} permanently from the store?`)) return;
+            frames.splice(index, 1);
+            if (await saveCatalogData('frames')) { renderAdminFrames(); renderProducts(); alert('Product deleted successfully.'); }
+            else { frames.splice(index, 0, frame); renderAdminFrames(); renderProducts(); }
+        }
         async function editFrame(id) {
-            const frame = (storeData.frames || []).find(f => Number(f.id) === Number(id));
-            if (!frame) return;
-            const model = prompt("Frame model / title:", frame.model || "");
-            if (model === null) return;
-            const color = prompt("Frame color:", frame.color || "");
-            if (color === null) return;
-            const priceText = prompt("Offer price (₹):", String(frame.price ?? ""));
-            if (priceText === null) return;
-            const price = Number(priceText);
-            if (!model.trim() || !color.trim() || priceText.trim() === "" || !Number.isFinite(price) || price < 0) {
-                return alert("Please enter a valid model, color and price.");
-            }
-            const mrpText = prompt("MRP (₹), leave blank if not applicable:", frame.mrp == null ? "" : String(frame.mrp));
-            if (mrpText === null) return;
-            const mrp = mrpText.trim() === "" ? null : Number(mrpText);
-            if (mrp !== null && (!Number.isFinite(mrp) || mrp < 0)) return alert("Invalid MRP. Please edit again.");
-
-            const previous = { model: frame.model, color: frame.color, price: frame.price, mrp: frame.mrp };
-            frame.model = model.trim();
-            frame.color = color.trim();
-            frame.price = price;
-            frame.mrp = mrp;
-            if (await saveCloudData()) {
-                renderAdminFrames();
-                renderProducts();
-                alert("Product updated successfully.");
-            } else {
-                Object.assign(frame, previous);
-                renderAdminFrames();
-                renderProducts();
-            }
+            const i=(storeData.frames||[]).findIndex(f=>String(f.id)===String(id));
+            if(i<0) return alert('Product not found. Reopen Manage Frames.'); return editFrameAt(i);
+        }
+        async function deleteFrame(id) {
+            const i=(storeData.frames||[]).findIndex(f=>String(f.id)===String(id));
+            if(i<0) return alert('Product not found. Reopen Manage Frames.'); return deleteFrameAt(i);
         }
 
-        async function deleteFrame(id) {
-            storeData.frames = storeData.frames.filter(f => f.id !== id);
-            await saveCloudData();
-            renderAdminFrames();
-            renderProducts();
+        let editingLensId = null;
+        function cancelLensEdit() {
+            editingLensId = null;
+            ['lName','lIndex','lFeature','lBenefits','lPrice','lImg'].forEach(id => { const el=document.getElementById(id); if(el.type==='file') el.value=''; else el.value=''; });
+            document.getElementById('saveLensBtn').innerText = '+ Add Lens Option';
+            document.getElementById('cancelLensEditBtn').style.display = 'none';
+        }
+
+        function editLens(id) {
+            const lens = (storeData.lenses || []).find((l, i) => String(l.id) === String(id) || id === `__index_${i}`);
+            if (!lens) return alert('Lens not found.');
+            editingLensId = lens.id;
+            const brandSelect = document.getElementById('lBrand');
+            if (lens.brand && !Array.from(brandSelect.options).some(o => o.value === lens.brand)) brandSelect.add(new Option(lens.brand, lens.brand));
+            brandSelect.value = lens.brand || 'Raj Optical Special';
+            document.getElementById('lVision').value = lens.vision || 'Single Vision';
+            document.getElementById('lName').value = lens.name || '';
+            document.getElementById('lIndex').value = lens.index || '';
+            document.getElementById('lFeature').value = lens.feature || '';
+            document.getElementById('lBenefits').value = lens.benefits || '';
+            document.getElementById('lPrice').value = lens.price ?? '';
+            document.getElementById('lImg').value = '';
+            document.getElementById('saveLensBtn').innerText = 'Save Lens Changes';
+            document.getElementById('cancelLensEditBtn').style.display = 'block';
+            document.getElementById('tabLenses').scrollIntoView({behavior:'smooth',block:'start'});
         }
 
         async function addLens() {
@@ -1198,31 +1247,44 @@
             const index = document.getElementById('lIndex').value.trim();
             const feature = document.getElementById('lFeature').value.trim();
             const benefits = document.getElementById('lBenefits').value.trim();
-            const price = document.getElementById('lPrice').value;
-            if (!index || !feature || price === "" || Number(price) < 0) return alert("Please enter the lens index, features and a valid price.");
-            const img = await compressImage(document.getElementById('lImg').files[0]);
+            const priceText = document.getElementById('lPrice').value;
+            const price = Number(priceText);
+            if (!index || !feature || priceText === '' || !Number.isFinite(price) || price < 0) return alert('Please enter lens index, features and a valid price.');
+            const file = document.getElementById('lImg').files[0];
+            const img = file ? await compressImage(file) : '';
             if (!storeData.lenses) storeData.lenses = [];
-            storeData.lenses.push({ id: Date.now(), brand, name, vision, index, feature, benefits, price: Number(price), img });
-            await saveCloudData();
-            document.getElementById('lName').value = "";
-            document.getElementById('lIndex').value = "";
-            document.getElementById('lFeature').value = "";
-            document.getElementById('lBenefits').value = "";
-            document.getElementById('lPrice').value = "";
-            document.getElementById('lImg').value = "";
-            alert("Lens option saved successfully.");
+            if (editingLensId !== null) {
+                const lens = storeData.lenses.find(l => String(l.id) === String(editingLensId));
+                if (!lens) return alert('Lens not found. Please refresh and try again.');
+                const previous = { ...lens };
+                Object.assign(lens, { brand, vision, name, index, feature, benefits, price, img: img || lens.img || '' });
+                if (!(await saveCatalogData("lenses"))) { Object.assign(lens, previous); return renderAdminLenses(); }
+                cancelLensEdit();
+                alert('Lens details and price updated successfully.');
+            } else {
+                const lens = { id: Date.now(), brand, name, vision, index, feature, benefits, price, img };
+                storeData.lenses.push(lens);
+                if (!(await saveCatalogData("lenses"))) { storeData.lenses = storeData.lenses.filter(l => String(l.id) !== String(lens.id)); return renderAdminLenses(); }
+                cancelLensEdit();
+                alert('Lens option saved successfully.');
+            }
             renderAdminLenses();
+            renderProducts();
         }
 
         function renderAdminLenses() {
-            document.getElementById('adminLensesList').innerHTML = (storeData.lenses || []).map(l => `<div class="list-item"><div><strong>${l.brand} ${l.name || ''} (${l.vision})</strong><br><small>Index ${l.index || "Not specified"} | ${l.feature || 'No features'} | ₹${Number(l.price || 0).toLocaleString('en-IN')}</small><br><small>Fayde: ${l.benefits || 'Not added'}</small></div><button class="btn-danger" onclick="deleteLens(${l.id})">Delete</button></div>`).join('');
+            document.getElementById('adminLensesList').innerHTML = (storeData.lenses || []).map((l, index) => `<div class="list-item"><div><strong>${l.brand || ''} ${l.name || ''} (${l.vision || ''})</strong><br><small>Index ${l.index || 'Not specified'} | ${l.feature || 'No features'} | ₹${Number(l.price || 0).toLocaleString('en-IN')}</small><br><small>Benefits: ${l.benefits || 'Not added'}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-outline" onclick="editLensAt(${index})">Edit</button><button class="btn-danger" onclick="deleteLensAt(${index})">Delete</button></div></div>`).join('') || '<p>No lens options added yet.</p>';
         }
+        function editLensAt(index) { const lens=(storeData.lenses||[])[index]; if(!lens) return alert('Lens list changed. Reopen Branded Lenses.'); return editLens(lens.id ?? `__index_${index}`); }
 
-        async function deleteLens(id) {
-            storeData.lenses = storeData.lenses.filter(l => l.id !== id);
-            await saveCloudData();
-            renderAdminLenses();
+        async function deleteLensAt(idx) {
+            const lenses=storeData.lenses||[], lens=lenses[idx]; if(!lens) return alert('Lens list changed. Reopen Branded Lenses.');
+            if(!confirm(`Delete ${lens.brand||'this lens'} ${lens.name||''} permanently?`)) return;
+            lenses.splice(idx,1);
+            if(await saveCatalogData('lenses')) { renderAdminLenses(); renderProducts(); alert('Lens deleted successfully.'); }
+            else { lenses.splice(idx,0,lens); renderAdminLenses(); }
         }
+        async function deleteLens(id) { const idx=(storeData.lenses||[]).findIndex(l=>String(l.id)===String(id)); if(idx<0) return alert('Lens not found.'); return deleteLensAt(idx); }
 
         function renderAdminOrders() {
             const ords = storeData.orders || [];
