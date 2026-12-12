@@ -169,7 +169,7 @@
     </style>
 </head>
 <body>
-    <div class="top-banner">🎉 SPECIAL OFFER: Blue Cut Lenses Starting at Just ₹349 + Free Eye Testing at Kota Store! | 🚚 FREE Delivery Across India | 🎟 Code: RAJ200 (20% OFF)</div>
+    <div class="top-banner">🏠 HOME EYE TESTING & EYEWEAR SERVICE — AVAILABLE IN KOTA & NEARBY AREAS! Book a Home Visit for Eye Testing, Frame Selection & Lens Selection! | 🎉 Blue Cut Lenses Starting at ₹349</div>
     <div class="policy-bar">🔄 2-Day Return Policy: 100% Replacement or Return for Manufacturing Defects or Incorrect Lens Power! | 📞 Kota Store: 7742280636</div>
     <header>
         <div class="brand">
@@ -182,6 +182,7 @@
         </div>
         <div class="nav-btns">
             <button id="installAppBtn" class="btn-success" onclick="triggerInstallApp()">📲 Install App</button>
+            <button class="btn-wa" onclick="openHomeVisitModal()">🏠 Book a Home Visit</button>
             <button class="btn-outline" onclick="openModal('ordersModal'); renderCustomerOrders();">📦 My Orders & Bill</button>
             <button class="btn-dark" onclick="openAdmin()">⚙ Admin</button>
         </div>
@@ -339,6 +340,32 @@
                 <button class="btn-primary" onclick="renderCustomerOrders()">View My Order</button>
             </div>
             <div id="customerOrdersList" style="margin-top:15px;"></div>
+        </div>
+    </div>
+
+    <!-- HOME VISIT / EYE TESTING BOOKING -->
+    <div id="homeVisitModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('homeVisitModal')">✕</button>
+            <h2>🏠 Home Eye Testing & Eyewear Service</h2>
+            <p class="meta" style="margin:8px 0 14px;">Enjoy optical assistance from the comfort of your home. Home visits are available in Kota and nearby areas, subject to location and appointment availability. Request eye testing, frame selection and lens selection at home. Our team will contact you to confirm your visit.</p>
+            <form onsubmit="submitHomeVisitRequest(event)">
+                <div class="row-2">
+                    <div class="form-group"><label for="homeCustName">Full Name *</label><input id="homeCustName" required maxlength="80" placeholder="Enter your name"></div>
+                    <div class="form-group"><label for="homeCustPhone">Mobile Number *</label><input id="homeCustPhone" type="tel" required inputmode="numeric" pattern="[0-9+() -]{10,16}" placeholder="Enter mobile number"></div>
+                </div>
+                <div class="form-group"><label for="homeCustAddress">Complete Home Address *</label><textarea id="homeCustAddress" required rows="2" maxlength="300" placeholder="House number, area, landmark, Kota or nearby area"></textarea></div>
+                <div class="row-2">
+                    <div class="form-group"><label for="homeVisitDate">Preferred Visit Date *</label><input id="homeVisitDate" type="date" required></div>
+                    <div class="form-group"><label for="homeVisitTime">Preferred Time</label><select id="homeVisitTime"><option value="Any convenient time">Any convenient time</option><option>10:00 AM – 12:00 PM</option><option>12:00 PM – 2:00 PM</option><option>2:00 PM – 4:00 PM</option><option>4:00 PM – 6:00 PM</option><option>6:00 PM – 8:00 PM</option></select></div>
+                </div>
+                <div class="form-group"><label for="homeVisitService">Service Required *</label><select id="homeVisitService" required><option value="Eye Testing + Frame & Lens Selection">Eye Testing + Frame & Lens Selection</option><option value="Frame Selection + Lens Consultation">Frame Selection + Lens Consultation</option><option value="Eye Testing Only">Eye Testing Only</option><option value="Frame & Lens Selection Only">Frame & Lens Selection Only</option></select></div>
+                <div class="form-group"><label for="homeFrameChoice">Preferred Frame (Optional)</label><select id="homeFrameChoice"><option value="Not selected yet">Not selected yet — I want to choose at home</option></select></div>
+                <div class="form-group"><label for="homeLensChoice">Preferred Lens (Optional)</label><select id="homeLensChoice"><option value="Not selected yet">Not selected yet — I want advice at home</option></select></div>
+                <div class="form-group"><label for="homeVisitNotes">Additional Requirements (Optional)</label><textarea id="homeVisitNotes" rows="2" maxlength="300" placeholder="Any special request or details"></textarea></div>
+                <p style="font-size:12px;color:#64748b;margin:8px 0 12px;">Home visits are available in Kota and nearby areas only. Requests are subject to location coverage and appointment availability. We will confirm your visit by phone or WhatsApp.</p>
+                <button type="submit" class="btn-wa" style="width:100%;padding:12px;">📲 Send Home Visit Request on WhatsApp</button>
+            </form>
         </div>
     </div>
 
@@ -503,66 +530,162 @@
             searchTimer = setTimeout(renderProducts, 200);
         }
 
-        // Fast Cache Load + Live Cloud Sync (Loads immediately on open)
-        function initInstantCache() {
-            // Paint the last saved product list before waiting for Firebase.
+        // Fast storefront startup: cached products render first; only catalogue fields sync in background.
+        const CACHE_DB_NAME = 'rok_store_cache_db';
+        const CACHE_DB_VERSION = 1;
+        let fullStoreLoaded = false;
+        let cloudCatalogLoaded = false;
+        let cloudLoadPromise = null;
+
+        function openCacheDB() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+                const req = indexedDB.open(CACHE_DB_NAME, CACHE_DB_VERSION);
+                req.onupgradeneeded = () => {
+                    if (!req.result.objectStoreNames.contains('store')) req.result.createObjectStore('store');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error || new Error('Cache open failed'));
+            });
+        }
+
+        async function saveLocalCache() {
+            const snapshot = {
+                pass: storeData.pass, logo: storeData.logo, adVideo: storeData.adVideo,
+                frames: storeData.frames || [], lenses: storeData.lenses || [], orders: storeData.orders || []
+            };
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot)); } catch (e) {}
             try {
-                const cached = localStorage.getItem(CACHE_KEY);
-                if (!cached) return false;
-                const parsed = JSON.parse(cached);
-                if (parsed && typeof parsed === "object") {
-                    Object.assign(storeData, parsed);
-                    if (!Array.isArray(storeData.frames)) storeData.frames = [];
-                    if (!Array.isArray(storeData.lenses)) storeData.lenses = [];
-                    if (!Array.isArray(storeData.orders)) storeData.orders = [];
-                    applyStoreBranding();
-                    renderProducts();
-                    document.getElementById('loadingOverlay').style.display = "none";
-                    document.getElementById('syncStatusText').innerText = "Showing saved products • Syncing…";
-                    return true;
+                const db = await openCacheDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction('store', 'readwrite');
+                    tx.objectStore('store').put(snapshot, 'snapshot');
+                    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+                });
+                db.close();
+            } catch (e) {}
+        }
+
+        async function readIndexedCache() {
+            try {
+                const db = await openCacheDB();
+                const value = await new Promise((resolve, reject) => {
+                    const req = db.transaction('store', 'readonly').objectStore('store').get('snapshot');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+                db.close();
+                return value;
+            } catch (e) { return null; }
+        }
+
+        function applyCachedStore(parsed) {
+            if (!parsed || typeof parsed !== 'object') return false;
+            Object.assign(storeData, parsed);
+            if (!Array.isArray(storeData.frames)) storeData.frames = [];
+            if (!Array.isArray(storeData.lenses)) storeData.lenses = [];
+            if (!Array.isArray(storeData.orders)) storeData.orders = [];
+            applyStoreBranding();
+            renderProducts();
+            document.getElementById('loadingOverlay').style.display = 'none';
+            document.getElementById('syncStatusText').innerText = 'Saved products • Updating…';
+            return true;
+        }
+
+        function initInstantCache() {
+            let shown = false;
+            // Synchronously show the last saved catalogue before contacting Firebase.
+            // Read older cache names too, so customers upgrading from an older app
+            // do not have to wait for the full catalogue download again.
+            try {
+                const cacheKeys = [CACHE_KEY, 'rok_store_cache_v1', 'rok_store_cache'];
+                for (const key of cacheKeys) {
+                    const cached = localStorage.getItem(key);
+                    if (!cached) continue;
+                    const parsed = JSON.parse(cached);
+                    if (parsed && Array.isArray(parsed.frames) && parsed.frames.length) {
+                        shown = applyCachedStore(parsed);
+                        if (key !== CACHE_KEY) localStorage.setItem(CACHE_KEY, cached);
+                        break;
+                    }
                 }
-            } catch (e) {
-                // Continue with the live Firebase load if browser cache is unavailable.
-            }
-            return false;
+            } catch (e) {}
+            // IndexedDB handles larger catalogues when localStorage quota is exceeded.
+            readIndexedCache().then(parsed => {
+                if (parsed && !cloudCatalogLoaded && (!shown || (parsed.frames || []).length > (storeData.frames || []).length)) {
+                    applyCachedStore(parsed);
+                }
+            });
+            return shown;
+        }
+
+        async function fetchFirebaseChild(child) {
+            const response = await fetch(`${DB_URL}/store/${child}.json`, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`Firebase ${child}: ${response.status}`);
+            return response.json();
         }
 
         async function loadCloudData() {
-            try {
-                const res = await fetch(`${DB_URL}/store.json`);
-                const data = await res.json();
-                if (data) {
-                    if (data.pass) storeData.pass = data.pass;
-                    if (data.logo !== undefined) storeData.logo = data.logo;
-                    if (data.adVideo !== undefined) storeData.adVideo = data.adVideo;
-                    if (data.frames) storeData.frames = Array.isArray(data.frames) ? data.frames : Object.values(data.frames);
-                    if (data.lenses) {
-                        storeData.lenses = (Array.isArray(data.lenses) ? data.lenses : Object.values(data.lenses)).map(l => ({ ...l, index: l.index || ((String(l.feature || "").match(/\b1\.(?:[0-9]{2})\b/) || [])[0] || "Not specified") }));
-                    }
-                    if (data.orders) storeData.orders = Array.isArray(data.orders) ? data.orders : Object.values(data.orders);
-                    try { localStorage.setItem(CACHE_KEY, JSON.stringify(storeData)); } catch (e) {}
-                }
-                document.getElementById('syncStatusText').innerText = "Cloud Connected ✅";
-            } catch (err) {
-                document.getElementById('syncStatusText').innerText = "Offline Mode";
-            }
-            applyStoreBranding();
-            document.getElementById('loadingOverlay').style.display = "none";
-            renderProducts();
+            if (cloudLoadPromise) return cloudLoadPromise;
+            cloudLoadPromise = (async () => {
+                try {
+                    // Do not download orders, admin password, or the ad video on every customer visit.
+                    const [frames, lenses, logo] = await Promise.all([
+                        fetchFirebaseChild('frames'), fetchFirebaseChild('lenses'), fetchFirebaseChild('logo')
+                    ]);
+                    if (frames !== null) storeData.frames = Array.isArray(frames) ? frames : Object.values(frames);
+                    if (lenses !== null) storeData.lenses = (Array.isArray(lenses) ? lenses : Object.values(lenses)).map(l => ({ ...l, index: l.index || ((String(l.feature || '').match(/\b1\.(?:[0-9]{2})\b/) || [])[0] || 'Not specified') }));
+                    if (logo !== null) storeData.logo = logo;
+                    cloudCatalogLoaded = true;
+                    // Ad media is fetched only if present; it is kept separate from product cards.
+                    applyStoreBranding();
+                    renderProducts();
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    document.getElementById('syncStatusText').innerText = 'Cloud Connected ✅';
+                    await saveLocalCache();
+                } catch (err) {
+                    document.getElementById('syncStatusText').innerText = 'Offline / Showing saved products';
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    renderProducts();
+                } finally { cloudLoadPromise = null; }
+            })();
+            return cloudLoadPromise;
+        }
+
+        async function ensureFullStoreLoaded() {
+            if (fullStoreLoaded) return;
+            const [pass, orders, adVideo] = await Promise.all([
+                fetchFirebaseChild('pass'), fetchFirebaseChild('orders'), fetchFirebaseChild('adVideo')
+            ]);
+            if (pass) storeData.pass = pass;
+            if (orders !== null) storeData.orders = Array.isArray(orders) ? orders : Object.values(orders);
+            if (adVideo !== null) storeData.adVideo = adVideo;
+            fullStoreLoaded = true;
         }
 
         async function saveCloudData() {
-            document.getElementById('syncStatusText').innerText = "Saving Live...";
-            try { localStorage.setItem(CACHE_KEY, JSON.stringify(storeData)); } catch (e) {}
+            const status = document.getElementById('syncStatusText');
+            status.innerText = 'Saving…';
             try {
-                await fetch(`${DB_URL}/store.json`, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(storeData)
+                // Load private/order fields before writing so an incomplete customer cache never erases them.
+                await ensureFullStoreLoaded();
+                const payload = {
+                    pass: storeData.pass, logo: storeData.logo || '', adVideo: storeData.adVideo || '',
+                    frames: storeData.frames || [], lenses: storeData.lenses || [], orders: storeData.orders || []
+                };
+                const response = await fetch(`${DB_URL}/store.json`, {
+                    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
                 });
-                document.getElementById('syncStatusText').innerText = "Cloud Connected ✅";
+                if (!response.ok) throw new Error(`Firebase save failed: ${response.status}`);
+                status.innerText = 'Cloud Connected ✅';
+                await saveLocalCache();
+                return true;
             } catch (err) {
-                alert("Internet or database error. Please try again.");
+                status.innerText = 'Save failed';
+                alert('Database save nahi hua. Internet/Firebase rules check karein; aapka local data cache mein rakha gaya hai.');
+                await saveLocalCache();
+                return false;
             }
         }
 
@@ -580,7 +703,8 @@
         // Run cache immediately before window.onload so frames appear at 0ms
         initInstantCache();
         loadCloudData();
-        setInterval(loadCloudData, 30000);
+        // Light catalogue refresh only; no recurring full-store download.
+        setInterval(loadCloudData, 120000);
 
         function compressImage(file) {
             return new Promise((resolve) => {
@@ -592,7 +716,7 @@
                     img.src = e.target.result;
                     img.onload = () => {
                         const canvas = document.createElement('canvas');
-                        const MAX_W = 850;
+                        const MAX_W = 1200;
                         const scale = MAX_W / img.width;
                         canvas.width = img.width > MAX_W ? MAX_W : img.width;
                         canvas.height = img.width > MAX_W ? img.height * scale : img.height;
@@ -892,8 +1016,9 @@
             window.open(`https://wa.me/${STORE_WHATSAPP}?text=${waText}`, '_blank');
         }
 
-        function renderCustomerOrders() {
+        async function renderCustomerOrders() {
             const list = document.getElementById('customerOrdersList');
+            try { await ensureFullStoreLoaded(); } catch (e) { /* cached orders remain usable offline */ }
             const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\D/g, '');
             const orderId = (document.getElementById('trackOrderIdInput').value || '').trim().toUpperCase();
             const trackingCode = (document.getElementById('trackCodeInput').value || '').trim();
@@ -964,10 +1089,11 @@
             win.document.close();
         }
 
-        function openAdmin() {
-            const pass = prompt("Enter the admin password:");
+        async function openAdmin() {
+            try { await ensureFullStoreLoaded(); } catch (e) { alert('Admin data load nahi hua. Internet check karke dobara try karein.'); return; }
+            const pass = prompt('Enter the admin password:');
             if (pass === storeData.pass) openModal('adminModal');
-            else if (pass !== null) alert("❌ Incorrect password.");
+            else if (pass !== null) alert('❌ Incorrect password.');
         }
 
         function switchTab(tabId) {
@@ -1020,7 +1146,42 @@
         }
 
         function renderAdminFrames() {
-            document.getElementById('adminFramesList').innerHTML = (storeData.frames || []).map(f => `<div class="list-item"><div><strong>${f.model}</strong> (${f.color}) - ₹${f.price}</div><button class="btn-danger" onclick="deleteFrame(${f.id})">Delete</button></div>`).join('');
+            document.getElementById('adminFramesList').innerHTML = (storeData.frames || []).map(f => `<div class="list-item"><div><strong>${f.model}</strong> (${f.color}) - ₹${f.price}</div><div style="display:flex;gap:6px;"><button class="btn-outline" onclick="editFrame(${f.id})">Edit</button><button class="btn-danger" onclick="deleteFrame(${f.id})">Delete</button></div></div>`).join('');
+        }
+
+        // Edit an existing frame without changing its photos, video, size or category.
+        async function editFrame(id) {
+            const frame = (storeData.frames || []).find(f => Number(f.id) === Number(id));
+            if (!frame) return;
+            const model = prompt("Frame model / title:", frame.model || "");
+            if (model === null) return;
+            const color = prompt("Frame color:", frame.color || "");
+            if (color === null) return;
+            const priceText = prompt("Offer price (₹):", String(frame.price ?? ""));
+            if (priceText === null) return;
+            const price = Number(priceText);
+            if (!model.trim() || !color.trim() || priceText.trim() === "" || !Number.isFinite(price) || price < 0) {
+                return alert("Please enter a valid model, color and price.");
+            }
+            const mrpText = prompt("MRP (₹), leave blank if not applicable:", frame.mrp == null ? "" : String(frame.mrp));
+            if (mrpText === null) return;
+            const mrp = mrpText.trim() === "" ? null : Number(mrpText);
+            if (mrp !== null && (!Number.isFinite(mrp) || mrp < 0)) return alert("Invalid MRP. Please edit again.");
+
+            const previous = { model: frame.model, color: frame.color, price: frame.price, mrp: frame.mrp };
+            frame.model = model.trim();
+            frame.color = color.trim();
+            frame.price = price;
+            frame.mrp = mrp;
+            if (await saveCloudData()) {
+                renderAdminFrames();
+                renderProducts();
+                alert("Product updated successfully.");
+            } else {
+                Object.assign(frame, previous);
+                renderAdminFrames();
+                renderProducts();
+            }
         }
 
         async function deleteFrame(id) {
@@ -1119,6 +1280,46 @@
             storeData.pass = np;
             await saveCloudData();
             alert("✅ The admin password has been updated successfully.");
+        }
+
+        function openHomeVisitModal() {
+            const frameSelect = document.getElementById('homeFrameChoice');
+            const lensSelect = document.getElementById('homeLensChoice');
+            frameSelect.innerHTML = '<option value="Not selected yet">Not selected yet — I want to choose at home</option>' +
+                (storeData.frames || []).map(f => `<option value="${String(f.model || 'Frame').replace(/[&<>"']/g, '')} — ${String(f.color || '').replace(/[&<>"']/g, '')} — ₹${Number(f.price || 0)}">${String(f.model || 'Frame').replace(/[&<>"']/g, '')} (${String(f.color || '').replace(/[&<>"']/g, '')}) — ₹${Number(f.price || 0)}</option>`).join('');
+            lensSelect.innerHTML = '<option value="Not selected yet">Not selected yet — I want advice at home</option>' +
+                (storeData.lenses || []).map(l => `<option value="${String(l.brand || '').replace(/[&<>"']/g, '')} ${String(l.name || '').replace(/[&<>"']/g, '')} — ${String(l.vision || '').replace(/[&<>"']/g, '')} — ₹${Number(l.price || 0)}">${String(l.brand || 'Lens')} ${String(l.name || '')} (${String(l.vision || '')}) — ₹${Number(l.price || 0)}</option>`).join('');
+            const dateInput = document.getElementById('homeVisitDate');
+            const today = new Date();
+            const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+            dateInput.min = localToday;
+            if (!dateInput.value || dateInput.value < localToday) dateInput.value = localToday;
+            openModal('homeVisitModal');
+        }
+
+        function submitHomeVisitRequest(event) {
+            event.preventDefault();
+            const name = document.getElementById('homeCustName').value.trim();
+            const phone = document.getElementById('homeCustPhone').value.trim();
+            const address = document.getElementById('homeCustAddress').value.trim();
+            const date = document.getElementById('homeVisitDate').value;
+            if (!name || !phone || !address || !date) return alert('Please complete all required fields.');
+            const details = [
+                'HOME EYE TESTING & EYEWEAR SERVICE REQUEST',
+                `Customer: ${name}`,
+                `Mobile: ${phone}`,
+                `Home Address: ${address}`,
+                `Preferred Date: ${date}`,
+                `Preferred Time: ${document.getElementById('homeVisitTime').value}`,
+                `Service Required: ${document.getElementById('homeVisitService').value}`,
+                `Preferred Frame: ${document.getElementById('homeFrameChoice').value}`,
+                `Preferred Lens: ${document.getElementById('homeLensChoice').value}`,
+                `Additional Requirements: ${document.getElementById('homeVisitNotes').value.trim() || 'None'}`
+            ].join('\n');
+            const url = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(details)}`;
+            window.open(url, '_blank');
+            closeModal('homeVisitModal');
+            alert('Your WhatsApp request is ready. Please press Send in WhatsApp to submit your home visit request. Our team will contact you to confirm availability.');
         }
 
         function openModal(id) { document.getElementById(id).style.display = 'block'; }
