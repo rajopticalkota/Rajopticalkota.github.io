@@ -31,6 +31,18 @@
         .ad-banner { background: #0f172a; color: #fff; border-radius: 12px; padding: 15px; margin-top: 15px; display: none; text-align: center; }
         .ad-banner h3 { font-size: 15px; margin-bottom: 8px; color: #93c5fd; }
         .ad-banner video { width: 100%; max-width: 650px; max-height: 340px; border-radius: 8px; background: #000; }
+        .offers-display { position:relative; margin:15px 0 18px; min-height:145px; padding:22px 58px 22px 22px; border-radius:16px; overflow:hidden; color:#fff; background:linear-gradient(120deg,#172554,#2563eb 60%,#7c3aed); box-shadow:0 8px 22px rgba(37,99,235,.18); }
+        .offer-video { display:none; width:100%; max-height:360px; object-fit:contain; background:#050505; border-radius:12px; margin-top:12px; }
+        .offers-display:after { content:"%"; position:absolute; right:24px; top:4px; font-size:115px; line-height:1; font-weight:900; opacity:.10; pointer-events:none; }
+        .offer-slide-content { position:relative; z-index:1; }
+        .offer-kicker { display:inline-block; font-size:10px; font-weight:900; letter-spacing:1.5px; color:#fde68a; margin-bottom:7px; }
+        .offer-slide-content h2 { font-size:clamp(20px,4vw,30px); margin-bottom:5px; }
+        .offer-slide-content p { font-size:14px; opacity:.95; }
+        .offer-slide-content strong { display:inline-block; margin-top:10px; padding:5px 11px; border-radius:20px; background:#fff; color:#1d4ed8; font-size:13px; }
+        .offer-slide-controls { position:absolute; z-index:2; right:12px; bottom:10px; display:flex; align-items:center; gap:7px; }
+        .offer-slide-controls button { padding:3px 10px; font-size:20px; line-height:1.2; }
+        .offer-slide-controls span { font-size:11px; color:#fff; }
+        .offer-admin-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px; margin:8px 0; border:1px solid #dbe3ef; border-radius:9px; background:#f8fafc; }
         .filters { background: #fff; padding: 12px; border-radius: 10px; margin: 15px 0; display: flex; flex-wrap: wrap; gap: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
         .filters select, .filters input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-size: 13px; flex: 1; min-width: 140px; }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; margin-top: 12px; }
@@ -192,6 +204,11 @@
         </div>
     </header>
     <div class="container">
+        <section id="offersDisplay" class="offers-display" aria-label="Special offers" style="display:none;">
+            <div class="offer-slide-content"><span class="offer-kicker">SPECIAL OFFER</span><h2 id="offerSlideTitle"></h2><p id="offerSlideText"></p><strong id="offerSlideBadge"></strong><video id="offerSlideVideo" class="offer-video" controls playsinline preload="metadata"></video></div>
+            <div class="offer-slide-controls"><button type="button" class="btn-outline" onclick="changeOfferSlide(-1)" aria-label="Previous offer">‹</button><span id="offerSlideCount"></span><button type="button" class="btn-outline" onclick="changeOfferSlide(1)" aria-label="Next offer">›</button></div>
+        </section>
+
         <div class="filters">
             <select id="filterCat" onchange="renderProducts()">
                 <option value="All">All Eyewear (Men, Women & Kids)</option>
@@ -339,7 +356,7 @@
         <div class="modal-content">
             <button class="close-btn" onclick="closeModal('ordersModal')">✕</button>
             <h2>📦 My Orders & Live Tracking</h2>
-            <p style="font-size:13px;color:#475569;margin-top:8px;">For privacy, enter your registered mobile number, Order ID, and private tracking code.</p>
+            <p style="font-size:13px;color:#475569;margin-top:8px;">Har order ka alag 6-digit private code hota hai. Order dekhne aur delivered bill download karne ke liye registered mobile, Order ID aur wahi code daalein.</p>
             <div style="display:grid;gap:8px;margin-top:12px;">
                 <input type="tel" id="trackPhoneInput" placeholder="Your registered mobile number" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;">
                 <input type="text" id="trackOrderIdInput" placeholder="Order ID (e.g. ROK123456)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;">
@@ -399,6 +416,7 @@
                 <button class="btn-primary" onclick="switchTab('tabFrames')">+ Add Frame</button>
                 <button class="btn-outline" onclick="switchTab('tabManageFrames'); renderAdminFrames();">Manage Frames</button>
                 <button class="btn-outline" onclick="switchTab('tabLenses'); renderAdminLenses();">Branded Lenses</button>
+                <button class="btn-outline" onclick="switchTab('tabOffers'); renderAdminOffers();">🎉 Add Offers</button>
                 <button class="btn-outline" onclick="switchTab('tabOrders'); renderAdminOrders();">Orders & Status</button>
                 <button class="btn-outline" onclick="switchTab('tabInstalls'); loadInstallStats();">📲 App Installs</button>
                 <button class="btn-outline" onclick="switchTab('tabSettings')">Store Settings</button>
@@ -425,7 +443,7 @@
                     <div class="form-group"><label>Photo 3 (Close-up)</label><input type="file" id="fImg3" accept="image/*"></div>
                     <div class="form-group"><label>Photo 4 (Extra View)</label><input type="file" id="fImg4" accept="image/*"></div>
                 </div>
-                <div class="form-group"><label>Product Video (Optional MP4 - HD, Max 15MB)</label><input type="file" id="fVideo" accept="video/*"></div>
+                <div class="form-group"><label>Product Video (Optional MP4 - HD, Max 20MB)</label><input type="file" id="fVideo" accept="video/mp4,video/*"></div>
                 <button id="uploadFrameBtn" class="btn-success" style="width:100%; padding:12px;" onclick="addFrame()">🚀 Save & Publish Frame</button>
             </div>
 
@@ -451,6 +469,18 @@
                 <hr style="margin:15px 0;"><div id="adminLensesList"></div>
             </div>
 
+            <div id="tabOffers" class="admin-section">
+                <h3>🎉 Add Store Offers — Automatic Home Display</h3>
+                <p class="meta" style="margin:6px 0 12px;">Offer save karte hi shop ke homepage par banner mein dikhega. Aap jab chahein manually hata sakte hain.</p>
+                <div class="form-group"><label>Offer Heading *</label><input id="offerTitleInput" type="text" maxlength="70" placeholder="e.g. Buy 1 Get 1 Free"></div>
+                <div class="form-group"><label>Offer Details</label><textarea id="offerTextInput" rows="2" maxlength="180" placeholder="e.g. Selected frames par special discount"></textarea></div>
+                <div class="form-group"><label>Offer Badge / Discount</label><input id="offerBadgeInput" type="text" maxlength="35" placeholder="e.g. UP TO 50% OFF"></div>
+                <div class="row-2"><div class="form-group"><label>Start Date (Optional)</label><input id="offerStartInput" type="date"></div><div class="form-group"><label>End Date (Optional)</label><input id="offerEndInput" type="date"></div></div>
+                <div class="form-group"><label>HD Offer Video (MP4, max 20 MB)</label><input id="offerVideoInput" type="file" accept="video/mp4,video/*"><small class="meta">Original video quality rahegi; upload ke baad customer page par live dikhega.</small></div>
+                <button class="btn-success" style="width:100%;padding:11px;" onclick="addStoreOffer()">＋ Save & Display Offer</button>
+                <hr style="margin:15px 0;"><h3>My Offers (Delete Manually)</h3><div id="adminOffersList"></div>
+            </div>
+
             <div id="tabOrders" class="admin-section"><h3>Orders & Status Updates</h3><div id="adminOrdersList" style="margin-top:10px;"></div></div>
             <div id="tabInstalls" class="admin-section"><h3>📲 App Install Report</h3><p class="meta">Yahaan app install karne wale alag devices ka andazee count dikhega.</p><div class="summary-box" style="margin-top:12px;"><div style="font-size:13px;">Total tracked app installs</div><div id="installCountValue" style="font-size:30px;font-weight:800;color:#166534;">—</div><small id="installCountNote">Firebase se count load ho raha hai…</small></div><button class="btn-outline" onclick="loadInstallStats()">↻ Refresh Count</button></div>
 
@@ -467,7 +497,22 @@
         </div>
     </div>
 
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
     <script>
+        // Firebase Web App configuration for Raj Optical Kota
+        const firebaseConfig = {
+            apiKey: "AIzaSyDcqrdn3bRmNpfuVepEsxpEfabpWlQq194",
+            authDomain: "rajopticalkota.firebaseapp.com",
+            databaseURL: "https://rajopticalkota-default-rtdb.firebaseio.com",
+            projectId: "rajopticalkota",
+            storageBucket: "rajopticalkota.firebasestorage.app",
+            messagingSenderId: "248533212841",
+            appId: "1:248533212841:web:5747a2b5b05c7faff013b8"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const offerStorage = firebase.storage();
+
         // PURANA LIVE FIREBASE DATABASE URL (Aapka saara purana data yahi se load hoga)
         const DB_URL = "https://rajopticalkota-default-rtdb.firebaseio.com";
         const STORE_WHATSAPP = "917742280636";
@@ -583,6 +628,7 @@
             pass: "2026",
             logo: "",
             adVideo: "",
+            offers: [],
             frames: [],
             lenses: [
                 { id: 1, brand: "AR Smart Blue Cut", vision: "Single Vision", index: "1.56", feature: "Blue Cut Lens Offer", price: 349, img: "" },
@@ -626,7 +672,7 @@
         async function saveLocalCache() {
             const snapshot = {
                 pass: storeData.pass, logo: storeData.logo, adVideo: storeData.adVideo,
-                frames: storeData.frames || [], lenses: storeData.lenses || [], orders: storeData.orders || []
+                frames: storeData.frames || [], lenses: storeData.lenses || [], offers: storeData.offers || [], orders: storeData.orders || []
             };
             try { localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot)); } catch (e) {}
             try {
@@ -656,10 +702,12 @@
         function applyCachedStore(parsed) {
             if (!parsed || typeof parsed !== 'object') return false;
             Object.assign(storeData, parsed);
+            if (!Array.isArray(storeData.offers)) storeData.offers = [];
             if (!Array.isArray(storeData.frames)) storeData.frames = [];
             if (!Array.isArray(storeData.lenses)) storeData.lenses = [];
             if (!Array.isArray(storeData.orders)) storeData.orders = [];
             applyStoreBranding();
+            renderOffers();
             renderProducts();
             document.getElementById('loadingOverlay').style.display = 'none';
             document.getElementById('syncStatusText').innerText = 'Saved products • Updating…';
@@ -714,12 +762,14 @@
                     document.getElementById('syncStatusText').innerText = 'Products loaded • Syncing details…';
                     saveLocalCache();
 
-                    const [lenses, logo] = await Promise.all([
-                        fetchFirebaseChild('lenses'), fetchFirebaseChild('logo')
+                    const [lenses, logo, offers] = await Promise.all([
+                        fetchFirebaseChild('lenses'), fetchFirebaseChild('logo'), fetchFirebaseChild('offers')
                     ]);
+                    if (offers !== null) storeData.offers = Array.isArray(offers) ? offers : Object.values(offers);
                     if (lenses !== null) storeData.lenses = (Array.isArray(lenses) ? lenses : Object.values(lenses)).map(l => ({ ...l, index: l.index || ((String(l.feature || '').match(/\b1\.(?:[0-9]{2})\b/) || [])[0] || 'Not specified') }));
                     if (logo !== null) storeData.logo = logo;
                     applyStoreBranding();
+                    renderOffers();
                     document.getElementById('syncStatusText').innerText = 'Cloud Connected ✅';
                     await saveLocalCache();
                 } catch (err) {
@@ -745,7 +795,7 @@
         // Save one catalogue directly and verify the value by reading it back.
         async function saveCatalogData(kind) {
             const status = document.getElementById('syncStatusText');
-            if (!['frames', 'lenses'].includes(kind)) return false;
+            if (!['frames', 'lenses', 'offers'].includes(kind)) return false;
             const url = `${DB_URL}/store/${kind}.json`;
             const desired = Array.isArray(storeData[kind]) ? storeData[kind] : [];
             status.innerText = 'Saving products…';
@@ -781,7 +831,7 @@
                 await ensureFullStoreLoaded();
                 const payload = {
                     pass: storeData.pass, logo: storeData.logo || '', adVideo: storeData.adVideo || '',
-                    frames: storeData.frames || [], lenses: storeData.lenses || [], orders: storeData.orders || []
+                    frames: storeData.frames || [], lenses: storeData.lenses || [], offers: storeData.offers || [], orders: storeData.orders || []
                 };
                 const response = await fetch(`${DB_URL}/store.json`, {
                     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -825,6 +875,34 @@
         // Run cache immediately before window.onload so frames appear at 0ms
         initInstantCache();
         loadCloudData();
+        // Firebase Realtime Database stream: offer changes reach open customer pages immediately.
+        let offersEventStream = null;
+        function startOffersRealtimeSync() {
+            if (!('EventSource' in window) || offersEventStream) return;
+            offersEventStream = new EventSource(`${DB_URL}/store/offers.json`);
+            offersEventStream.addEventListener('put', event => {
+                try {
+                    const message = JSON.parse(event.data);
+                    if (message.path === '/') storeData.offers = Array.isArray(message.data) ? message.data : (message.data ? Object.values(message.data) : []);
+                    else if (message.path && message.path !== '/') {
+                        const key = message.path.split('/').filter(Boolean)[0];
+                        const next = [...(storeData.offers || [])];
+                        const idx = next.findIndex(o => String(o.id) === String(key));
+                        if (message.data === null) { if (idx >= 0) next.splice(idx, 1); }
+                        else if (idx >= 0) next[idx] = message.data;
+                        else if (message.data && typeof message.data === 'object') next.push(message.data);
+                        storeData.offers = next;
+                    }
+                    renderOffers(); saveLocalCache();
+                } catch (err) { console.warn('Offer live update parse error:', err); }
+            });
+            offersEventStream.addEventListener('patch', event => {
+                try { const message = JSON.parse(event.data); if (message.path === '/') { storeData.offers = Array.isArray(message.data) ? message.data : (message.data ? Object.values(message.data) : []); renderOffers(); saveLocalCache(); } }
+                catch (err) { console.warn('Offer live patch parse error:', err); }
+            });
+            offersEventStream.onerror = () => { /* EventSource automatically reconnects. */ };
+        }
+        startOffersRealtimeSync();
         // Light catalogue refresh only; no recurring full-store download.
         setInterval(loadCloudData, 120000);
 
@@ -868,6 +946,117 @@
             });
         }
 
+        let currentOfferIndex = 0;
+        let offerRotationTimer = null;
+        function getVisibleOffers() {
+            const today = new Date(); today.setHours(0,0,0,0);
+            return (storeData.offers || []).filter(o => {
+                if (o.startDate && new Date(o.startDate + 'T00:00:00') > today) return false;
+                if (o.endDate && new Date(o.endDate + 'T23:59:59') < new Date()) return false;
+                return true;
+            });
+        }
+        function renderOffers() {
+            const panel = document.getElementById('offersDisplay');
+            if (!panel) return;
+            const offers = getVisibleOffers();
+            if (!offers.length) { panel.style.display = 'none'; if (offerRotationTimer) clearInterval(offerRotationTimer); return; }
+            panel.style.display = 'block';
+            currentOfferIndex = ((currentOfferIndex % offers.length) + offers.length) % offers.length;
+            const offer = offers[currentOfferIndex];
+            document.getElementById('offerSlideTitle').textContent = offer.title || 'Special Offer';
+            document.getElementById('offerSlideText').textContent = offer.description || '';
+            const badge = document.getElementById('offerSlideBadge');
+            badge.textContent = offer.badge || 'Limited Time Offer'; badge.style.display = badge.textContent ? 'inline-block' : 'none';
+            const offerVideo = document.getElementById('offerSlideVideo');
+            if (offer.video) {
+                offerVideo.style.display = 'block';
+                if (offerVideo.getAttribute('data-offer-id') !== String(offer.id) || offerVideo.src !== offer.video) {
+                    offerVideo.pause(); offerVideo.src = offer.video; offerVideo.setAttribute('data-offer-id', String(offer.id)); offerVideo.load();
+                }
+            } else { offerVideo.pause(); offerVideo.removeAttribute('src'); offerVideo.load(); offerVideo.style.display = 'none'; offerVideo.removeAttribute('data-offer-id'); }
+            document.getElementById('offerSlideCount').textContent = `${currentOfferIndex + 1} / ${offers.length}`;
+            if (offerRotationTimer) clearInterval(offerRotationTimer);
+            if (offers.length > 1) offerRotationTimer = setInterval(() => changeOfferSlide(1), 5000);
+        }
+        function changeOfferSlide(direction) {
+            const offers = getVisibleOffers(); if (!offers.length) return;
+            currentOfferIndex = (currentOfferIndex + direction + offers.length) % offers.length;
+            renderOffers();
+        }
+        async function uploadOfferVideoToStorage(file, offerId) {
+            if (!file) return { url: '', path: '' };
+            if (file.size > 20 * 1024 * 1024) throw new Error('Offer video 20 MB se chhota hona chahiye.');
+            const extension = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+            const path = `offers/${offerId}.${extension}`;
+            const fileRef = offerStorage.ref().child(path);
+            const task = fileRef.put(file, { contentType: file.type || 'video/mp4' });
+            const status = document.getElementById('syncStatusText');
+            await new Promise((resolve, reject) => {
+                task.on('state_changed', snapshot => {
+                    const percent = snapshot.totalBytes ? Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100) : 0;
+                    if (status) status.innerText = `Uploading offer video… ${percent}%`;
+                }, reject, resolve);
+            });
+            return { url: await fileRef.getDownloadURL(), path };
+        }
+
+        async function addStoreOffer() {
+            const title = document.getElementById('offerTitleInput').value.trim();
+            const description = document.getElementById('offerTextInput').value.trim();
+            const badge = document.getElementById('offerBadgeInput').value.trim();
+            const startDate = document.getElementById('offerStartInput').value;
+            const endDate = document.getElementById('offerEndInput').value;
+            const videoFile = document.getElementById('offerVideoInput').files[0];
+            if (!title) return alert('Offer heading likhna zaroori hai.');
+            if (startDate && endDate && endDate < startDate) return alert('End date, start date se pehle nahi ho sakti.');
+            if (videoFile && videoFile.size > 20 * 1024 * 1024) return alert('Offer video 20 MB se chhota hona chahiye.');
+            if (videoFile && !videoFile.type.startsWith('video/')) return alert('Please select a valid video file.');
+            const offerId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+            let uploaded = null;
+            try {
+                if (videoFile) uploaded = await uploadOfferVideoToStorage(videoFile, offerId);
+                const offer = { id: offerId, title, description, badge, startDate, endDate, video: uploaded ? uploaded.url : '', videoPath: uploaded ? uploaded.path : '', createdAt: new Date().toISOString() };
+                storeData.offers = [...(storeData.offers || []), offer];
+                const ok = await saveCatalogData('offers');
+                if (!ok) {
+                    storeData.offers = storeData.offers.filter(o => o.id !== offer.id);
+                    if (uploaded) await offerStorage.ref().child(uploaded.path).delete().catch(() => {});
+                    return;
+                }
+                ['offerTitleInput','offerTextInput','offerBadgeInput','offerStartInput','offerEndInput','offerVideoInput'].forEach(id => document.getElementById(id).value = '');
+                renderOffers(); renderAdminOffers();
+                alert('Offer aur video cloud par save ho gaye. Customers ko live update mil jayega.');
+            } catch (error) {
+                if (uploaded) await offerStorage.ref().child(uploaded.path).delete().catch(() => {});
+                console.error('Offer video upload failed:', error);
+                const detail = error && error.code === 'storage/unauthorized'
+                    ? 'Firebase Storage Rules upload ko allow nahi kar rahe. Storage Rules mein secure write permission set karni hogi.'
+                    : (error && error.message ? error.message : 'Unknown upload error');
+                alert('Offer video upload nahi ho paya: ' + detail);
+                const status = document.getElementById('syncStatusText');
+                if (status) status.innerText = 'Offer upload failed';
+            }
+        }
+        async function deleteStoreOffer(id) {
+            const old = storeData.offers || [];
+            if (!confirm('Is offer ko permanently delete karna hai?')) return;
+            const removed = old.find(o => String(o.id) === String(id));
+            storeData.offers = old.filter(o => String(o.id) !== String(id));
+            const ok = await saveCatalogData('offers');
+            if (!ok) { storeData.offers = old; return; }
+            if (removed && removed.videoPath) {
+                await offerStorage.ref().child(removed.videoPath).delete().catch(error => console.warn('Offer removed from database, but Storage cleanup failed:', error));
+            }
+            renderOffers(); renderAdminOffers();
+        }
+        function renderAdminOffers() {
+            const box = document.getElementById('adminOffersList'); if (!box) return;
+            const offers = storeData.offers || [];
+            box.innerHTML = offers.length ? offers.map(o => `<div class="offer-admin-item"><div><b>${escapeOfferText(o.title || 'Offer')}</b><div class="meta">${escapeOfferText(o.badge || '')} ${o.startDate ? '• From ' + o.startDate : ''} ${o.endDate ? '• Till ' + o.endDate : ''}</div></div><button class="btn-danger" onclick="deleteStoreOffer('${String(o.id).replace(/'/g, '')}')">Delete</button></div>`).join('') : '<p class="meta">Abhi koi offer add nahi kiya gaya.</p>';
+        }
+        function escapeOfferText(value) { return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+
         function renderProducts() {
             const cat = document.getElementById('filterCat').value;
             const type = document.getElementById('filterType').value;
@@ -893,7 +1082,7 @@
                 return `
                     <div class="card">
                         <div>
-                            <div class="card-media" id="media-${f.id}"><img src="${photos[0] || ''}" loading="lazy"></div>
+                            <div class="card-media" id="media-${f.id}"><img src="${photos[0] || ''}" loading="lazy" alt="Product photo"></div>
                             <div class="thumb-row">${thumbs}</div>
                             <div class="card-body">
                                 <span class="badge">${f.cat} • ${f.type || 'Full Frame'}</span>
@@ -1123,6 +1312,21 @@
             window.location.href = app === "any" ? standardUrl : (appSchemes[app] || standardUrl);
         }
 
+        function generateUniqueTrackingCode() {
+            const existing = new Set((storeData.orders || []).map(o => String(o.trackingCode || '')));
+            let code;
+            do {
+                const bytes = new Uint32Array(1);
+                if (window.crypto && window.crypto.getRandomValues) {
+                    window.crypto.getRandomValues(bytes);
+                    code = String(100000 + (bytes[0] % 900000));
+                } else {
+                    code = String(Math.floor(100000 + Math.random() * 900000));
+                }
+            } while (existing.has(code));
+            return code;
+        }
+
         async function placeOrder() {
             const name = document.getElementById('custName').value.trim();
             const phone = document.getElementById('custPhone').value.trim();
@@ -1145,7 +1349,7 @@
                 power, customer: `${name} (${phone})`, phone: phone, address,
                 payment: payMethod, utr: "",
                 paymentStatus: payMethod === "UPI Online" ? "Pending Verification" : "COD",
-                trackingCode: String(Math.floor(100000 + Math.random() * 900000)),
+                trackingCode: generateUniqueTrackingCode(),
                 coupon: couponText, subtotal, discount, total: finalTotal,
                 status: "Order Placed"
             };
@@ -1189,7 +1393,7 @@
                     <div class="list-item" style="flex-direction:column;align-items:flex-start;">
                         <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:8px;">
                             <strong>Order ID: ${o.orderId} (${o.date || ''})</strong>
-                            <button class="btn-outline" style="padding:5px 10px;font-size:12px;" onclick="downloadInvoice('${o.orderId}')">🧾 Download Bill</button>
+                            ${String(o.status || '').includes('Delivered') ? `<button class="btn-outline" style="padding:5px 10px;font-size:12px;" onclick="downloadInvoice('${o.orderId}', false)">🧾 Download Bill</button>` : `<span style="font-size:11px;color:#92400e;">Bill delivery ke baad available hoga</span>`}
                         </div>
                         <div class="track-steps">${stepsHtml}</div>
                         <p style="font-size:13px;"><b>Customer:</b> ${o.customer || ''}</p>
@@ -1202,9 +1406,19 @@
             }).join('');
         }
 
-        function downloadInvoice(orderId) {
+        function downloadInvoice(orderId, isAdmin = false) {
             const o = (storeData.orders || []).find(item => item.orderId === orderId);
             if (!o) return;
+            if (!isAdmin) {
+                const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\\D/g, '');
+                const enteredOrderId = (document.getElementById('trackOrderIdInput').value || '').trim().toUpperCase();
+                const code = (document.getElementById('trackCodeInput').value || '').trim();
+                const authorized = phone && enteredOrderId === String(o.orderId || '').toUpperCase() &&
+                    phone === String(o.phone || '').replace(/\\D/g, '') &&
+                    /^\\d{6}$/.test(code) && code === String(o.trackingCode || '');
+                if (!authorized) return alert('Bill download ke liye sahi mobile number, Order ID aur usi order ka 6-digit private code daalein.');
+                if (!String(o.status || '').includes('Delivered')) return alert('Bill sirf order Delivered hone ke baad download hoga.');
+            }
             const win = window.open('', '_blank');
             win.document.write(`
                 <html><head><title>Invoice - ${o.orderId}</title>
@@ -1269,12 +1483,20 @@
 
             btn.innerText = "☁️ Firebase par upload ho raha hai…";
             const vidFile = document.getElementById('fVideo').files[0];
-            if (vidFile && vidFile.size > 15 * 1024 * 1024) {
+            if (vidFile && vidFile.size > 20 * 1024 * 1024) {
                 btn.innerText = "🚀 Save & Publish Frame";
                 btn.disabled = false;
-                return alert("Please choose an HD video smaller than 15 MB.");
+                return alert("HD product video 20 MB se chhota hona chahiye.");
             }
-            const video = await readFileAsDataURL(vidFile);
+            let video = "";
+            try {
+                video = await readFileAsDataURL(vidFile);
+                if (vidFile && (!video || !String(video).startsWith('data:video/'))) throw new Error('Video file read nahi ho paayi.');
+            } catch (videoError) {
+                btn.innerText = "🚀 Save & Publish Frame";
+                btn.disabled = false;
+                return alert(videoError.message || 'Video read nahi ho paaya. MP4 format try karein.');
+            }
 
             if (!storeData.frames) storeData.frames = [];
             const newFrameId = Date.now();
@@ -1415,7 +1637,8 @@
                             <option value="Out for Delivery" ${(o.status||'').includes('Out')?'selected':''}>Out for Delivery</option>
                             <option value="Delivered ✅" ${(o.status||'').includes('Delivered')?'selected':''}>Delivered ✅</option>
                         </select>
-                        <button class="btn-outline" style="padding:6px 10px;" onclick="downloadInvoice('${o.orderId}')">🧾 Bill</button>
+                        <button class="btn-outline" style="padding:6px 10px;" onclick="downloadInvoice('${o.orderId}', true)">🧾 Bill</button>
+                        <button class="btn-danger" style="padding:6px 10px;" onclick="deleteOrderAt(${idx})">🗑 Delete Order</button>
                     </div>
                 </div>`).join('') : "<p>No orders yet.</p>";
         }
@@ -1424,6 +1647,22 @@
             storeData.orders[idx].status = newStatus;
             await saveCloudData();
             renderAdminOrders();
+        }
+
+        async function deleteOrderAt(index) {
+            const orders = storeData.orders || [];
+            const order = orders[index];
+            if (!order) return alert('Order list update ho gayi hai. Orders tab dobara kholein.');
+            if (!confirm(`Order ${order.orderId} ko permanently delete karna hai?`)) return;
+            orders.splice(index, 1);
+            const saved = await saveCloudData();
+            if (saved) {
+                renderAdminOrders();
+                alert('Order admin list aur database se delete ho gaya.');
+            } else {
+                orders.splice(index, 0, order);
+                renderAdminOrders();
+            }
         }
 
         async function updateLogo() {
