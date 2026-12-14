@@ -181,6 +181,14 @@
             #buyModal .power-table th, #buyModal .power-table td { font-size: 9px; }
             #buyModal .power-table input { font-size: 9px; }
         }
+        /* Live virtual try-on */
+        .tryon-stage { position:relative; width:100%; max-width:640px; margin:12px auto; aspect-ratio:4/3; background:#0f172a; border-radius:14px; overflow:hidden; }
+        .tryon-stage video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+        .tryon-glasses { position:absolute; display:none; left:50%; top:50%; width:42%; height:auto; transform:translate(-50%,-50%); transform-origin:center; mix-blend-mode:multiply; pointer-events:none; }
+        .tryon-info { max-width:640px; margin:10px auto; padding:12px; border-radius:10px; background:#eff6ff; color:#1e3a8a; font-size:13px; line-height:1.55; }
+        .tryon-actions { display:flex; gap:8px; flex-wrap:wrap; max-width:640px; margin:10px auto; }
+        .tryon-actions button { flex:1; min-width:130px; }
+        @media(max-width:520px){ .tryon-stage{aspect-ratio:3/4;} }
     </style>
 </head>
 <body>
@@ -347,7 +355,7 @@
                 <div class="upi-badge">UPI ID: 7742280636-3@ybl</div>
             </div>
 
-            <button class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">✅ Confirm Order & Send on WhatsApp</button>
+            <button id="confirmOrderBtn" class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">✅ Confirm Order & Send on WhatsApp</button>
         </div>
     </div>
 
@@ -477,7 +485,7 @@
                 <div class="form-group"><label>Offer Badge / Discount</label><input id="offerBadgeInput" type="text" maxlength="35" placeholder="e.g. UP TO 50% OFF"></div>
                 <div class="row-2"><div class="form-group"><label>Start Date (Optional)</label><input id="offerStartInput" type="date"></div><div class="form-group"><label>End Date (Optional)</label><input id="offerEndInput" type="date"></div></div>
                 <div class="form-group"><label>HD Offer Video (MP4, max 20 MB)</label><input id="offerVideoInput" type="file" accept="video/mp4,video/*"><small class="meta">Original video quality rahegi; upload ke baad customer page par live dikhega.</small></div>
-                <button class="btn-success" style="width:100%;padding:11px;" onclick="addStoreOffer()">＋ Save & Display Offer</button>
+                <button id="saveOfferBtn" class="btn-success" style="width:100%;padding:11px;" onclick="addStoreOffer()">＋ Save & Display Offer</button>
                 <hr style="margin:15px 0;"><h3>My Offers (Delete Manually)</h3><div id="adminOffersList"></div>
             </div>
 
@@ -494,6 +502,25 @@
                 <h3>🔐 Change Admin Password</h3>
                 <div class="row-2"><div class="form-group"><input type="password" id="newPass" placeholder="New Password"></div><button class="btn-dark" style="height:39px;" onclick="changePassword()">Update</button></div>
             </div>
+        </div>
+    </div>
+
+    <!-- LIVE FACE TRY-ON MODAL -->
+    <div id="tryOnModal" class="modal" style="z-index:1200;">
+        <div class="modal-content" style="max-width:760px;">
+            <button class="close-btn" onclick="closeTryOn()">✕</button>
+            <h2>📸 Live Glasses Try-On</h2>
+            <p id="tryOnProductName" class="meta" style="margin-top:7px;"></p>
+            <div class="tryon-stage" id="tryOnStage">
+                <video id="tryOnVideo" autoplay muted playsinline></video>
+                <img id="tryOnGlasses" class="tryon-glasses" alt="Selected glasses preview">
+            </div>
+            <div class="tryon-info" id="tryOnInfo">Start Camera दबाएँ। अपना चेहरा कैमरे के सामने रखें। चश्मा आँखों के साथ अपने-आप move करेगा।</div>
+            <div class="tryon-actions">
+                <button id="startTryOnBtn" class="btn-primary" onclick="startTryOn()">▶ Start Camera</button>
+                <button class="btn-outline" onclick="closeTryOn()">Close</button>
+            </div>
+            <p class="meta" style="font-size:11px;">Size/fit camera-based estimate है। सही fitting और frame width की पुष्टि optician से करवाएँ। Camera permission आपके browser में माँगी जाएगी।</p>
         </div>
     </div>
 
@@ -643,6 +670,10 @@
 
         let selectedFrame = null;
         let isCouponApplied = false;
+        let orderSubmissionInProgress = false;
+        let orderSubmittedForCurrentSelection = false;
+        let offerPublishInProgress = false;
+        let lensSaveInProgress = false;
         let searchTimer = null;
 
         function debouncedRender() {
@@ -1002,6 +1033,8 @@
         }
 
         async function addStoreOffer() {
+            const btn = document.getElementById('saveOfferBtn');
+            if (offerPublishInProgress || btn.disabled) return;
             const title = document.getElementById('offerTitleInput').value.trim();
             const description = document.getElementById('offerTextInput').value.trim();
             const badge = document.getElementById('offerBadgeInput').value.trim();
@@ -1012,6 +1045,10 @@
             if (startDate && endDate && endDate < startDate) return alert('End date, start date se pehle nahi ho sakti.');
             if (videoFile && videoFile.size > 20 * 1024 * 1024) return alert('Offer video 20 MB se chhota hona chahiye.');
             if (videoFile && !videoFile.type.startsWith('video/')) return alert('Please select a valid video file.');
+            offerPublishInProgress = true;
+            btn.disabled = true;
+            const originalButtonText = btn.innerText;
+            btn.innerText = '⏳ Publishing offer…';
             const offerId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
             let uploaded = null;
             try {
@@ -1036,6 +1073,10 @@
                 alert('Offer video upload nahi ho paya: ' + detail);
                 const status = document.getElementById('syncStatusText');
                 if (status) status.innerText = 'Offer upload failed';
+            } finally {
+                offerPublishInProgress = false;
+                btn.disabled = false;
+                btn.innerText = originalButtonText;
             }
         }
         async function deleteStoreOffer(id) {
@@ -1093,6 +1134,7 @@
                             </div>
                         </div>
                         <div style="padding: 0 14px 14px;">
+                            <button class="btn-outline" style="width:100%; padding:10px; margin-bottom:7px;" onclick="openTryOn(${f.id})">📸 Try on Your Face</button>
                             <button class="btn-primary" style="width:100%; padding:11px;" onclick="openBuyModal(${f.id})">👓 Choose a Lens & Book Now</button>
                         </div>
                     </div>`;
@@ -1107,7 +1149,13 @@
         }
 
         function openBuyModal(frameId) {
+            // A fresh product selection starts a fresh order form; previous successful submissions stay locked.
+            orderSubmissionInProgress = false;
+            orderSubmittedForCurrentSelection = false;
+            const orderBtn = document.getElementById('confirmOrderBtn');
+            if (orderBtn) { orderBtn.disabled = false; orderBtn.textContent = '✅ Confirm Order & Send on WhatsApp'; }
             selectedFrame = storeData.frames.find(f => f.id === frameId);
+            if (!selectedFrame) return alert('Product is unavailable. Please refresh the page.');
             document.getElementById('buyFrameTitle').innerText = `Book: ${selectedFrame.model}`;
             document.getElementById('buyFrameDetails').innerText = `Color: ${selectedFrame.color} | Size: ${selectedFrame.size || 'Medium'} | Frame Price: ₹${selectedFrame.price}`;
             document.getElementById('selVision').value = "Single Vision";
@@ -1328,39 +1376,64 @@
         }
 
         async function placeOrder() {
+            const btn = document.getElementById('confirmOrderBtn');
+            // Lock synchronously, before any await, so rapid/repeated clicks cannot create another order.
+            if (orderSubmissionInProgress || orderSubmittedForCurrentSelection) return;
             const name = document.getElementById('custName').value.trim();
             const phone = document.getElementById('custPhone').value.trim();
             const address = document.getElementById('custAddress').value.trim();
             const payMethod = document.getElementById('payMethod').value;
+            if (!selectedFrame) return alert('Please select a product again.');
             if (!name || !phone || !address) return alert("Please enter your name, mobile number and delivery address.");
             if (document.getElementById('selVision').value !== "Frame Only" && !getBillDetails().lens) {
                 return alert("No lens is available for this vision type. Please choose another type or contact the store.");
             }
-            
-            const { subtotal, discount, finalTotal, lens } = getBillDetails();
-            const power = getFormattedPower();
-            const couponText = isCouponApplied ? `RAJ200 (-₹${discount})` : "None";
 
-            const order = {
-                orderId: "ROK" + Math.floor(100000 + Math.random() * 900000),
-                date: new Date().toLocaleDateString('hi-IN'),
-                frame: `${selectedFrame.model} (${selectedFrame.color}, ${selectedFrame.size || 'Medium'})`,
-                lens: lens ? `${lens.brand} - ${lens.vision} (Index ${lens.index || "Not specified"}; ${lens.feature}; ₹${lens.price})` : "Only Frame",
-                power, customer: `${name} (${phone})`, phone: phone, address,
-                payment: payMethod, utr: "",
-                paymentStatus: payMethod === "UPI Online" ? "Pending Verification" : "COD",
-                trackingCode: generateUniqueTrackingCode(),
-                coupon: couponText, subtotal, discount, total: finalTotal,
-                status: "Order Placed"
-            };
-            if (!storeData.orders) storeData.orders = [];
-            storeData.orders.unshift(order);
-            await saveCloudData();
-            closeModal('buyModal');
-            alert(`Order placed successfully!\nOrder ID: ${order.orderId}\nYour private tracking code: ${order.trackingCode}\nPlease save both. You will need them with your mobile number to view this order.`);
-            
-            const waText = `*NEW ORDER - RAJ OPTICAL KOTA*%0A*Order ID:* ${order.orderId}%0A*Customer:* ${name} (${phone})%0A*Frame:* ${order.frame}%0A*Lens:* ${order.lens}%0A*Eye Power:* ${power}%0A*Payment:* ${payMethod}%0A*Payment Status:* ${order.paymentStatus}%0A*Address:* ${address}%0A*Coupon:* ${couponText}%0A*Final Payable:* ₹${finalTotal}`;
-            window.open(`https://wa.me/${STORE_WHATSAPP}?text=${waText}`, '_blank');
+            orderSubmissionInProgress = true;
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Order save ho raha hai…'; }
+            let order = null;
+            try {
+                // Always load the latest order list before adding a new order.
+                await ensureFullStoreLoaded();
+                const { subtotal, discount, finalTotal, lens } = getBillDetails();
+                const power = getFormattedPower();
+                const couponText = isCouponApplied ? `RAJ200 (-₹${discount})` : "None";
+                order = {
+                    orderId: "ROK" + Math.floor(100000 + Math.random() * 900000),
+                    date: new Date().toLocaleDateString('hi-IN'),
+                    frame: `${selectedFrame.model} (${selectedFrame.color}, ${selectedFrame.size || 'Medium'})`,
+                    lens: lens ? `${lens.brand} - ${lens.vision} (Index ${lens.index || "Not specified"}; ${lens.feature}; ₹${lens.price})` : "Only Frame",
+                    power, customer: `${name} (${phone})`, phone: phone, address,
+                    payment: payMethod, utr: "",
+                    paymentStatus: payMethod === "UPI Online" ? "Pending Verification" : "COD",
+                    trackingCode: generateUniqueTrackingCode(),
+                    coupon: couponText, subtotal, discount, total: finalTotal,
+                    status: "Order Placed"
+                };
+                if (!storeData.orders) storeData.orders = [];
+                storeData.orders.unshift(order);
+                const saved = await saveCloudData();
+                if (!saved) {
+                    storeData.orders = storeData.orders.filter(o => o.orderId !== order.orderId);
+                    if (btn) { btn.disabled = false; btn.textContent = 'Retry Confirm Order'; }
+                    orderSubmissionInProgress = false;
+                    alert('Order cloud par save nahi hua. Internet check karke dobara try karein.');
+                    return;
+                }
+                orderSubmittedForCurrentSelection = true;
+                orderSubmissionInProgress = false;
+                if (btn) btn.textContent = '✅ Order Confirmed';
+                closeModal('buyModal');
+                alert(`Order placed successfully!\nOrder ID: ${order.orderId}\nYour private tracking code: ${order.trackingCode}\nPlease save both. You will need them with your mobile number to view this order.`);
+                const waText = `*NEW ORDER - RAJ OPTICAL KOTA*%0A*Order ID:* ${order.orderId}%0A*Customer:* ${name} (${phone})%0A*Frame:* ${order.frame}%0A*Lens:* ${order.lens}%0A*Eye Power:* ${power}%0A*Payment:* ${payMethod}%0A*Payment Status:* ${order.paymentStatus}%0A*Address:* ${address}%0A*Coupon:* ${couponText}%0A*Final Payable:* ₹${finalTotal}`;
+                window.open(`https://wa.me/${STORE_WHATSAPP}?text=${waText}`, '_blank');
+            } catch (error) {
+                if (order) storeData.orders = (storeData.orders || []).filter(o => o.orderId !== order.orderId);
+                orderSubmissionInProgress = false;
+                if (btn) { btn.disabled = false; btn.textContent = 'Retry Confirm Order'; }
+                console.error('Order submission failed:', error);
+                alert('Order save nahi hua. Internet check karke dobara try karein.');
+            }
         }
 
         async function renderCustomerOrders() {
@@ -1402,6 +1475,13 @@
                         <p style="font-size:13px;"><b>Delivery Address:</b> ${o.address || ''}</p>
                         <p style="font-size:13px;"><b>Payment:</b> ${o.payment || 'Online/UPI'} | <b>Total:</b> ₹${o.total}</p>
                         <p style="font-size:13px;"><b>Payment Status:</b> ${o.paymentStatus || 'Not specified'} | <b>Order Status:</b> ${o.status || 'Order Placed'}</p>
+                        ${String(o.status || '').toLowerCase().includes('delivered') || String(o.status || '').toLowerCase().includes('completed') || String(o.status || '').toLowerCase().includes('cancelled')
+                            ? `<p style="font-size:12px;color:#64748b;">${String(o.status || '').toLowerCase().includes('cancelled') ? 'This order has been cancelled.' : 'Completed order cannot be cancelled.'}</p>`
+                            : o.cancelRequestStatus === 'Pending'
+                                ? `<p style="font-size:12px;color:#b45309;"><b>Cancellation:</b> Pending admin approval. Order is not cancelled yet.</p>`
+                                : o.cancelRequestStatus === 'Rejected'
+                                    ? `<p style="font-size:12px;color:#b91c1c;">Your previous cancellation request was rejected. You may request again.</p><button class="btn-danger" style="padding:7px 10px;" onclick="requestOrderCancellation('${o.orderId}')">Request Cancellation Again</button>`
+                                    : `<button class="btn-danger" style="padding:7px 10px;" onclick="requestOrderCancellation('${o.orderId}')">Cancel Request</button>`}
                     </div>`;
             }).join('');
         }
@@ -1467,6 +1547,8 @@
             if (!model || !price || !color || !f1) return alert("Model, offer price, color, and Photo 1 are required.");
             
             const btn = document.getElementById('uploadFrameBtn');
+            if (btn.disabled) return;
+            btn.disabled = true;
             btn.innerText = "⏳ Photos compress ho rahi hain…";
             btn.disabled = true;
 
@@ -1579,6 +1661,13 @@
         }
 
         async function addLens() {
+            const btn = document.getElementById('saveLensBtn');
+            if (lensSaveInProgress || btn.disabled) return;
+            lensSaveInProgress = true;
+            btn.disabled = true;
+            const originalButtonText = btn.innerText;
+            btn.innerText = '⏳ Saving lens…';
+            try {
             const brand = document.getElementById('lBrand').value;
             const vision = document.getElementById('lVision').value;
             const name = document.getElementById('lName').value.trim();
@@ -1608,6 +1697,11 @@
             }
             renderAdminLenses();
             renderProducts();
+            } finally {
+                lensSaveInProgress = false;
+                btn.disabled = false;
+                btn.innerText = originalButtonText;
+            }
         }
 
         function renderAdminLenses() {
@@ -1626,26 +1720,94 @@
 
         function renderAdminOrders() {
             const ords = storeData.orders || [];
-            document.getElementById('adminOrdersList').innerHTML = ords.length ? ords.map((o, idx) => `
+            document.getElementById('adminOrdersList').innerHTML = ords.length ? ords.map((o, idx) => {
+                const completed = /delivered|completed/i.test(String(o.status || ''));
+                const cancelled = /cancelled/i.test(String(o.status || ''));
+                const cancelPanel = o.cancelRequestStatus === 'Pending'
+                    ? `<div style="padding:9px;margin-top:8px;border:1px solid #f59e0b;border-radius:8px;background:#fffbeb;width:100%;">
+                        <b style="color:#92400e;">⚠ Customer cancellation request pending</b>
+                        <p style="font-size:12px;margin:4px 0;">Order tabhi cancel hoga jab aap approval denge.</p>
+                        ${!completed && !cancelled ? `<button class="btn-danger" style="padding:6px 10px;" onclick="adminDecideCancellation('${o.orderId}', 'approve')">Approve Cancel</button> <button class="btn-outline" style="padding:6px 10px;" onclick="adminDecideCancellation('${o.orderId}', 'reject')">Reject Request</button>` : `<p style="font-size:12px;color:#b91c1c;">Completed/cancelled order par cancellation approve nahi ho sakta.</p>`}
+                    </div>`
+                    : o.cancelRequestStatus === 'Approved' ? `<p style="font-size:12px;color:#b91c1c;"><b>Cancellation approved by admin.</b></p>`
+                    : o.cancelRequestStatus === 'Rejected' ? `<p style="font-size:12px;color:#64748b;">Last cancellation request rejected.</p>` : '';
+                return `
                 <div class="list-item" style="flex-direction:column; align-items:flex-start;">
                     <strong>${o.orderId} - ${o.customer}</strong>
-                    <p style="font-size:13px;">Frame: ${o.frame} | Lens: ${o.lens}<br><b>Power:</b> ${o.power}<br>Address: ${o.address} | Payment: ${o.payment || 'Online'} | Total: ₹${o.total}</p>
-                    <div style="display:flex; gap:8px; margin-top:6px; align-items:center;">
-                        <select onchange="updateOrderStatus(${idx}, this.value)" style="padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
+                    <p style="font-size:13px;">Frame: ${o.frame} | Lens: ${o.lens}<br><b>Power:</b> ${o.power}<br>Address: ${o.address} | Payment: ${o.payment || 'Online'} | Total: ₹${o.total}<br><b>Order Status:</b> ${o.status || 'Order Placed'}</p>
+                    ${cancelPanel}
+                    <div style="display:flex; gap:8px; margin-top:6px; align-items:center;flex-wrap:wrap;">
+                        <select ${cancelled ? 'disabled' : ''} onchange="updateOrderStatus(${idx}, this.value)" style="padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
                             <option value="Order Placed" ${(o.status||'').includes('Placed')?'selected':''}>Order Placed</option>
                             <option value="Packaging" ${(o.status||'').includes('Packaging')?'selected':''}>Packaging</option>
                             <option value="Out for Delivery" ${(o.status||'').includes('Out')?'selected':''}>Out for Delivery</option>
-                            <option value="Delivered ✅" ${(o.status||'').includes('Delivered')?'selected':''}>Delivered ✅</option>
+                            <option value="Delivered ✅" ${completed?'selected':''}>Delivered ✅</option>
                         </select>
                         <button class="btn-outline" style="padding:6px 10px;" onclick="downloadInvoice('${o.orderId}', true)">🧾 Bill</button>
                         <button class="btn-danger" style="padding:6px 10px;" onclick="deleteOrderAt(${idx})">🗑 Delete Order</button>
                     </div>
-                </div>`).join('') : "<p>No orders yet.</p>";
+                </div>`;
+            }).join('') : "<p>No orders yet.</p>";
+        }
+
+        async function requestOrderCancellation(orderId) {
+            const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\D/g, '');
+            const enteredId = (document.getElementById('trackOrderIdInput').value || '').trim().toUpperCase();
+            const code = (document.getElementById('trackCodeInput').value || '').trim();
+            const order = (storeData.orders || []).find(o => String(o.orderId || '').toUpperCase() === String(orderId).toUpperCase());
+            if (!order || enteredId !== String(order.orderId).toUpperCase() || phone !== String(order.phone || '').replace(/\D/g, '') || code !== String(order.trackingCode || '')) {
+                return alert('Order details verify nahi hue. Apna mobile, Order ID aur tracking code dobara check karein.');
+            }
+            if (/delivered|completed/i.test(String(order.status || ''))) return alert('Delivered/Completed order cancel nahi ho sakta.');
+            if (/cancelled/i.test(String(order.status || ''))) return alert('Yeh order pehle hi cancel ho chuka hai.');
+            if (order.cancelRequestStatus === 'Pending') return alert('Aapki cancellation request pehle se admin approval ke liye pending hai.');
+            if (!confirm('Cancellation request admin ko bhejein? Admin approve karega tabhi order cancel hoga.')) return;
+            const previous = { status: order.cancelRequestStatus, requestedAt: order.cancelRequestedAt };
+            order.cancelRequestStatus = 'Pending';
+            order.cancelRequestedAt = new Date().toISOString();
+            if (await saveCloudData()) {
+                alert('Cancellation request admin ko bhej di gayi hai. Admin approval se pehle order cancel nahi hoga.');
+                renderCustomerOrders();
+            } else {
+                order.cancelRequestStatus = previous.status;
+                order.cancelRequestedAt = previous.requestedAt;
+                alert('Request save nahi hui. Internet check karke dobara try karein.');
+            }
+        }
+
+        async function adminDecideCancellation(orderId, decision) {
+            const order = (storeData.orders || []).find(o => String(o.orderId) === String(orderId));
+            if (!order) return alert('Order nahi mila. Orders list refresh karein.');
+            if (order.cancelRequestStatus !== 'Pending') return alert('Is order ki pending cancellation request nahi hai.');
+            if (/delivered|completed/i.test(String(order.status || '')) || /cancelled/i.test(String(order.status || ''))) {
+                return alert('Delivered/Completed ya already cancelled order par cancellation approve nahi ho sakta.');
+            }
+            const approve = decision === 'approve';
+            if (!confirm(approve ? `Order ${order.orderId} cancel approve karein?` : `Order ${order.orderId} ki cancellation request reject karein?`)) return;
+            const oldStatus = order.status;
+            const oldRequestStatus = order.cancelRequestStatus;
+            order.cancelRequestStatus = approve ? 'Approved' : 'Rejected';
+            if (approve) order.status = 'Cancelled';
+            order.cancelDecisionAt = new Date().toISOString();
+            if (await saveCloudData()) {
+                renderAdminOrders();
+                alert(approve ? 'Cancellation approved. Order ab Cancelled hai.' : 'Cancellation request reject kar di gayi. Order active rahega.');
+            } else {
+                order.status = oldStatus;
+                order.cancelRequestStatus = oldRequestStatus;
+                renderAdminOrders();
+                alert('Change cloud par save nahi hua. Dobara try karein.');
+            }
         }
 
         async function updateOrderStatus(idx, newStatus) {
-            storeData.orders[idx].status = newStatus;
-            await saveCloudData();
+            const order = (storeData.orders || [])[idx];
+            if (!order) return;
+            if (/cancelled/i.test(String(order.status || ''))) return alert('Cancelled order ka status change nahi ho sakta.');
+            if (/delivered|completed/i.test(String(order.status || '')) && !/delivered|completed/i.test(newStatus)) return alert('Completed order ko wapas pending status mein nahi le ja sakte.');
+            const oldStatus = order.status;
+            order.status = newStatus;
+            if (!await saveCloudData()) order.status = oldStatus;
             renderAdminOrders();
         }
 
@@ -1737,6 +1899,129 @@
             window.open(url, '_blank');
             closeModal('homeVisitModal');
             alert('Your WhatsApp request is ready. Please press Send in WhatsApp to submit your home visit request. Our team will contact you to confirm availability.');
+        }
+
+        // Face-tracked virtual try-on. Uses MediaPipe Face Mesh landmarks in the browser.
+        let tryOnFrame = null;
+        let tryOnStream = null;
+        let tryOnFaceMesh = null;
+        let tryOnCamera = null;
+        let tryOnStarting = false;
+
+        function openTryOn(frameId) {
+            const frame = (storeData.frames || []).find(f => String(f.id) === String(frameId));
+            if (!frame) return alert('Frame not found. Please refresh the page.');
+            const photo = (frame.photos || [])[0];
+            if (!photo) return alert('Is frame ki photo available nahi hai.');
+            tryOnFrame = frame;
+            const glasses = document.getElementById('tryOnGlasses');
+            glasses.src = photo;
+            glasses.style.display = 'none';
+            document.getElementById('tryOnProductName').textContent = `${frame.model || 'Frame'} • ${frame.color || ''} • Product size: ${frame.size || 'Medium'}`;
+            document.getElementById('tryOnInfo').textContent = 'Start Camera दबाएँ। चेहरा सामने रखें और सिर धीरे-धीरे दाएँ-बाएँ घुमाएँ।';
+            document.getElementById('startTryOnBtn').disabled = false;
+            document.getElementById('startTryOnBtn').textContent = '▶ Start Camera';
+            openModal('tryOnModal');
+        }
+
+        async function loadTryOnLibrary() {
+            if (window.FaceMesh) return;
+            const addScript = src => new Promise((resolve, reject) => {
+                const script = document.createElement('script'); script.src = src; script.onload = resolve; script.onerror = reject; document.head.appendChild(script);
+            });
+            await addScript('https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js');
+            await addScript('https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js');
+        }
+
+        async function startTryOn() {
+            if (tryOnStarting || tryOnStream) return;
+            tryOnStarting = true;
+            const btn = document.getElementById('startTryOnBtn');
+            const info = document.getElementById('tryOnInfo');
+            btn.disabled = true; btn.textContent = '⏳ Camera starting…';
+            try {
+                if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('Camera ke liye website HTTPS par kholein (http:// ya downloaded HTML file se camera nahi chalega).');
+                }
+                const video = document.getElementById('tryOnVideo');
+                // Ask for camera permission immediately inside the button click. Loading external
+                // face-tracking scripts first can consume the browser user gesture on some phones.
+                tryOnStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480}},audio:false});
+                video.srcObject = tryOnStream;
+                await video.play();
+                await loadTryOnLibrary();
+                tryOnFaceMesh = new FaceMesh({locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`});
+                tryOnFaceMesh.setOptions({maxNumFaces:1, refineLandmarks:true, minDetectionConfidence:0.55, minTrackingConfidence:0.55});
+                tryOnFaceMesh.onResults(results => {
+                    const face = results.multiFaceLandmarks && results.multiFaceLandmarks[0];
+                    const overlay = document.getElementById('tryOnGlasses');
+                    const stage = document.getElementById('tryOnStage');
+                    if (!face || !overlay.complete || !overlay.naturalWidth) {
+                        overlay.style.display = 'none'; info.textContent = 'चेहरा साफ़ नहीं दिख रहा। रोशनी बढ़ाएँ और कैमरे की ओर देखें।'; return;
+                    }
+                    // MediaPipe eye outer corners: 33 (right) and 263 (left).
+                    const a = face[33], b = face[263];
+                    const stageW = stage.clientWidth, stageH = stage.clientHeight;
+                    const ax = (1-a.x)*stageW, bx = (1-b.x)*stageW;
+                    const ay = a.y*stageH, by = b.y*stageH;
+                    const dx = bx-ax, dy = by-ay;
+                    const eyeDistance = Math.hypot(dx,dy);
+                    const centerX = (ax+bx)/2;
+                    const centerY = (ay+by)/2 + eyeDistance*0.10;
+                    const frameWidth = eyeDistance*2.45;
+                    const angle = Math.atan2(dy,dx)*180/Math.PI;
+                    const ratio = overlay.naturalHeight / overlay.naturalWidth;
+                    overlay.style.width = `${frameWidth}px`;
+                    overlay.style.height = `${frameWidth*ratio}px`;
+                    overlay.style.left = `${centerX}px`;
+                    overlay.style.top = `${centerY}px`;
+                    overlay.style.transform = `translate(-50%,-50%) rotate(${angle}deg)`;
+                    overlay.style.display = 'block';
+                    const faceLeft = face[234], faceRight = face[454];
+                    const faceWidth = Math.abs(faceRight.x-faceLeft.x);
+                    const eyeRatio = faceWidth ? eyeDistance/(faceWidth*stageW) : 0;
+                    let faceFit = 'Medium face estimate';
+                    if (eyeRatio > 0.43) faceFit = 'Narrow face estimate';
+                    else if (eyeRatio < 0.34) faceFit = 'Wide face estimate';
+                    info.textContent = `Live tracking ON • ${faceFit} • Selected product size: ${tryOnFrame?.size || 'Medium'}. Camera estimate only; exact mm fitting nahi hai.`;
+                });
+                tryOnCamera = new Camera(video, {onFrame: async () => { if (tryOnFaceMesh) await tryOnFaceMesh.send({image:video}); }, width:640, height:480});
+                tryOnCamera.start();
+                btn.textContent = '✓ Camera Running';
+            } catch (err) {
+                stopTryOnCamera();
+                console.error('Live try-on camera error:', err);
+                let message = err.message || 'Camera start nahi ho paaya.';
+                if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError' || err.name === 'SecurityError')) {
+                    message = 'Camera permission block hai. Chrome me address bar ke site icon/tune par tap karein → Permissions → Camera → Allow karein. Android Settings → Apps → Chrome → Permissions → Camera → Allow bhi check karein. Phir page reload karke Try Again dabayein.';
+                } else if (err && err.name === 'NotFoundError') {
+                    message = 'Is device par camera nahi mila. Camera connect/enable karke dobara try karein.';
+                } else if (err && err.name === 'NotReadableError') {
+                    message = 'Camera kisi doosri app me use ho raha hai. Camera use karne wali apps band karke dobara try karein.';
+                }
+                info.textContent = message;
+                btn.disabled = false; btn.textContent = '▶ Try Again';
+            } finally { tryOnStarting = false; }
+        }
+
+        function stopTryOnCamera() {
+            try { if (tryOnCamera && tryOnCamera.stop) tryOnCamera.stop(); } catch(e) {}
+            tryOnCamera = null;
+            if (tryOnStream) { tryOnStream.getTracks().forEach(track => track.stop()); tryOnStream = null; }
+            const video = document.getElementById('tryOnVideo');
+            if (video) video.srcObject = null;
+            if (tryOnFaceMesh && tryOnFaceMesh.close) { try { tryOnFaceMesh.close(); } catch(e) {} }
+            tryOnFaceMesh = null;
+            const overlay = document.getElementById('tryOnGlasses');
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        function closeTryOn() {
+            stopTryOnCamera();
+            tryOnFrame = null;
+            closeModal('tryOnModal');
+            const btn = document.getElementById('startTryOnBtn');
+            btn.disabled = false; btn.textContent = '▶ Start Camera';
         }
 
         function openModal(id) { document.getElementById(id).style.display = 'block'; }
