@@ -2148,7 +2148,9 @@
                     const mapY = ny => ny*renderedH-cropY;
                     const ax = mapX(a.x), bx = mapX(b.x);
                     const ay = mapY(a.y), by = mapY(b.y);
-                    const dx = bx-ax, dy = by-ay;
+                    let dx = bx-ax, dy = by-ay;
+                    if (dx < 0) { dx = -dx; dy = -dy; }
+                    
                     const eyeDistance = Math.hypot(dx,dy);
                     // Slightly narrower than the earlier overlay; center sits on the bridge/eye line.
                     const target = {
