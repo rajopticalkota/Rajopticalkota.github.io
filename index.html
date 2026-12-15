@@ -2078,13 +2078,18 @@
                         ctx.drawImage(img, 0, 0, w, h);
                         const image = ctx.getImageData(0, 0, w, h), px = image.data;
                         let minX=w, minY=h, maxX=0, maxY=0, found=false;
-                        for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
-                            const i=(y*w+x)*4, r=px[i], g=px[i+1], b=px[i+2];
-                            const bright=Math.min(r,g,b), spread=Math.max(r,g,b)-bright;
-                            // Only knock out almost-white neutral studio backgrounds.
-                            if (r>247 && g>247 && b>247 && spread<10) px[i+3]=0;
-                            if (px[i+3]>12) { found=true; minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
-                        }
+                                        for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
+                    const i=(y*w+x)*4, r=px[i], g=px[i+1], b=px[i+2];
+                    const bright=Math.min(r,g,b), spread=Math.max(r,g,b)-bright;
+                    // Remove white backdrop and make clear glass lenses truly transparent
+                    if (bright > 212 && spread < 22) {
+                        px[i+3] = 0;
+                    } else if (bright > 180 && spread < 18) {
+                        px[i+3] = Math.round((212 - bright) * 2.5);
+                    }
+                    if (px[i+3]>12) { found=true; minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
+                }
+
                         if (!found || (maxX-minX)<w*.12 || (maxY-minY)<h*.06) { resolve(src); return; }
                         ctx.putImageData(image,0,0);
                         const pad=Math.round(Math.max(maxX-minX,maxY-minY)*.035);
@@ -2155,8 +2160,9 @@
                     // Slightly narrower than the earlier overlay; center sits on the bridge/eye line.
                     const target = {
                         x:(ax+bx)/2,
-                        y:(ay+by)/2 + eyeDistance*0.105,
-                        width:Math.max(stageW*.22, Math.min(stageW*.72, eyeDistance*2.22)),
+                                               y:(ay+by)/2 - eyeDistance*0.02,
+                        width:Math.max(stageW*.22, Math.min(stageW*.72, eyeDistance*2.05)),
+ 
                         angle:Math.atan2(dy,dx)*180/Math.PI
                     };
                     if (!tryOnSmoothed) tryOnSmoothed = {...target};
