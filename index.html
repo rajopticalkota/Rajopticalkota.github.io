@@ -187,7 +187,7 @@
         /* Live virtual try-on */
         .tryon-stage { position:relative; width:100%; max-width:640px; margin:12px auto; aspect-ratio:4/3; background:#0f172a; border-radius:14px; overflow:hidden; }
         .tryon-stage video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
-        .tryon-glasses { position:absolute; display:none; left:50%; top:50%; width:42%; height:auto; max-width:none; object-fit:contain; transform:translate(-50%,-50%); transform-origin:center; pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.22)); will-change:left,top,width,transform; }
+        .tryon-glasses { position:absolute; display:none; left:50%; top:50%; width:42%; height:auto; max-width:none; object-fit:contain; transform:translate(-50%,-50%); transform-origin:center; pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.12)); background:transparent; opacity:1; mix-blend-mode:normal; will-change:left,top,width,transform; }
         .tryon-info { max-width:640px; margin:10px auto; padding:12px; border-radius:10px; background:#eff6ff; color:#1e3a8a; font-size:13px; line-height:1.55; }
         .tryon-actions { display:flex; gap:8px; flex-wrap:wrap; max-width:640px; margin:10px auto; }
         .tryon-actions button { flex:1; min-width:130px; }
@@ -2058,7 +2058,7 @@
                 }
             }).catch(() => { tryOnPreparedPhoto = photo; });
             document.getElementById('tryOnProductName').textContent = `${frame.model || 'Frame'} • ${frame.color || ''} • Product size: ${frame.size || 'Medium'}`;
-            document.getElementById('tryOnInfo').textContent = 'Start Camera दबाएँ। चेहरा सामने रखें और सिर धीरे-धीरे दाएँ-बाएँ घुमाएँ।';
+            document.getElementById('tryOnInfo').textContent = 'Start Camera दबाएँ। असली transparent lens के लिए transparent lens cutout वाली PNG product photo इस्तेमाल करें।';
             document.getElementById('startTryOnBtn').disabled = false;
             document.getElementById('startTryOnBtn').textContent = '▶ Start Camera';
             openModal('tryOnModal');
@@ -2077,12 +2077,33 @@
                         const ctx = canvas.getContext('2d', { willReadFrequently: true });
                         ctx.drawImage(img, 0, 0, w, h);
                         const image = ctx.getImageData(0, 0, w, h), px = image.data;
+                        // Remove only near-white pixels connected to the image edge.
+                        // This clears white studio backdrops/halos without punching holes
+                        // in white frame details that are enclosed inside the product.
+                        const seen = new Uint8Array(w*h);
+                        const queue = new Int32Array(w*h);
+                        let head = 0, tail = 0;
+                        const isBackdrop = (idx) => {
+                            const i = idx*4, r=px[i], g=px[i+1], b=px[i+2];
+                            const low=Math.min(r,g,b), high=Math.max(r,g,b);
+                            return low > 220 && (high-low) < 32;
+                        };
+                        const addEdge = (idx) => {
+                            if (!seen[idx] && isBackdrop(idx)) { seen[idx]=1; queue[tail++]=idx; }
+                        };
+                        for (let x=0; x<w; x++) { addEdge(x); addEdge((h-1)*w+x); }
+                        for (let y=0; y<h; y++) { addEdge(y*w); addEdge(y*w+w-1); }
+                        while (head < tail) {
+                            const idx=queue[head++], x=idx%w, y=(idx/w)|0;
+                            px[idx*4+3]=0;
+                            if (x>0) addEdge(idx-1);
+                            if (x<w-1) addEdge(idx+1);
+                            if (y>0) addEdge(idx-w);
+                            if (y<h-1) addEdge(idx+w);
+                        }
                         let minX=w, minY=h, maxX=0, maxY=0, found=false;
                         for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
-                            const i=(y*w+x)*4, r=px[i], g=px[i+1], b=px[i+2];
-                            const bright=Math.min(r,g,b), spread=Math.max(r,g,b)-bright;
-                            // Only knock out almost-white neutral studio backgrounds.
-                            if (r>247 && g>247 && b>247 && spread<10) px[i+3]=0;
+                            const i=(y*w+x)*4;
                             if (px[i+3]>12) { found=true; minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
                         }
                         if (!found || (maxX-minX)<w*.12 || (maxY-minY)<h*.06) { resolve(src); return; }
