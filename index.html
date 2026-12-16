@@ -2402,7 +2402,9 @@ overlay.style.height = `${tryOnSmoothed.width*ratio}px`;
 overlay.style.left = `${tryOnSmoothed.x}px`;
 overlay.style.top = `${tryOnSmoothed.y}px`;
 // Agar chasma ulta (upside down) dikh raha hai to scaleY(-1) use karein:
-overlay.style.transform = `translate(-50%,-50%) rotate(${tryOnSmoothed.angle}deg) scaleY(-1)`;
+overlay.style.transform = `translate(-50%,-50%) rotate(${tryOnSmoothed.angle}deg)`;
+overlay.style.mixBlendMode = 'multiply';
+                    
 overlay.style.display = tryOnFrameHidden ? 'none' : 'block';
    
                     const faceLeft = face[234], faceRight = face[454];
