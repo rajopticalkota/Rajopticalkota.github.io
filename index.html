@@ -26,6 +26,13 @@
 #tryOnStage {
   min-height: 440px !important;
 }
+/* Dandiyon ko lens ke andar dikhne se rokne ke liye */
+#tryOnOverlay {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%) !important;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%) !important;
+  filter: contrast(1.25) brightness(1.05) !important;
+}
+
         
         .brand img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #eff6ff; }.brand h1 { font-size: 20px; color: var(--primary); }
         .brand p { font-size: 12px; color: #475569; margin-top: 2px; }
