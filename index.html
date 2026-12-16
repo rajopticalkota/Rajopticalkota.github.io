@@ -479,7 +479,7 @@
                 <li><strong>Android (Chrome):</strong> Tap the three dots (⋮) in the top-right corner of the browser ➔ <b>"Add to Home screen"</b> or tap <b>"Install app"</b>.</li>
                 <li><strong>iPhone (Safari):</strong> Tap the Share button (⬆) ➔ select <b>"Add to Home Screen"</b>.</li>
             </ul>
-            <button class="btn-success" style="width:100%; margin-top:8px;" onclick="downloadOfflineAppFile()">📥 Save the Offline App File</button>
+        
         </div>
     </div>
 
@@ -761,19 +761,11 @@
                 deferredPrompt = null;
                 if (outcome === 'accepted') return;
             }
-            downloadOfflineAppFile();
+            
             openModal('appModal');
         }
 
-        function downloadOfflineAppFile() {
-            const blob = new Blob(["<!DOCTYPE html>\n" + document.documentElement.outerHTML], { type: "text/html" });
-            const a = document.createElement("a");
-            a.href = URL.createObjectURL(blob);
-            a.download = "RajOpticalKota-App.html";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        }
+        
 
         let storeData = {
             pass: "2026",
