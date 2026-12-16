@@ -192,7 +192,23 @@
         .tryon-info { max-width:640px; margin:10px auto; padding:12px; border-radius:10px; background:#eff6ff; color:#1e3a8a; font-size:13px; line-height:1.55; }
         .tryon-actions { display:flex; gap:8px; flex-wrap:wrap; max-width:640px; margin:10px auto; }
         .tryon-actions button { flex:1; min-width:130px; }
-        @media(max-width:520px){ .tryon-stage{aspect-ratio:3/4;} }
+        .tryon-modal-content { position:relative; }
+        .tryon-modal-content > h2 { font-size:24px; margin:4px 42px 6px 0; }
+        .tryon-stage { max-width:100%; aspect-ratio:4/3; background:#111827; border-radius:18px; }
+        .tryon-product-overlay { position:absolute; left:12px; right:12px; bottom:12px; z-index:4; display:flex; align-items:center; gap:12px; min-height:94px; padding:9px; border-radius:18px; background:rgba(255,255,255,.94); color:#111827; box-shadow:0 5px 24px rgba(0,0,0,.24); backdrop-filter:blur(8px); }
+        .tryon-product-overlay > img { width:34%; height:86px; object-fit:contain; background:#fff; border-radius:12px; }
+        .tryon-product-details { min-width:0; flex:1; display:flex; flex-direction:column; gap:7px; }
+        .tryon-product-details strong { font-size:15px; line-height:1.25; }
+        .tryon-product-price { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+        .tryon-product-price b { color:#11145b; font-size:17px; }
+        .tryon-product-price s { color:#888; font-size:13px; }
+        .tryon-product-price span { color:#2563eb; font-size:12px; font-weight:800; }
+        .tryon-product-details small { color:#475569; font-size:11px; }
+        .tryon-toolbar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+        .tryon-toolbar button { min-width:0; min-height:48px; border-radius:12px; font-weight:650; }
+        .tryon-appbar{display:flex;align-items:center;gap:8px;min-height:48px;margin-bottom:6px;color:#111827}.tryon-appbar strong{font-size:18px;flex:1}.tryon-icon-btn,.tryon-pill-btn{border:0;background:#eef2f7;color:#111827;border-radius:22px;min-width:38px;height:38px;font-size:22px}.tryon-pill-btn{padding:0 12px;font-size:13px;font-weight:700}.tryon-side-left,.tryon-side-right{position:absolute;z-index:5;top:22%;display:flex;flex-direction:column;align-items:center;gap:12px}.tryon-side-left{left:8px}.tryon-side-right{right:8px}.tryon-side-left button,.tryon-side-right button{border:0;border-radius:16px;background:rgba(15,23,42,.52);color:white;padding:8px 6px;min-width:42px;font-size:21px;backdrop-filter:blur(6px)}.tryon-side-left small,.tryon-side-right small{display:block;font-size:10px;line-height:1.2}.tryon-side-left input{writing-mode:vertical-lr;direction:rtl;height:150px;width:24px;accent-color:white}.tryon-product-overlay{left:12px;right:12px;bottom:12px;min-height:100px}.tryon-buy-btn{border:0;background:#090947;color:white;border-radius:10px;padding:9px 12px;font-weight:800}.tryon-size-row{display:flex;align-items:center;gap:10px;margin:10px 0;overflow:auto}.tryon-size-row button{width:46px;height:42px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;font-weight:800}.tryon-size-row button.active{background:#111827;color:#fff}.tryon-color-divider{height:36px;border-left:2px solid #cbd5e1;margin:0 3px}.tryon-color-dot{width:34px;height:34px;border-radius:50%;background:#252525;border:3px solid white;outline:2px solid #111827}.tryon-size-row small{font-size:11px;color:#475569}.tryon-bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.tryon-bottom-nav button{border:1px solid #555078;background:#28283d;color:white;border-radius:16px;min-height:72px;font-size:24px;font-weight:700}.tryon-bottom-nav button span{display:block;font-size:12px;margin-top:5px}.tryon-bottom-nav button.active{background:#fff;color:#11145b;border-color:#11145b}.tryon-actions{margin-top:8px}.tryon-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tryon-toolbar button{min-height:44px}
+        @media(max-width:520px){#tryOnModal{padding:0!important}#tryOnModal .modal-content.tryon-modal-content{width:100%;max-width:none!important;min-height:100dvh;max-height:100dvh;margin:0;padding:10px 10px 18px;border-radius:0;overflow-y:auto}.tryon-stage{aspect-ratio:3/4;width:100%;margin:6px auto;border-radius:0}.tryon-product-overlay{left:8px;right:8px;bottom:8px;min-height:88px}.tryon-product-overlay>img{height:76px}.tryon-side-left{left:5px;top:17%}.tryon-side-right{right:5px;top:17%}.tryon-side-left input{height:125px}.tryon-bottom-nav button{min-height:66px}.tryon-info{font-size:11px;padding:8px;margin:6px 0}}
+        
     </style>
 </head>
 <body>
@@ -566,25 +582,58 @@
 
     <!-- LIVE FACE TRY-ON MODAL -->
     <div id="tryOnModal" class="modal" style="z-index:1200;">
-        <div class="modal-content" style="max-width:760px;">
-            <button class="close-btn" onclick="closeTryOn()">✕</button>
-            <h2>📸 Live Glasses Try-On</h2>
-            <p id="tryOnProductName" class="meta" style="margin-top:7px;"></p>
+        <div class="modal-content tryon-modal-content" style="max-width:760px;">
+            <div class="tryon-appbar">
+                <button class="tryon-icon-btn" onclick="closeTryOn()" aria-label="Back">‹</button>
+                <strong>Virtual Try-On</strong>
+                <button class="tryon-pill-btn" onclick="resetTryOnFit()">♧ Redo size</button>
+                <button class="tryon-icon-btn" onclick="toggleTryOnFavorite()" id="tryOnFavoriteBtn" aria-label="Favorite">♡</button>
+                <button class="tryon-icon-btn" onclick="openBuyModal(tryOnFrame && tryOnFrame.id)" aria-label="Bag">♧</button>
+            </div>
+            <p id="tryOnProductName" class="meta" style="margin:4px 0 8px;"></p>
             <div class="tryon-stage" id="tryOnStage">
                 <video id="tryOnVideo" autoplay muted playsinline></video>
                 <img id="tryOnGlasses" class="tryon-glasses" alt="Selected glasses preview">
+                <div class="tryon-side-left">
+                    <button onclick="adjustTryOn('size',0.05)" aria-label="Zoom in">⊕</button>
+                    <input id="tryOnZoom" type="range" min="75" max="130" value="100" oninput="setTryOnZoom(this.value)">
+                    <button onclick="adjustTryOn('size',-0.05)" aria-label="Zoom out">⊖</button>
+                    <button onclick="toggleTryOnFrame()" id="tryOnEraseBtn">⌫<small>Erase Frame</small></button>
+                </div>
+                <div class="tryon-side-right">
+                    <button onclick="adjustTryOn('size',0.05)">♧<small>Frame width</small></button>
+                    <button onclick="shareTryOnProduct()">☏<small>Share</small></button>
+                    <button onclick="showSimilarFrames()">▣<small>Similar</small></button>
+                </div>
+                <div class="tryon-product-overlay" id="tryOnProductCard">
+                    <img id="tryOnProductImage" alt="Selected frame product">
+                    <div class="tryon-product-details">
+                        <strong id="tryOnCardTitle">Selected Frame</strong>
+                        <div class="tryon-product-price"><b id="tryOnOfferPrice"></b><s id="tryOnMrp"></s><span id="tryOnDiscount"></span></div>
+                        <small id="tryOnCardSize"></small>
+                        <button class="tryon-buy-btn" onclick="openBuyModal(tryOnFrame && tryOnFrame.id)">Add To Cart / Buy</button>
+                    </div>
+                </div>
             </div>
-            <div class="tryon-info" id="tryOnInfo">Start Camera दबाएँ। अपना चेहरा कैमरे के सामने रखें। चश्मा आँखों के साथ अपने-आप move करेगा।</div>
-            <div class="tryon-actions">
+            <div class="tryon-size-row" aria-label="Frame sizes">
+                <button onclick="setTryOnSize('S')">S</button><button class="active" onclick="setTryOnSize('M')">M</button><button onclick="setTryOnSize('L')">L</button>
+                <span class="tryon-color-divider"></span><span class="tryon-color-dot active" id="tryOnColorDot" title="Selected frame color"></span>
+                <small id="tryOnColorLabel"></small>
+            </div>
+            <div class="tryon-info" id="tryOnInfo">Start Camera दबाएँ। अपना चेहरा कैमरे के सामने रखें।</div>
+            <div class="tryon-bottom-nav">
+                <button onclick="showTryOnPhotos()">▧<span>Photos</span></button>
+                <button onclick="showTryOnVideo()">▷<span>Videos</span></button>
+                <button onclick="showTryOn360()">◎<span>360 View</span></button>
+                <button class="active" onclick="startTryOn()">♧<span>3D Try On</span></button>
+            </div>
+            <div class="tryon-actions tryon-toolbar">
                 <button id="startTryOnBtn" class="btn-primary" onclick="startTryOn()">▶ Start Camera</button>
-                <button class="btn-outline" onclick="adjustTryOn('size',-0.05)">− Frame size</button>
-                <button class="btn-outline" onclick="adjustTryOn('size',0.05)">+ Frame size</button>
                 <button class="btn-outline" onclick="adjustTryOn('up',-3)">↑ Move up</button>
                 <button class="btn-outline" onclick="adjustTryOn('up',3)">↓ Move down</button>
                 <button class="btn-outline" onclick="captureTryOn()">📷 Save Photo</button>
-                <button class="btn-outline" onclick="closeTryOn()">Close</button>
             </div>
-            <p class="meta" style="font-size:11px;">3D-style face tracking सिर के angle के साथ चश्मे को adjust करता है। −/+ और ऊपर/नीचे से अपनी fitting fine-tune करें। यह camera preview है, exact prescription या millimetre fitting नहीं।</p>
+            <p class="meta" style="font-size:11px;">Virtual try-on is an on-screen preview. Fit and colour depend on the uploaded product photos and camera conditions.</p>
         </div>
     </div>
 
@@ -2228,6 +2277,9 @@
         let tryOnUserScale = 1;
         let tryOnUserOffsetY = 0;
         let tryOnLastFace = null;
+        let tryOnFrameHidden = false;
+        let tryOnPhotoIndex = 0;
+        let tryOnSizeChoice = 'M';
 
         function openTryOn(frameId) {
             const frame = (storeData.frames || []).find(f => String(f.id) === String(frameId));
@@ -2253,6 +2305,21 @@
                 }
             }).catch(() => { tryOnPreparedPhoto = photo; });
             document.getElementById('tryOnProductName').textContent = `${frame.model || 'Frame'} • ${frame.color || ''} • Product size: ${frame.size || 'Medium'}`;
+            document.getElementById('tryOnCardTitle').textContent = frame.model || 'Selected Frame';
+            document.getElementById('tryOnProductImage').src = photo;
+            document.getElementById('tryOnOfferPrice').textContent = `₹${Number(frame.price || 0).toLocaleString('en-IN')}`;
+            const validMrp = Number(frame.mrp) > Number(frame.price || 0);
+            document.getElementById('tryOnMrp').textContent = validMrp ? `₹${Number(frame.mrp).toLocaleString('en-IN')}` : '';
+            document.getElementById('tryOnDiscount').textContent = validMrp ? `${Math.round((Number(frame.mrp)-Number(frame.price))/Number(frame.mrp)*100)}% OFF` : '';
+            document.getElementById('tryOnCardSize').textContent = `Size: ${frame.size || 'Medium'} • ${frame.color || 'Frame'}`;
+            document.getElementById('tryOnColorLabel').textContent = frame.color || 'Original colour';
+            document.getElementById('tryOnColorDot').style.background = tryOnCssColor(frame.color || 'black');
+            document.getElementById('tryOnFavoriteBtn').textContent = '♡';
+            tryOnFrameHidden = false; tryOnPhotoIndex = 0; tryOnSizeChoice = 'M';
+            document.getElementById('tryOnGlasses').style.display = 'none';
+            document.getElementById('tryOnEraseBtn').innerHTML = '⌫<small>Erase Frame</small>';
+            document.querySelectorAll('.tryon-size-row button').forEach(b=>b.classList.toggle('active',b.textContent.trim()==='M'));
+            document.getElementById('tryOnZoom').value = '100';
             document.getElementById('tryOnInfo').textContent = 'Front camera चालू होगा। फोन को आँखों के सामने रखें; चश्मा आँखों और नाक के अनुसार अपने-आप फिट होगा।';
             document.getElementById('startTryOnBtn').disabled = false;
             document.getElementById('startTryOnBtn').textContent = '▶ Start Camera';
@@ -2260,39 +2327,10 @@
         }
 
         function prepareTryOnFramePhoto(src) {
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                img.onload = () => {
-                    try {
-                        const maxSide = 1200;
-                        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-                        const w = Math.max(1, Math.round(img.naturalWidth * scale));
-                        const h = Math.max(1, Math.round(img.naturalHeight * scale));
-                        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
-                        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                        ctx.drawImage(img, 0, 0, w, h);
-                        const image = ctx.getImageData(0, 0, w, h), px = image.data;
-                        let minX=w, minY=h, maxX=0, maxY=0, found=false;
-                        for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
-                            const i=(y*w+x)*4, r=px[i], g=px[i+1], b=px[i+2];
-                            const bright=Math.min(r,g,b), spread=Math.max(r,g,b)-bright;
-                            // Only knock out almost-white neutral studio backgrounds.
-                            if (r>247 && g>247 && b>247 && spread<10) px[i+3]=0;
-                            if (px[i+3]>12) { found=true; minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
-                        }
-                        if (!found || (maxX-minX)<w*.12 || (maxY-minY)<h*.06) { resolve(src); return; }
-                        ctx.putImageData(image,0,0);
-                        const pad=Math.round(Math.max(maxX-minX,maxY-minY)*.035);
-                        minX=Math.max(0,minX-pad); minY=Math.max(0,minY-pad); maxX=Math.min(w-1,maxX+pad); maxY=Math.min(h-1,maxY+pad);
-                        const cw=maxX-minX+1, ch=maxY-minY+1;
-                        const out=document.createElement('canvas'); out.width=cw; out.height=ch;
-                        out.getContext('2d').drawImage(canvas,minX,minY,cw,ch,0,0,cw,ch);
-                        resolve(out.toDataURL('image/png'));
-                        canvas.width=canvas.height=out.width=out.height=1;
-                    } catch(e) { reject(e); }
-                };
-                img.onerror=reject; img.src=src;
-            });
+            // Preserve original product photo: pixel-based white removal damages
+            // silver/white rimless frames and creates speckled holes in try-on.
+            // Upload transparent PNG product images for a clean overlay.
+            return Promise.resolve(src);
         }
 
         async function loadTryOnLibrary() {
@@ -2330,59 +2368,49 @@
                     if (!face || !overlay.complete || !overlay.naturalWidth) {
                         overlay.style.display = 'none'; info.textContent = 'चेहरा साफ़ नहीं दिख रहा। रोशनी बढ़ाएँ और कैमरे की ओर देखें।'; return;
                     }
-                    // MediaPipe eye outer corners. Mirror x because the preview video is mirrored.
-                    const a = face[33], b = face[263];
-                    const bridge = face[168] || face[6] || face[1];
-                    const noseTip = face[1] || bridge;
+                    // Requested FaceMesh anchors: eye corners 33/263 and nose bridge 168.
+                    // Convert into mirrored preview coordinates, then sort left-to-right to avoid 180-degree flips.
+                    const leftEye = face[33];
+                    const rightEye = face[263];
+                    const noseBridge = face[168] || face[6] || face[1];
                     const stageW = stage.clientWidth, stageH = stage.clientHeight;
-                    // Convert FaceMesh coordinates into the visible video area. The preview uses
-                    // object-fit:cover and is mirrored, so account for crop before placing glasses.
                     const videoW = video.videoWidth || 640, videoH = video.videoHeight || 480;
-                    const coverScale = Math.max(stageW/videoW, stageH/videoH);
-                    const renderedW = videoW*coverScale, renderedH = videoH*coverScale;
-                    const cropX = (renderedW-stageW)/2, cropY = (renderedH-stageH)/2;
-                    const mapX = nx => stageW - (nx*renderedW-cropX);
-                    const mapY = ny => ny*renderedH-cropY;
-                    const ax = mapX(a.x), bx = mapX(b.x);
-                    const ay = mapY(a.y), by = mapY(b.y);
-                    const dx = bx-ax, dy = by-ay;
-                    const eyeDistance = Math.hypot(dx,dy);
-                    const bridgeX = mapX(bridge.x), bridgeY = mapY(bridge.y);
-                    // Estimate head yaw from nose displacement relative to the eye midpoint.
-                    // MediaPipe z is relative depth; use it gently to avoid exaggerated warping.
-                    const eyeMidX = (ax+bx)/2;
-                    const yawRaw = (mapX(noseTip.x)-eyeMidX) / Math.max(eyeDistance,1);
-                    const yaw = Math.max(-32, Math.min(32, yawRaw*58));
-                    const pitchRaw = (noseTip.y-bridge.y) / Math.max(Math.abs(b.y-a.y),.02);
-                    const pitch = Math.max(-12, Math.min(12, pitchRaw*7));
-                    // Anchor on the nose bridge, not the eye midpoint, for a more natural sit.
-                    const target = {
-                        x:bridgeX,
-                        y:bridgeY + eyeDistance*.015 + tryOnUserOffsetY,
-                        width:Math.max(stageW*.22, Math.min(stageW*.78, eyeDistance*2.38*tryOnUserScale)),
-                        angle:Math.atan2(dy,dx)*180/Math.PI,
-                        yaw, pitch
-                    };
+                    const coverScale = Math.max(stageW / videoW, stageH / videoH);
+                    const renderedW = videoW * coverScale, renderedH = videoH * coverScale;
+                    const cropX = (renderedW - stageW) / 2, cropY = (renderedH - stageH) / 2;
+                    const mapX = nx => stageW - (nx * renderedW - cropX);
+                    const mapY = ny => ny * renderedH - cropY;
+                    let x1 = mapX(leftEye.x), y1 = mapY(leftEye.y);
+                    let x2 = mapX(rightEye.x), y2 = mapY(rightEye.y);
+                    if (x1 > x2) { [x1, x2] = [x2, x1]; [y1, y2] = [y2, y1]; }
+                    const centerX = mapX(noseBridge.x);
+                    const centerY = mapY(noseBridge.y);
+                    const dx = x2 - x1, dy = y2 - y1;
+                    const eyeDistance = Math.hypot(dx, dy);
+                    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                    const glassesWidth = Math.max(stageW * .18, Math.min(stageW * .82, eyeDistance * 1.65 * tryOnUserScale));
+                    const target = { x:centerX, y:centerY + tryOnUserOffsetY, width:glassesWidth, angle:Math.max(-25,Math.min(25,angle)) };
                     tryOnLastFace = {stageW,stageH};
                     if (!tryOnSmoothed) tryOnSmoothed = {...target};
-                    const smooth=.38;
-                    for (const key of ['x','y','width','yaw','pitch']) tryOnSmoothed[key] += (target[key]-tryOnSmoothed[key])*smooth;
-                    let angleDelta=((target.angle-tryOnSmoothed.angle+540)%360)-180;
+                    const smooth = .42;
+                    for (const key of ['x','y','width']) tryOnSmoothed[key] += (target[key]-tryOnSmoothed[key])*smooth;
+                    let angleDelta = ((target.angle-tryOnSmoothed.angle+540)%360)-180;
                     tryOnSmoothed.angle += angleDelta*smooth;
-                    const ratio=overlay.naturalHeight/overlay.naturalWidth;
-                    overlay.style.width=`${tryOnSmoothed.width}px`;
-                    overlay.style.height=`${tryOnSmoothed.width*ratio}px`;
-                    overlay.style.left=`${tryOnSmoothed.x}px`;
-                    overlay.style.top=`${tryOnSmoothed.y}px`;
-                    overlay.style.transform=`translate(-50%,-50%) perspective(700px) rotateY(${tryOnSmoothed.yaw}deg) rotateX(${tryOnSmoothed.pitch}deg) rotate(${tryOnSmoothed.angle}deg)`;
-                    overlay.style.display='block';
+                    const ratio = overlay.naturalHeight / overlay.naturalWidth;
+                    overlay.style.width = `${tryOnSmoothed.width}px`;
+                    overlay.style.height = `${tryOnSmoothed.width*ratio}px`;
+                    overlay.style.left = `${tryOnSmoothed.x}px`;
+                    overlay.style.top = `${tryOnSmoothed.y}px`;
+                    // No 3D rotateX/rotateY: keep the frame upright and use eye-line rotation only.
+                    overlay.style.transform = `translate(-50%,-50%) rotate(${tryOnSmoothed.angle}deg)`;
+                    overlay.style.display = tryOnFrameHidden ? 'none' : 'block';
                     const faceLeft = face[234], faceRight = face[454];
                     const faceWidth = Math.abs(faceRight.x-faceLeft.x);
                     const eyeRatio = faceWidth ? eyeDistance/(faceWidth*stageW) : 0;
                     let faceFit = 'Medium face estimate';
                     if (eyeRatio > 0.43) faceFit = 'Narrow face estimate';
                     else if (eyeRatio < 0.34) faceFit = 'Wide face estimate';
-                    info.textContent = `3D-style face tracking ON • ${faceFit} • Head angle tracking active • Frame size: ${Math.round(tryOnUserScale*100)}%`; 
+                    info.textContent = `Face tracking ON • ${faceFit} • Eye-line angle tracking active • Frame size: ${Math.round(tryOnUserScale*100)}%`; 
                 });
                 tryOnCamera = new Camera(video, {onFrame: async () => { if (tryOnFaceMesh) await tryOnFaceMesh.send({image:video}); }, width:640, height:480});
                 tryOnCamera.start();
@@ -2403,6 +2431,25 @@
             } finally { tryOnStarting = false; }
         }
 
+
+        function tryOnCssColor(value) {
+            const v=String(value||'').toLowerCase();
+            if(v.includes('gold')) return '#c6a15b'; if(v.includes('silver')) return '#c0c0c0';
+            if(v.includes('blue')) return '#4778b8'; if(v.includes('red')) return '#b91c1c';
+            if(v.includes('brown')) return '#795548'; if(v.includes('white')) return '#f8fafc';
+            if(v.includes('transparent')||v.includes('crystal')) return '#b8d8e8';
+            return '#252525';
+        }
+        function resetTryOnFit(){tryOnUserScale=1;tryOnUserOffsetY=0;tryOnSmoothed=null;document.getElementById('tryOnZoom').value='100';document.getElementById('tryOnInfo').textContent='Frame size and position reset.';}
+        function setTryOnZoom(value){const n=Number(value);tryOnUserScale=Math.max(.75,Math.min(1.3,n/100));document.getElementById('tryOnInfo').textContent=`Frame width: ${n}%`;}
+        function setTryOnSize(size){tryOnSizeChoice=size;const factor=size==='S'?.9:size==='L'?1.1:1;tryOnUserScale=factor;document.getElementById('tryOnZoom').value=String(Math.round(factor*100));document.querySelectorAll('.tryon-size-row button').forEach(b=>b.classList.toggle('active',b.textContent.trim()===size));document.getElementById('tryOnInfo').textContent=`${size} preview size selected. Actual frame dimensions depend on product data.`;}
+        function toggleTryOnFrame(){tryOnFrameHidden=!tryOnFrameHidden;const img=document.getElementById('tryOnGlasses');img.style.display=tryOnFrameHidden?'none':'block';document.getElementById('tryOnEraseBtn').innerHTML=tryOnFrameHidden?'↶<small>Show Frame</small>':'⌫<small>Erase Frame</small>';}
+        function toggleTryOnFavorite(){const b=document.getElementById('tryOnFavoriteBtn');b.textContent=b.textContent==='♥'?'♡':'♥';}
+        async function shareTryOnProduct(){if(!tryOnFrame)return;const shareData={title:tryOnFrame.model||'Raj Optical Frame',text:`${tryOnFrame.model||'Frame'} - ₹${Number(tryOnFrame.price||0).toLocaleString('en-IN')} at Raj Optical Kota`,url:location.href};try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard){await navigator.clipboard.writeText(shareData.text+' '+shareData.url);alert('Product details copied.');}else alert(shareData.text);}catch(e){if(e.name!=='AbortError')alert('Sharing is not available on this browser.');}}
+        function showSimilarFrames(){if(!tryOnFrame)return;const list=(storeData.frames||[]).filter(f=>String(f.id)!==String(tryOnFrame.id));if(!list.length)return alert('No other frame is available yet.');const labels=list.slice(0,12).map((f,i)=>`${i+1}. ${f.model||'Frame'} — ₹${Number(f.price||0)}`).join('\n');const choice=prompt('Choose a similar available frame by number:\n'+labels);if(choice===null)return;const f=list[Number(choice)-1];if(f)openTryOn(f.id);else alert('Invalid selection.');}
+        function showTryOnPhotos(){if(!tryOnFrame)return;const photos=tryOnFrame.photos||[];if(!photos.length)return alert('No product photos available.');tryOnPhotoIndex=(tryOnPhotoIndex+1)%photos.length;document.getElementById('tryOnProductImage').src=photos[tryOnPhotoIndex];document.getElementById('tryOnInfo').textContent=`Product photo ${tryOnPhotoIndex+1} of ${photos.length}.`;}
+        function showTryOnVideo(){if(!tryOnFrame||!tryOnFrame.video)return alert('Is frame ka product video upload nahi hai.');const w=window.open();if(!w)return alert('Allow pop-ups to view the product video.');w.document.write(`<video controls autoplay playsinline style="width:100%;max-height:90vh;background:#000" src="${tryOnFrame.video}"></video>`);}
+        function showTryOn360(){if(!tryOnFrame)return;const photos=tryOnFrame.photos||[];if(photos.length<2)return alert('360 View ke liye Admin mein is frame ki alag-alag angle se kam se kam 2-4 photos upload karein.');tryOnPhotoIndex=(tryOnPhotoIndex+1)%photos.length;document.getElementById('tryOnProductImage').src=photos[tryOnPhotoIndex];document.getElementById('tryOnInfo').textContent=`360 photo preview ${tryOnPhotoIndex+1}/${photos.length}. Upload multi-angle photos for a complete 360 view.`;}
 
         function adjustTryOn(kind, amount) {
             if (kind === 'size') tryOnUserScale = Math.max(.75, Math.min(1.3, tryOnUserScale + amount));
@@ -2430,10 +2477,7 @@
             const r=overlay.getBoundingClientRect(), sr=stage.getBoundingClientRect();
             ctx.save(); ctx.translate(r.left-sr.left+r.width/2,r.top-sr.top+r.height/2);
             const m=overlay.style.transform.match(/rotate\(([-0-9.]+)deg\)/);
-            const my=overlay.style.transform.match(/rotateY\(([-0-9.]+)deg\)/);
-            const mx=overlay.style.transform.match(/rotateX\(([-0-9.]+)deg\)/);
             ctx.rotate(m ? Number(m[1])*Math.PI/180 : 0);
-            ctx.scale(Math.max(.55,Math.cos((my?Number(my[1]):0)*Math.PI/180)),Math.max(.75,Math.cos((mx?Number(mx[1]):0)*Math.PI/180)));
             ctx.drawImage(overlay,-r.width/2,-r.height/2,r.width,r.height); ctx.restore();
             const a=document.createElement('a'); a.download='raj-optical-virtual-try-on.png'; a.href=canvas.toDataURL('image/png'); a.click();
         }
