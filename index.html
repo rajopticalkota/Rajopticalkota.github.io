@@ -2509,46 +2509,67 @@
 
         function openModal(id) { document.getElementById(id).style.display = 'block'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-        // लेंसकार्ट जैसा क्लीन बैकग्राउंड और सही फेस पोजिशन कोड
+      // लेंसकार्ट जैसा फ्रंट-फ्रेम और क्लीन एज (Edge) कोड
 (function fixLenskartTryOn() {
   const glassImg = document.getElementById('tryOnGlasses');
   if (!glassImg) return;
   glassImg.crossOrigin = "Anonymous";
 
-  function makeTransparent() {
+  function makeCleanFrontFrame() {
     if (!glassImg.src || (glassImg.dataset.cleaned === glassImg.src)) return;
     if (!glassImg.naturalWidth) return;
 
+    const w = glassImg.naturalWidth;
+    const h = glassImg.naturalHeight;
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
-    canvas.width = glassImg.naturalWidth;
-    canvas.height = glassImg.naturalHeight;
+    canvas.width = w;
+    canvas.height = h;
     ctx.drawImage(glassImg, 0, 0);
 
     try {
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
+
+      // 1. सफेद और हल्की सफेद किनारी (Halo) को पूरी तरह पारदर्शी बनाना
       for (let i = 0; i < data.length; i += 4) {
         const r = data[i], g = data[i + 1], b = data[i + 2];
-        // सफेद बैकग्राउंड को पारदर्शी (Transparent) बनाना
-        if (r > 230 && g > 230 && b > 230) {
+        if (r > 200 && g > 200 && b > 200) {
           data[i + 3] = 0;
         }
       }
+
+      // 2. लेंस के बीच में दिखने वाली मुड़ी हुई डंडियों (Temples) को साफ करना
+      // बाएं लेंस का अंदरूनी हिस्सा और दाएं लेंस का अंदरूनी हिस्सा पारदर्शी करें
+      for (let y = Math.floor(h * 0.25); y < Math.floor(h * 0.80); y++) {
+        for (let x = 0; x < w; x++) {
+          // दोनों लेंस के बीच के हिस्से (जहाँ डंडी मुड़कर दिखती है) को क्लियर करें
+          const inLeftLens = (x > w * 0.12 && x < w * 0.42);
+          const inRightLens = (x > w * 0.58 && x < w * 0.88);
+          if (inLeftLens || inRightLens) {
+            const idx = (y * w + x) * 4;
+            // सिर्फ हल्के रंग (डंडी की परछाई/मुड़ा हिस्सा) को हटाएं, गहरे फ्रेम को छोड़ दें
+            if (data[idx + 3] > 0 && (data[idx] > 70 || data[idx + 1] > 70 || data[idx + 2] > 70)) {
+              data[idx + 3] = 0;
+            }
+          }
+        }
+      }
+
       ctx.putImageData(imgData, 0, 0);
       const cleanUrl = canvas.toDataURL('image/png');
       glassImg.dataset.cleaned = cleanUrl;
       glassImg.src = cleanUrl;
     } catch (e) {}
 
-    // चश्मे को सीधा आँखों की सीध में नीचे सेट करना
-    if (typeof tryOnUserOffsetY !== 'undefined' && tryOnUserOffsetY === 0) {
-      tryOnUserOffsetY = 18;
-    }
+    // चश्मे को आँखों पर सही साइज और ऊंचाई पर सेट करना
+    if (typeof tryOnUserOffsetY !== 'undefined') tryOnUserOffsetY = 14;
+    if (typeof tryOnUserScale !== 'undefined' && tryOnUserScale === 1) tryOnUserScale = 1.06;
   }
 
-  glassImg.addEventListener('load', makeTransparent);
+  glassImg.addEventListener('load', makeCleanFrontFrame);
 })();
+  
 
     </script>
 </body>
