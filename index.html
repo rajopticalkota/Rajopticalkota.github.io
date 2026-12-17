@@ -660,6 +660,16 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
     <script>
+        // WhatsApp, Instagram या Facebook से खुलने पर सीधे Google Chrome में भेजें
+  (function() {
+    const ua = navigator.userAgent || navigator.vendor || window.opera;
+    const isInApp = /FBAN|FBAV|Instagram|WhatsApp/i.test(ua);
+    if (isInApp && /android/i.test(ua)) {
+      const cleanUrl = window.location.href.replace(/^https?:\/\//, '');
+      window.location.href = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+    }
+  })();
+  
         // Firebase Web App configuration for Raj Optical Kota
         const firebaseConfig = {
             apiKey: "AIzaSyDcqrdn3bRmNpfuVepEsxpEfabpWlQq194",
