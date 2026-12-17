@@ -2509,7 +2509,8 @@
 
         function openModal(id) { document.getElementById(id).style.display = 'block'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-      // लेंसकार्ट जैसा ऑल-कलर फ्रेम और 3D साइड डंडी (Temple) कोड
+      
+// लेंसकार्ट जैसा साबुत फ्रेम + ऑटो-क्रॉप + 3D साइड डंडी कोड
 (function fixLenskartTryOn() {
   const glassImg = document.getElementById('tryOnGlasses');
   const stage = document.getElementById('tryOnStage');
@@ -2547,19 +2548,29 @@
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
 
-      const bgR = data[0], bgG = data[1], bgB = data[2];
+      // 1. केवल बाहरी सफेद बैकग्राउंड हटाएं (फ्रेम का एक भी हिस्सा नहीं कटेगा)
+      let minX = w, minY = h, maxX = 0, maxY = 0;
       let rSum = 0, gSum = 0, bSum = 0, count = 0;
 
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
-        if (diff < 45 && r > 210 && g > 210 && b > 210) {
-          data[i + 3] = 0;
-        } else if (data[i + 3] > 200) {
-          rSum += r; gSum += g; bSum += b; count++;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if (r > 220 && g > 220 && b > 220) {
+            data[i + 3] = 0;
+          } else if (data[i + 3] > 180) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            rSum += r; gSum += g; bSum += b; count++;
+          }
         }
       }
 
+      ctx.putImageData(imgData, 0, 0);
+
+      // फ्रेम का असली रंग (Black/Gold/Silver/Brown/Blue) पहचानें
       if (count > 0) {
         const avgR = Math.round(rSum / count);
         const avgG = Math.round(gSum / count);
@@ -2570,27 +2581,23 @@
         frameColor = tryOnCssColor(tryOnFrame.color);
       }
 
-      for (let y = Math.floor(h * 0.22); y < Math.floor(h * 0.85); y++) {
-        for (let x = 0; x < w; x++) {
-          const inLeftLens = (x > w * 0.11 && x < w * 0.43);
-          const inRightLens = (x > w * 0.57 && x < w * 0.89);
-          if (inLeftLens || inRightLens) {
-            const idx = (y * w + x) * 4;
-            if (data[idx + 3] > 0) {
-              data[idx + 3] = 0;
-            }
-          }
-        }
-      }
+      // 2. फ्रेम के चारों तरफ के खाली सफेद हिस्से को क्रॉप करें ताकि फ्रेम सही साइज में दिखे
+      if (maxX > minX && maxY > minY) {
+        const cropW = maxX - minX + 1;
+        const cropH = maxY - minY + 1;
+        const cropCanvas = document.createElement('canvas');
+        cropCanvas.width = cropW;
+        cropCanvas.height = cropH;
+        cropCanvas.getContext('2d').drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
 
-      ctx.putImageData(imgData, 0, 0);
-      const cleanUrl = canvas.toDataURL('image/png');
-      glassImg.dataset.cleaned = cleanUrl;
-      glassImg.src = cleanUrl;
+        const cleanUrl = cropCanvas.toDataURL('image/png');
+        glassImg.dataset.cleaned = cleanUrl;
+        glassImg.src = cleanUrl;
+      }
     } catch (e) {}
 
-    if (typeof tryOnUserOffsetY !== 'undefined') tryOnUserOffsetY = 14;
-    if (typeof tryOnUserScale !== 'undefined' && tryOnUserScale === 1) tryOnUserScale = 1.06;
+    if (typeof tryOnUserOffsetY !== 'undefined') tryOnUserOffsetY = 12;
+    if (typeof tryOnUserScale !== 'undefined' && tryOnUserScale === 1) tryOnUserScale = 1.05;
   }
 
   function updateTemples() {
@@ -2603,7 +2610,7 @@
 
     const rect = glassImg.getBoundingClientRect();
     const sRect = stage.getBoundingClientRect();
-    const topY = (rect.top - sRect.top) + rect.height * 0.28;
+    const topY = (rect.top - sRect.top) + rect.height * 0.25;
     const leftX = rect.left - sRect.left;
     const rightX = rect.right - sRect.left;
 
