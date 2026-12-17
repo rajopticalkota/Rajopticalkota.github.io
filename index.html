@@ -2720,6 +2720,139 @@
   requestAnimationFrame(updateLoop);
 })();
       
+// एडमिन पैनल में 1-क्लिक 3D Video Maker बटन जोड़ने वाला कोड
+(function addAdmin3DVideoButton() {
+  const adminPanel = document.getElementById('adminPanel') || document.querySelector('[id*="admin" i]');
+  if (!adminPanel) return;
+
+  const btnBox = document.createElement('div');
+  btnBox.style.cssText = 'margin:12px 0;padding:12px;background:#f1f5f9;border:1px dashed #64748b;border-radius:12px;text-align:center;';
+  btnBox.innerHTML = `
+    <div style="font-weight:700;font-size:14px;color:#0f172a;margin-bottom:6px;">🎥 360° 3D Product Video Generator</div>
+    <input type="file" id="admin3dImgInput" accept="image/*" style="display:none;" />
+    <button type="button" id="admin3dPickBtn" style="background:#0f172a;color:#fff;padding:10px 16px;border:none;border-radius:8px;font-weight:600;cursor:pointer;width:100%;">
+      📸 चश्मे की फोटो चुनें और 3D Video Download करें
+    </button>
+    <div id="admin3dStatus" style="font-size:12px;color:#475569;margin-top:6px;"></div>
+  `;
+
+  // एडमिन पैनल में सबसे ऊपर यह बटन दिखाएं
+  adminPanel.insertBefore(btnBox, adminPanel.firstChild);
+
+  const pickBtn = document.getElementById('admin3dPickBtn');
+  const fileInput = document.getElementById('admin3dImgInput');
+  const statusEl = document.getElementById('admin3dStatus');
+
+  pickBtn.onclick = () => fileInput.click();
+
+  fileInput.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    pickBtn.disabled = true;
+    statusEl.innerText = '⏳ 3D वीडियो बन रहा है (6 सेकंड रुकें)...';
+
+    const img = new Image();
+    img.onload = () => {
+      // 1. सफेद बैकग्राउंड हटाएं और फ्रेम को ऑटो-क्रॉप करें
+      const tc = document.createElement('canvas');
+      tc.width = img.width; tc.height = img.height;
+      const tctx = tc.getContext('2d');
+      tctx.drawImage(img, 0, 0);
+      const imgData = tctx.getImageData(0, 0, tc.width, tc.height);
+      const d = imgData.data;
+
+      let minX = tc.width, minY = tc.height, maxX = 0, maxY = 0;
+      let rS = 0, gS = 0, bS = 0, cnt = 0;
+
+      for (let y = 0; y < tc.height; y++) {
+        for (let x = 0; x < tc.width; x++) {
+          const i = (y * tc.width + x) * 4;
+          if (d[i] > 220 && d[i + 1] > 220 && d[i + 2] > 220) {
+            d[i + 3] = 0;
+          } else if (d[i + 3] > 180) {
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+            rS += d[i]; gS += d[i + 1]; bS += d[i + 2]; cnt++;
+          }
+        }
+      }
+      tctx.putImageData(imgData, 0, 0);
+      const frameColor = cnt > 0 ? `rgb(${Math.round(rS / cnt)},${Math.round(gS / cnt)},${Math.round(bS / cnt)})` : '#222222';
+
+      const cw = Math.max(1, maxX - minX + 1);
+      const ch = Math.max(1, maxY - minY + 1);
+      const cleanFrame = document.createElement('canvas');
+      cleanFrame.width = cw; cleanFrame.height = ch;
+      cleanFrame.getContext('2d').drawImage(tc, minX, minY, cw, ch, 0, 0, cw, ch);
+
+      // 2. 360° घूमने वाला वीडियो रिकॉर्ड करें
+      const recCanvas = document.createElement('canvas');
+      recCanvas.width = 600; recCanvas.height = 600;
+      const rctx = recCanvas.getContext('2d');
+      let angle = 0;
+      let running = true;
+
+      function renderFrame() {
+        if (!running) return;
+        rctx.fillStyle = '#f8fafc';
+        rctx.fillRect(0, 0, 600, 600);
+
+        rctx.fillStyle = 'rgba(0,0,0,0.08)';
+        rctx.beginPath();
+        rctx.ellipse(300, 415, 170, 20, 0, 0, Math.PI * 2);
+        rctx.fill();
+
+        const rad = (angle * Math.PI) / 180;
+        const scaleX = Math.cos(rad);
+        const w = 380;
+        const h = w * (cleanFrame.height / cleanFrame.width);
+
+        rctx.save();
+        rctx.translate(300, 290);
+
+        const armLen = Math.sin(rad) * 185;
+        rctx.strokeStyle = frameColor;
+        rctx.lineWidth = 8;
+        rctx.lineCap = 'round';
+        rctx.beginPath();
+        rctx.moveTo((-w / 2) * scaleX, -h * 0.22);
+        rctx.lineTo((-w / 2) * scaleX - armLen, -h * 0.25);
+        rctx.moveTo((w / 2) * scaleX, -h * 0.22);
+        rctx.lineTo((w / 2) * scaleX - armLen, -h * 0.25);
+        rctx.stroke();
+
+        rctx.scale(scaleX, 1);
+        rctx.drawImage(cleanFrame, -w / 2, -h / 2, w, h);
+        rctx.restore();
+
+        angle = (angle + 2) % 360;
+        requestAnimationFrame(renderFrame);
+      }
+      renderFrame();
+
+      const stream = recCanvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      const chunks = [];
+      recorder.ondataavailable = ev => chunks.push(ev.data);
+      recorder.onstop = () => {
+        running = false;
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'raj-optical-360-video.webm';
+        a.click();
+        pickBtn.disabled = false;
+        fileInput.value = '';
+        statusEl.innerText = '✅ 3D वीडियो डाउनलोड हो गया! अब इसे प्रोडक्ट वीडियो में अपलोड करें।';
+      };
+
+      recorder.start();
+      setTimeout(() => recorder.stop(), 6000);
+    };
+    img.src = URL.createObjectURL(file);
+  };
+})();
 
   
 
