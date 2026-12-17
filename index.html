@@ -2509,8 +2509,7 @@
 
         function openModal(id) { document.getElementById(id).style.display = 'block'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-      
-// लेंसकार्ट जैसा साबुत फ्रेम + ऑटो-क्रॉप + 3D साइड डंडी कोड
+// लेंसकार्ट जैसा 3D Head-Turn + लाइव 360° चारों तरफ घूमने वाला व्यू कोड
 (function fixLenskartTryOn() {
   const glassImg = document.getElementById('tryOnGlasses');
   const stage = document.getElementById('tryOnStage');
@@ -2530,7 +2529,56 @@
     });
   }
 
+  // 360° व्यू के लिए अलग से 3D घुमाव कंटेनर बनाएं
+  let view360Box = document.getElementById('live360ViewBox');
+  if (!view360Box) {
+    view360Box = document.createElement('div');
+    view360Box.id = 'live360ViewBox';
+    view360Box.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle,#ffffff 45%,#eef2f7 100%);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:15;touch-action:none;cursor:grab;';
+    view360Box.innerHTML = `
+      <div id="spin360Wrapper" style="position:relative;transform-style:preserve-3d;transition:transform 0.08s ease-out;">
+        <img id="spin360Img" style="width:240px;max-width:72vw;display:block;filter:drop-shadow(0 14px 18px rgba(0,0,0,0.18));" />
+        <div id="spin360LeftArm" style="position:absolute;top:26%;left:4px;width:130px;height:6px;border-radius:3px;transform-origin:left center;transform:rotateY(88deg);"></div>
+        <div id="spin360RightArm" style="position:absolute;top:26%;right:4px;width:130px;height:6px;border-radius:3px;transform-origin:right center;transform:rotateY(-88deg);"></div>
+      </div>
+      <div style="margin-top:26px;background:rgba(15,23,42,0.75);color:#fff;padding:6px 14px;border-radius:20px;font-size:12px;">↔ उंगली से घुमाएं या ऑटो 360° देखें</div>
+    `;
+    stage.appendChild(view360Box);
+  }
+
   let frameColor = 'rgba(40,40,40,0.92)';
+  let smoothYaw = 0;
+  let is360Active = false;
+  let autoAngle = 0;
+  let isDragging = false;
+  let startX = 0;
+
+  // "360 View" बटन दबाने पर लाइव 3D रोटेशन चालू करना
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, div');
+    if (!btn) return;
+    const txt = (btn.innerText || '').trim();
+    if (txt.includes('360 View')) {
+      is360Active = true;
+      view360Box.style.display = 'flex';
+      const spinImg = document.getElementById('spin360Img');
+      spinImg.src = glassImg.src;
+      document.getElementById('spin360LeftArm').style.background = frameColor;
+      document.getElementById('spin360RightArm').style.background = frameColor;
+    } else if (txt.includes('3D Try On') || txt.includes('Photos') || txt.includes('Videos')) {
+      is360Active = false;
+      view360Box.style.display = 'none';
+    }
+  });
+
+  // ग्राहक उंगली से भी चश्मे को चारों तरफ घुमा सके
+  view360Box.addEventListener('pointerdown', (e) => { isDragging = true; startX = e.clientX; });
+  window.addEventListener('pointerup', () => { isDragging = false; });
+  view360Box.addEventListener('pointermove', (e) => {
+    if (!isDragging || !is360Active) return;
+    autoAngle += (e.clientX - startX) * 0.8;
+    startX = e.clientX;
+  });
 
   function makeCleanFrontFrame() {
     if (!glassImg.src || (glassImg.dataset.cleaned === glassImg.src)) return;
@@ -2548,7 +2596,6 @@
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
 
-      // 1. केवल बाहरी सफेद बैकग्राउंड हटाएं (फ्रेम का एक भी हिस्सा नहीं कटेगा)
       let minX = w, minY = h, maxX = 0, maxY = 0;
       let rSum = 0, gSum = 0, bSum = 0, count = 0;
 
@@ -2570,18 +2617,14 @@
 
       ctx.putImageData(imgData, 0, 0);
 
-      // फ्रेम का असली रंग (Black/Gold/Silver/Brown/Blue) पहचानें
       if (count > 0) {
         const avgR = Math.round(rSum / count);
         const avgG = Math.round(gSum / count);
         const avgB = Math.round(bSum / count);
         const alpha = (avgR > 190 && avgG > 190 && avgB > 190) ? 0.65 : 0.95;
         frameColor = `rgba(${avgR},${avgG},${avgB},${alpha})`;
-      } else if (typeof tryOnFrame !== 'undefined' && tryOnFrame && tryOnFrame.color && typeof tryOnCssColor === 'function') {
-        frameColor = tryOnCssColor(tryOnFrame.color);
       }
 
-      // 2. फ्रेम के चारों तरफ के खाली सफेद हिस्से को क्रॉप करें ताकि फ्रेम सही साइज में दिखे
       if (maxX > minX && maxY > minY) {
         const cropW = maxX - minX + 1;
         const cropH = maxY - minY + 1;
@@ -2593,6 +2636,8 @@
         const cleanUrl = cropCanvas.toDataURL('image/png');
         glassImg.dataset.cleaned = cleanUrl;
         glassImg.src = cleanUrl;
+        const spinImg = document.getElementById('spin360Img');
+        if (spinImg) spinImg.src = cleanUrl;
       }
     } catch (e) {}
 
@@ -2600,13 +2645,41 @@
     if (typeof tryOnUserScale !== 'undefined' && tryOnUserScale === 1) tryOnUserScale = 1.05;
   }
 
-  function updateTemples() {
+  function updateLoop() {
+    // 1. अगर 360 View चालू है तो चश्मे को चारों तरफ घुमाएं
+    if (is360Active) {
+      if (!isDragging) autoAngle = (autoAngle + 1.1) % 360;
+      const wrap = document.getElementById('spin360Wrapper');
+      if (wrap) {
+        wrap.style.transform = `perspective(650px) rotateY(${autoAngle.toFixed(1)}deg)`;
+      }
+      requestAnimationFrame(updateLoop);
+      return;
+    }
+
+    // 2. लाइव फेस Try-On में 3D घुमाव और कान की डंडी अपडेट करें
     if (glassImg.style.display === 'none' || !glassImg.offsetWidth) {
       leftTemple.style.display = 'none';
       rightTemple.style.display = 'none';
-      requestAnimationFrame(updateTemples);
+      requestAnimationFrame(updateLoop);
       return;
     }
+
+    let targetYaw = 0;
+    if (typeof tryOnLastFace !== 'undefined' && tryOnLastFace && tryOnLastFace.length > 454) {
+      const nose = tryOnLastFace[168];
+      const leftEar = tryOnLastFace[234];
+      const rightEar = tryOnLastFace[454];
+      const midX = (leftEar.x + rightEar.x) / 2;
+      const faceW = Math.max(0.01, Math.abs(rightEar.x - leftEar.x));
+      targetYaw = ((midX - nose.x) / faceW) * 95;
+      targetYaw = Math.max(-42, Math.min(42, targetYaw));
+    }
+    smoothYaw += (targetYaw - smoothYaw) * 0.25;
+
+    let baseTf = glassImg.style.transform || '';
+    baseTf = baseTf.replace(/perspective\([^)]+\)\s*/g, '').replace(/rotateY\([^)]+\)\s*/g, '');
+    glassImg.style.transform = `perspective(420px) rotateY(${smoothYaw.toFixed(1)}deg) ${baseTf}`.trim();
 
     const rect = glassImg.getBoundingClientRect();
     const sRect = stage.getBoundingClientRect();
@@ -2614,15 +2687,11 @@
     const leftX = rect.left - sRect.left;
     const rightX = rect.right - sRect.left;
 
-    const tf = glassImg.style.transform || '';
-    const yawMatch = tf.match(/rotateY\(([-\d.]+)deg\)/);
-    const yaw = yawMatch ? parseFloat(yawMatch[1]) : 0;
-
     leftTemple.style.background = frameColor;
     rightTemple.style.background = frameColor;
 
-    if (yaw > 6) {
-      const len = Math.min(75, Math.abs(yaw) * 2.4);
+    if (smoothYaw > 7) {
+      const len = Math.min(80, Math.abs(smoothYaw) * 2.2);
       leftTemple.style.display = 'block';
       leftTemple.style.width = len + 'px';
       leftTemple.style.left = (leftX - len + 4) + 'px';
@@ -2630,8 +2699,8 @@
       leftTemple.style.transformOrigin = 'right center';
       leftTemple.style.transform = 'rotate(-6deg)';
       rightTemple.style.display = 'none';
-    } else if (yaw < -6) {
-      const len = Math.min(75, Math.abs(yaw) * 2.4);
+    } else if (smoothYaw < -7) {
+      const len = Math.min(80, Math.abs(smoothYaw) * 2.2);
       rightTemple.style.display = 'block';
       rightTemple.style.width = len + 'px';
       rightTemple.style.left = (rightX - 4) + 'px';
@@ -2644,12 +2713,13 @@
       rightTemple.style.display = 'none';
     }
 
-    requestAnimationFrame(updateTemples);
+    requestAnimationFrame(updateLoop);
   }
 
   glassImg.addEventListener('load', makeCleanFrontFrame);
-  requestAnimationFrame(updateTemples);
+  requestAnimationFrame(updateLoop);
 })();
+      
 
   
 
