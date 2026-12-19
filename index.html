@@ -1841,11 +1841,15 @@ async function renderCustomerOrders() {
         }
 
         async function openAdmin() {
-            try { await ensureFullStoreLoaded(); } catch (e) { alert('Admin data load nahi hua. Internet check karke dobara try karein.'); return; }
-            const pass = prompt('Enter the admin password:');
-            if (pass === storeData.pass) openModal('adminModal');
-            else if (pass !== null) alert('❌ Incorrect password.');
+  try { await ensureFullStoreLoaded(); } catch (e) { alert('Admin data load nahi hua. Internet check karein.'); }
+  const pass = prompt('Enter the admin password:');
+  if (pass === storeData.pass) {
+    openModal('adminModal');
+    setTimeout(checkAdminOrdersPrivately, 200);
+  }
+  else if (pass !== null) alert('❌ Incorrect password.');
         }
+        
 
         function switchTab(tabId) {
             document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
@@ -2881,6 +2885,81 @@ async function renderCustomerOrders() {
     img.src = URL.createObjectURL(file);
   };
 })();
+// --- PRIVATE ADMIN-ONLY ORDER ALERT (NOTIFICATION + SOUND + RED BADGE) ---
+let adminKnownOrderCount = null;
+
+function playAdminBell() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1046].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.18);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.18);
+      osc.stop(ctx.currentTime + i * 0.18 + 0.25);
+    });
+  } catch (e) {}
+}
+
+function showAdminOnlyBanner(order) {
+  const adminContent = document.querySelector('#adminModal .modal-content');
+  if (!adminContent) return;
+  let banner = document.getElementById('adminLiveAlertBanner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'adminLiveAlertBanner';
+    banner.style.cssText = 'background:#fef2f2; border:1px solid #ef4444; color:#991b1b; padding:10px 12px; border-radius:8px; margin:10px 0; font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:center;';
+    adminContent.insertBefore(banner, adminContent.children[2]);
+  }
+  banner.innerHTML = `
+    <span>🔔 Naya Order: <strong>${order.orderId}</strong> (${order.customer} - ₹${order.total})</span>
+    <button type="button" style="background:#dc2626; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:12px;"
+      onclick="switchTab('tabOrders'); renderAdminOrders(); this.parentElement.style.display='none';">
+      Dekhein
+    </button>
+  `;
+  banner.style.display = 'flex';
+}
+
+async function checkAdminOrdersPrivately() {
+  const isAdminOpen = document.getElementById('adminModal')?.classList.contains('active');
+  if (!isAdminOpen) {
+    adminKnownOrderCount = null;
+    return;
+  }
+
+  try {
+    const res = await fetch(`${DB_URL}/store/orders.json`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const raw = await res.json();
+    const ordersList = Array.isArray(raw) ? raw : (raw ? Object.values(raw) : []);
+    storeData.orders = ordersList;
+
+    const pendingCount = ordersList.filter(o => (o.status || '') === 'Order Placed').length;
+    const badge = document.getElementById('adminOrderBadge');
+    if (badge) {
+      badge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+      badge.textContent = pendingCount + ' New';
+    }
+
+    if (adminKnownOrderCount !== null && ordersList.length > adminKnownOrderCount) {
+      playAdminBell();
+      const latestOrder = ordersList[0] || {};
+      showAdminOnlyBanner(latestOrder);
+      if (document.getElementById('tabOrders')?.classList.contains('active')) {
+        renderAdminOrders();
+      }
+    }
+    adminKnownOrderCount = ordersList.length;
+  } catch (e) {}
+}
+
+setInterval(checkAdminOrdersPrivately, 10000);
+document.addEventListener('click', () => setTimeout(checkAdminOrdersPrivately, 800));
 
 
   
