@@ -361,7 +361,8 @@
 
             <div class="row-2">
                 <div class="form-group"><label>Customer Name *</label><input type="text" id="custName" placeholder="Full Name"></div>
-              <label>Mobile Number *</label>
+              <div class="form-group"><label>Mobile Number *</label><input type="tel" id="custPhone" class="form-input" placeholder="10-digit Number" maxlength="10" required></div>
+                
                 
             </div>
             <div class="form-group"><label>Full Delivery Address (with Pincode) *</label><textarea id="custAddress" rows="2" placeholder="House No, Colony, City, State, Pincode"></textarea></div>
@@ -403,8 +404,7 @@
                 </div>
                 <img id="upiQrImage" src="" alt="UPI QR">
                 <div class="upi-badge">UPI ID: 7742280636-3@ybl</div>
-            </div>
-<button id="confirmOrderBtn" class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">✅ Confirm Order</button>
+<button id="confirmOrderBtn" class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">✅ Confirm Order</b
             
         
 
