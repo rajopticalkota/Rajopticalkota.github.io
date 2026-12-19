@@ -404,7 +404,9 @@
                 <div class="upi-badge">UPI ID: 7742280636-3@ybl</div>
             </div>
 
-            <button id="confirmOrderBtn" class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">✅ Confirm Order & Send on WhatsApp</button>
+        <button id="confirmOrderBtn" class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">✅ Confirm & Place Order</button>
+
+    
         </div>
     </div>
 
@@ -471,7 +473,9 @@
             <h2>⚙ Raj Optical Kota - Admin Panel</h2>
             <div class="tabs">
                 <button class="btn-primary" onclick="switchTab('tabFrames')">+ Add Frame</button>
-                <button class="btn-outline" onclick="switchTab('tabManageFrames'); renderAdminFrames();">Manage Frames</button>
+                <button class="btn-outline" onclick="switchTab('tabOrders'); renderAdminOrders();">Orders & Status <span id="adminOrderBadge" style="display:none; background:#dc2626; color:#fff; padding:2px 7px; border-radius:99px; font-size:11px; margin-left:4px;">0</span></button>
+
+                
                 <button class="btn-outline" onclick="switchTab('tabLenses'); renderAdminLenses();">Branded Lenses</button>
                 <button class="btn-outline" onclick="switchTab('tabOffers'); renderAdminOffers();">🎉 Add Offers</button>
                 <button class="btn-outline" onclick="switchTab('tabOrders'); renderAdminOrders();">Orders & Status</button>
@@ -1658,83 +1662,109 @@
         }
 
         async function placeOrder() {
-            const btn = document.getElementById('confirmOrderBtn');
-            // Lock synchronously, before any await, so rapid/repeated clicks cannot create another order.
-            if (orderSubmissionInProgress || orderSubmittedForCurrentSelection) return;
-            const name = document.getElementById('custName').value.trim();
-            const phone = document.getElementById('custPhone').value.trim();
-            const address = document.getElementById('custAddress').value.trim();
-            const payMethod = document.getElementById('payMethod').value;
-            if (!selectedFrame) return alert('Please select a product again.');
-            if (!name || !phone || !address) return alert("Please enter your name, mobile number and delivery address.");
-            if (document.getElementById('selVision').value !== "Frame Only" && !getBillDetails().lens) {
-                return alert("No lens is available for this vision type. Please choose another type or contact the store.");
-            }
+  const btn = document.getElementById('confirmOrderBtn');
+  if (orderSubmissionInProgress || orderSubmittedForCurrentSelection) return;
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const address = document.getElementById('custAddress').value.trim();
+  const payMethod = document.getElementById('payMethod').value;
+  if (!selectedFrame) return alert('Please select a product again.');
+  if (!name || !phone || !address) return alert('Please enter your name, mobile number and delivery address.');
+  if (document.getElementById('selVision').value !== 'Frame Only' && !getBillDetails().lens) {
+    return alert('No lens is available for this vision type. Please choose another type or contact the store.');
+  }
 
-            orderSubmissionInProgress = true;
-            if (btn) { btn.disabled = true; btn.textContent = '⏳ Order save ho raha hai…'; }
-            let order = null;
-            try {
-                // Always load the latest order list before adding a new order.
-                await ensureFullStoreLoaded();
-                const { subtotal, discount, finalTotal, lens } = getBillDetails();
-                const power = getFormattedPower();
-                const couponText = isCouponApplied ? `RAJ200 (-₹${discount})` : "None";
-                order = {
-                    orderId: "ROK" + Math.floor(100000 + Math.random() * 900000),
-                    date: new Date().toLocaleDateString('hi-IN'),
-                    frame: `${selectedFrame.model} (${selectedFrame.color}, ${selectedFrame.size || 'Medium'})`,
-                    lens: lens ? `${lens.brand} - ${lens.vision} (Index ${lens.index || "Not specified"}; ${lens.feature}; ₹${lens.price})` : "Only Frame",
-                    power, customer: `${name} (${phone})`, phone: phone, address,
-                    payment: payMethod, utr: "",
-                    paymentStatus: payMethod === "UPI Online" ? "Pending Verification" : "COD",
-                    trackingCode: generateUniqueTrackingCode(),
-                    coupon: couponText, subtotal, discount, total: finalTotal,
-                    status: "Order Placed"
-                };
-                if (!storeData.orders) storeData.orders = [];
-                storeData.orders.unshift(order);
-                const saved = await saveCloudData();
-                if (!saved) {
-                    storeData.orders = storeData.orders.filter(o => o.orderId !== order.orderId);
-                    if (btn) { btn.disabled = false; btn.textContent = 'Retry Confirm Order'; }
-                    orderSubmissionInProgress = false;
-                    alert('Order cloud par save nahi hua. Internet check karke dobara try karein.');
-                    return;
-                }
-                orderSubmittedForCurrentSelection = true;
-                orderSubmissionInProgress = false;
-                if (btn) btn.textContent = '✅ Order Confirmed';
-                closeModal('buyModal');
-                alert(`Order placed successfully!\nOrder ID: ${order.orderId}\nYour private tracking code: ${order.trackingCode}\nPlease save both. You will need them with your mobile number to view this order.`);
-                const waText = `*NEW ORDER - RAJ OPTICAL KOTA*%0A*Order ID:* ${order.orderId}%0A*Customer:* ${name} (${phone})%0A*Frame:* ${order.frame}%0A*Lens:* ${order.lens}%0A*Eye Power:* ${power}%0A*Payment:* ${payMethod}%0A*Payment Status:* ${order.paymentStatus}%0A*Address:* ${address}%0A*Coupon:* ${couponText}%0A*Final Payable:* ₹${finalTotal}`;
-                window.open(`https://wa.me/${STORE_WHATSAPP}?text=${waText}`, '_blank');
-            } catch (error) {
-                if (order) storeData.orders = (storeData.orders || []).filter(o => o.orderId !== order.orderId);
-                orderSubmissionInProgress = false;
-                if (btn) { btn.disabled = false; btn.textContent = 'Retry Confirm Order'; }
-                console.error('Order submission failed:', error);
-                alert('Order save nahi hua. Internet check karke dobara try karein.');
-            }
-        }
+  orderSubmissionInProgress = true;
+  if (btn) { btn.disabled = true; btn.textContent = '✅ Order Confirmed!'; }
 
-        async function renderCustomerOrders() {
-            const list = document.getElementById('customerOrdersList');
-            try { await ensureFullStoreLoaded(); } catch (e) { /* cached orders remain usable offline */ }
-            const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\D/g, '');
-            const orderId = (document.getElementById('trackOrderIdInput').value || '').trim().toUpperCase();
-            const trackingCode = (document.getElementById('trackCodeInput').value || '').trim();
+  const { subtotal, discount, finalTotal, lens } = getBillDetails();
+  const power = getFormattedPower();
+  const couponText = isCouponApplied ? `RAJ200 (-₹${discount})` : 'None';
+  const order = {
+    orderId: 'ROK' + Math.floor(100000 + Math.random() * 900000),
+    date: new Date().toLocaleDateString('hi-IN'),
+    frame: `${selectedFrame.model} (${selectedFrame.color}, ${selectedFrame.size || 'Medium'})`,
+    lens: lens ? `${lens.brand} - ${lens.vision} (Index ${lens.index || 'Not specified'}; ${lens.feature})` : 'Frame Only (No Lenses)',
+    power, customer: `${name} (${phone})`, phone: phone, address,
+    payment: payMethod, utr: '',
+    paymentStatus: payMethod === 'UPI Online' ? 'Pending Verification' : 'COD',
+    trackingCode: generateUniqueTrackingCode(),
+    coupon: couponText, subtotal, discount, total: finalTotal,
+    status: 'Order Placed'
+  };
 
-            if (!phone || !orderId || !/^\d{6}$/.test(trackingCode)) {
-                list.innerHTML = "<p>Please enter your registered mobile number, Order ID, and 6-digit private tracking code.</p>";
-                return;
-            }
+  if (!storeData.orders) storeData.orders = [];
+  storeData.orders.unshift(order);
 
-            const ords = (storeData.orders || []).filter(o =>
-                String(o.phone || '').replace(/\D/g, '') === phone &&
-                String(o.orderId || '').toUpperCase() === orderId &&
-                String(o.trackingCode || '') === trackingCode
-            );
+  try {
+    localStorage.setItem('rok_last_order', JSON.stringify({
+      phone: phone,
+      orderId: order.orderId,
+      trackingCode: order.trackingCode
+    }));
+  } catch (e) {}
+
+  saveCloudData().catch(err => console.error('Background order save error:', err));
+
+  orderSubmittedForCurrentSelection = true;
+  orderSubmissionInProgress = false;
+
+  const copyInfo = `Raj Optical Kota Order\nOrder ID: ${order.orderId}\nTracking Code: ${order.trackingCode}\nMobile: ${phone}`;
+  const modalBox = document.querySelector('#buyModal .modal-content');
+  if (modalBox) {
+    modalBox.innerHTML = `
+      <div style="text-align:center; padding:25px 15px;">
+        <div style="font-size:50px; margin-bottom:10px;">✅</div>
+        <h2 style="color:#16a34a; margin-bottom:6px;">Order Confirmed!</h2>
+        <p style="font-size:14px; color:#334155; margin-bottom:14px;">
+          Dhanyavaad <strong>${name}</strong>, aapka order Raj Optical Kota ko mil gaya hai. Hum jald hi aapse sampark karenge.
+        </p>
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px; margin-bottom:14px; font-size:14px;">
+          <div><strong>Order ID:</strong> ${order.orderId}</div>
+          <div style="margin-top:4px;"><strong>Tracking Code:</strong> ${order.trackingCode}</div>
+          <div style="margin-top:4px;"><strong>Total Amount:</strong> ₹${finalTotal}</div>
+        </div>
+        <button type="button" class="btn-outline" style="width:100%; padding:10px; margin-bottom:10px;"
+          onclick="navigator.clipboard?.writeText(\`${copyInfo}\`); this.innerText='✅ Details Copied!';">
+          📋 Copy Order ID & Code
+        </button>
+        <button type="button" class="btn-primary" style="width:100%; padding:11px;"
+          onclick="closeModal('buyModal'); openModal('ordersModal'); renderCustomerOrders();">
+          📦 Track My Order
+        </button>
+      </div>
+    `;
+  }
+}
+
+async function renderCustomerOrders() {
+  try {
+    const savedOrder = JSON.parse(localStorage.getItem('rok_last_order') || 'null');
+    if (savedOrder) {
+      if (!document.getElementById('trackPhoneInput').value) document.getElementById('trackPhoneInput').value = savedOrder.phone || '';
+      if (!document.getElementById('trackOrderIdInput').value) document.getElementById('trackOrderIdInput').value = savedOrder.orderId || '';
+      if (!document.getElementById('trackCodeInput').value) document.getElementById('trackCodeInput').value = savedOrder.trackingCode || '';
+    }
+  } catch (e) {}
+
+  const list = document.getElementById('customerOrdersList');
+  try { await ensureFullStoreLoaded(); } catch (e) {}
+  const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\D/g, '');
+  const orderId = (document.getElementById('trackOrderIdInput').value || '').trim().toUpperCase();
+  const trackingCode = (document.getElementById('trackCodeInput').value || '').trim();
+
+  if (!phone || !orderId || !/^\d{6}$/.test(trackingCode)) {
+    list.innerHTML = '<p>Please enter your registered mobile number, Order ID, and 6-digit private tracking code.</p>';
+    return;
+  }
+
+  const ords = (storeData.orders || []).filter(o =>
+    String(o.phone || '').replace(/\D/g, '') === phone &&
+    String(o.orderId || '').toUpperCase() === orderId &&
+    String(o.trackingCode || '') === trackingCode
+  );
+
+
             if (!ords.length) {
                 list.innerHTML = "<p>No matching order found. Please check your details. Your order information is private.</p>";
                 return;
