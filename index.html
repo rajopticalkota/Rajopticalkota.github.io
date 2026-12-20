@@ -615,7 +615,7 @@
             </div>
 
             <div id="tabFrames" class="admin-section active">
-                <h3>Add a New Frame (Up to 4 HD Photos + Video)</h3><p class="meta">Colour variants: har colour ke liye bilkul same Model / Title, Category, Size aur Frame Type rakhein. Sirf Color aur us colour ki photos badlein. Customer colour select karega to photo, price, try-on aur order usi variant ka hoga.</p>
+                <h3>Add a New Frame (Up to 5 HD Photos + Video)</h3><p class="meta">Colour variants: har colour ke liye bilkul same Model / Title, Category, Size aur Frame Type rakhein. Sirf Color aur us colour ki photos badlein. Customer colour select karega to photo, price, try-on aur order usi variant ka hoga.</p>
                 <div class="row-2" style="margin-top:10px;">
                     <div class="form-group"><label>Frame Model / Title *</label><input type="text" id="fModel" placeholder="e.g. ROK-2026-GLD"></div>
                     <div class="form-group"><label>Category</label><select id="fCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Sunglasses">Sunglasses</option><option value="Computer Glasses">Computer Glasses</option></select></div>
@@ -630,10 +630,11 @@
                 </div>
                 <div class="form-group"><label>Frame Type</label><select id="fType"><option value="Full Frame">Full Frame</option><option value="Half Frame">Half Frame</option><option value="Rimless">Rimless</option><option value="Supra Frame">Supra Frame</option></select></div>
                 <div class="row-2">
-                    <div class="form-group"><label>Photo 1 (Main HD) *</label><input type="file" id="fImg1" accept="image/*"></div>
-                    <div class="form-group"><label>Photo 2 (Side Angle)</label><input type="file" id="fImg2" accept="image/*"></div>
-                    <div class="form-group"><label>Photo 3 (Close-up)</label><input type="file" id="fImg3" accept="image/*"></div>
-                    <div class="form-group"><label>Photo 4 (Extra View)</label><input type="file" id="fImg4" accept="image/*"></div>
+                    <div class="form-group"><label>Photo 1 (Front / Main HD) *</label><input type="file" id="fImg1" accept="image/*"></div>
+                    <div class="form-group"><label>Photo 2 (Side / Temple Arm)</label><input type="file" id="fImg2" accept="image/*"></div>
+                    <div class="form-group"><label>Photo 3 (45° Angle)</label><input type="file" id="fImg3" accept="image/*"></div>
+                    <div class="form-group"><label>Photo 4 (Back View)</label><input type="file" id="fImg4" accept="image/*"></div>
+                    <div class="form-group"><label>Photo 5 (Frame on Face)</label><input type="file" id="fImg5" accept="image/*"></div>
                 </div>
                 <div class="form-group"><label>Product Video (Optional MP4 - HD, Max 20MB)</label><input type="file" id="fVideo" accept="video/mp4,video/*"></div>
                 <button id="uploadFrameBtn" class="btn-success" style="width:100%; padding:12px;" onclick="addFrame()">🚀 Save & Publish Frame</button>
@@ -2198,7 +2199,7 @@ async function renderCustomerOrders() {
             let photos = [];
             try {
                 const selectedPhotos = [f1, document.getElementById('fImg2').files[0],
-                    document.getElementById('fImg3').files[0], document.getElementById('fImg4').files[0]].filter(Boolean);
+                    document.getElementById('fImg3').files[0], document.getElementById('fImg4').files[0], document.getElementById('fImg5').files[0]].filter(Boolean);
                 photos = (await Promise.all(selectedPhotos.map(file => compressImage(file)))).filter(Boolean);
             } catch (photoError) {
                 btn.innerText = "🚀 Save & Publish Frame";
@@ -2835,8 +2836,14 @@ async function renderCustomerOrders() {
                     overlay.style.height = `${tryOnSmoothed.width*ratio}px`;
                     overlay.style.left = `${tryOnSmoothed.x}px`;
                     overlay.style.top = `${tryOnSmoothed.y}px`;
-                    // No 3D rotateX/rotateY: keep the frame upright and use eye-line rotation only.
-                    overlay.style.transform = `translate(-50%,-50%) rotate(${tryOnSmoothed.angle}deg)`;
+                    // Approximate head-turn foreshortening from the nose position relative
+                    // to the eye line. This is a 2D preview, not a calibrated 3D model.
+                    const eyeMidX = (x1+x2)/2;
+                    const yawEstimate = Math.max(-1,Math.min(1,(centerX-eyeMidX)/Math.max(1,eyeDistance)*3));
+                    const previousYaw = Number.isFinite(tryOnSmoothed.yaw) ? tryOnSmoothed.yaw : yawEstimate;
+                    tryOnSmoothed.yaw = previousYaw + (yawEstimate-previousYaw)*.25;
+                    const foreshorten = 1 - .18*Math.abs(tryOnSmoothed.yaw);
+                    overlay.style.transform = `translate(-50%,-50%) rotate(${tryOnSmoothed.angle}deg) scaleX(${foreshorten})`;
                     overlay.style.display = tryOnFrameHidden ? 'none' : 'block';
                     const faceLeft = face[234], faceRight = face[454];
                     const faceWidth = Math.abs(faceRight.x-faceLeft.x);
@@ -2909,11 +2916,15 @@ async function renderCustomerOrders() {
             const vw=video.videoWidth*scale, vh=video.videoHeight*scale;
             ctx.drawImage(video,(stage.clientWidth-vw)/2,(stage.clientHeight-vh)/2,vw,vh);
             ctx.restore();
-            const r=overlay.getBoundingClientRect(), sr=stage.getBoundingClientRect();
-            ctx.save(); ctx.translate(r.left-sr.left+r.width/2,r.top-sr.top+r.height/2);
+            // Draw using the same unrotated dimensions and transform as the preview.
+            const w=parseFloat(overlay.style.width), h=parseFloat(overlay.style.height);
+            const cx=parseFloat(overlay.style.left), cy=parseFloat(overlay.style.top);
             const m=overlay.style.transform.match(/rotate\(([-0-9.]+)deg\)/);
+            const sx=overlay.style.transform.match(/scaleX\(([-0-9.]+)\)/);
+            ctx.save(); ctx.translate(cx,cy);
             ctx.rotate(m ? Number(m[1])*Math.PI/180 : 0);
-            ctx.drawImage(overlay,-r.width/2,-r.height/2,r.width,r.height); ctx.restore();
+            ctx.scale(sx ? Number(sx[1]) : 1,1);
+            ctx.drawImage(overlay,-w/2,-h/2,w,h); ctx.restore();
             const a=document.createElement('a'); a.download='raj-optical-virtual-try-on.png'; a.href=canvas.toDataURL('image/png'); a.click();
         }
 
