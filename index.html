@@ -227,9 +227,76 @@
 @keyframes servicesAttention { 50% { box-shadow:0 0 0 5px rgba(230,168,0,.25); } }
 @media (prefers-reduced-motion: reduce) { .store-services-highlight { animation:none; } }
 </style>
+<style id="customerPaymentDesign">
+.payment-picker{border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc;padding:12px;margin:12px 0;min-width:0}
+.payment-picker legend{font-size:15px;font-weight:800;color:#172554;padding:0 5px}
+#buyModal .pay-option{display:flex;align-items:center;gap:10px;border:2px solid #cbd5e1;border-radius:12px;padding:12px 10px;margin:7px 0;background:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+#buyModal .pay-option input{width:19px;height:19px;flex:0 0 19px;margin:0;accent-color:#166534}
+#buyModal .pay-option.pay-cod input{accent-color:#b45309}
+#buyModal .pay-option:has(input:checked){border-color:#16a34a;background:#ecfdf5;box-shadow:0 0 0 2px #bbf7d0}
+#buyModal .pay-cod:has(input:checked){border-color:#d97706;background:#fffbeb;box-shadow:0 0 0 2px #fde68a}
+.pay-icon{font-size:24px;flex-shrink:0}.pay-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.pay-copy strong{font-size:15px;color:#0f172a}.pay-copy small{font-size:12px;color:#475569}.pay-copy b{font-size:12px;color:#166534}.pay-cod .pay-copy b{color:#92400e}
+#buyModal .upi-box{background:#eff6ff;border-color:#60a5fa}#buyModal .summary-box{background:#f0fdf4;border-color:#86efac}
+</style>
+<style id="numberedLensInfoStyle">
+.lens-info {font-size:13px!important;line-height:1.45!important;color:#24344a!important}
+.lens-info-group {margin:7px 0 10px}
+.lens-info-heading {font-size:14px;font-weight:800;color:#173b76;margin-bottom:6px}
+.lens-info-list {display:grid;gap:5px}
+.lens-info-row {display:flex;align-items:center;gap:7px;padding:6px 8px;background:#f0f6ff;border:1px solid #dbeafe;border-radius:7px;overflow-wrap:anywhere}
+.lens-info-number {display:inline-flex;align-items:center;justify-content:center;flex:0 0 21px;height:21px;border-radius:50%;background:#1d4ed8;color:white;font-size:12px;font-weight:800}
+.lens-info-icon {font-size:17px;flex:0 0 21px;text-align:center}
+.lens-info-group:nth-child(2) .lens-info-row {background:#f0fdf4;border-color:#bbf7d0}
+.lens-info-group:nth-child(2) .lens-info-number {background:#15803d}
+.lens-info-group:nth-child(2) .lens-info-heading {color:#166534}
+#buyModal .lens-info {font-size:12px!important}
+#buyModal .lens-info-row {padding:5px 6px}
+.lens-option-card.compact .lens-info {display:block!important}
+</style>
+<style id="compactLensComparison">
+/* Compact two-column lens features and benefits; keep all text visible. */
+#buyModal .lens-option-card {gap:5px; padding:8px;}
+#buyModal .lens-info {display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding-top:5px; font-size:11px!important; line-height:1.3!important; align-items:start;}
+#buyModal .lens-info-group {margin:0; min-width:0;}
+#buyModal .lens-info-heading {font-size:11px; line-height:1.25; margin:0 0 4px; font-weight:800;}
+#buyModal .lens-info-list {gap:3px;}
+#buyModal .lens-info-row {gap:3px; padding:3px 4px; border-radius:5px; align-items:flex-start; font-size:10px; line-height:1.3; min-width:0;}
+#buyModal .lens-info-row > span:last-child {min-width:0; overflow-wrap:anywhere;}
+#buyModal .lens-info-number {flex:0 0 15px; height:15px; font-size:9px; line-height:15px;}
+#buyModal .lens-info-icon {flex:0 0 15px; font-size:12px; line-height:15px;}
+#buyModal .lens-option-card .lens-card-top {gap:5px;}
+#buyModal .lens-option-card .lens-select-btn {padding:6px 9px; font-size:11px;}
+@media(max-width:360px){#buyModal .lens-info-row {gap:2px; padding:3px 2px;} #buyModal .lens-info-icon {flex-basis:12px; font-size:11px;}}
+</style>
+<style id="denseLensFeatures">
+#buyModal .lens-option-card{gap:4px!important;padding:6px!important}
+#buyModal .lens-info{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;padding:2px 0!important;align-items:start!important}
+#buyModal .lens-info-group{margin:0!important;min-width:0!important}
+#buyModal .lens-info-heading{font-size:10px!important;line-height:1.2!important;margin:0 0 3px!important}
+#buyModal .lens-info-list{display:flex!important;flex-wrap:wrap!important;gap:3px!important}
+#buyModal .lens-info-row{display:inline-flex!important;align-items:center!important;gap:2px!important;padding:2px 3px!important;border-radius:4px!important;font-size:10px!important;line-height:1.2!important;max-width:100%!important;min-width:0!important;white-space:normal!important}
+#buyModal .lens-info-number{flex:0 0 13px!important;width:13px!important;height:13px!important;font-size:8px!important;line-height:13px!important}
+#buyModal .lens-info-icon{flex:0 0 auto!important;font-size:11px!important;line-height:1!important}
+#buyModal .lens-info-row>span:last-child{overflow-wrap:anywhere!important;min-width:0!important}
+#buyModal .lens-info p{font-size:10px!important;margin:0!important;line-height:1.2!important}
+#buyModal .lens-card-top{gap:4px!important}
+#buyModal .lens-option-card .lens-select-btn{padding:4px 8px!important;font-size:11px!important;min-height:28px!important}
+</style>
+<style id="compactLensStacked">
+/* Full-width compact wrapping: keep each feature intact, benefits below. */
+#buyModal .lens-option-card .lens-info {display:flex!important;flex-direction:column!important;gap:4px!important;padding:3px 0!important;align-items:stretch!important}
+#buyModal .lens-info-group {width:100%!important;min-width:0!important;margin:0!important}
+#buyModal .lens-info-heading {font-size:11px!important;line-height:1.2!important;margin:0 0 2px!important}
+#buyModal .lens-info-list {display:flex!important;flex-wrap:wrap!important;gap:2px 4px!important;align-items:flex-start!important}
+#buyModal .lens-info-row {display:inline-flex!important;align-items:baseline!important;gap:2px!important;padding:1px 3px!important;font-size:11px!important;line-height:1.25!important;border-radius:3px!important;max-width:100%!important;box-sizing:border-box!important}
+#buyModal .lens-info-row>span:last-child {overflow-wrap:break-word!important;min-width:0!important}
+#buyModal .lens-info-number {flex:0 0 13px!important;width:13px!important;height:13px!important;font-size:8px!important;line-height:13px!important}
+#buyModal .lens-info-icon {font-size:10px!important;line-height:1!important}
+</style>
 </head>
 <body>
     <div class="top-banner">🏠 HOME EYE TESTING & EYEWEAR SERVICE — AVAILABLE IN KOTA & NEARBY AREAS! Book a Home Visit for Eye Testing, Frame Selection & Lens Selection! | 🎉 Blue Cut Lenses Starting at ₹349</div>
+    <div class="delivery-banner" style="background:#ecfdf5;color:#166534;text-align:center;padding:10px;font-weight:700;font-size:14px;">🚚 FREE All-India Delivery on Online/UPI Payments! (Extra ₹49 charge on Cash on Delivery)</div>
     <div class="policy-bar">🔄 2-Day Return Policy: 100% Replacement or Return for Manufacturing Defects or Incorrect Lens Power! | 📞 Kota Store: 7742280636</div>
     <header>
         <div class="brand">
@@ -401,15 +468,22 @@
                 <p id="couponMsg" style="font-size:12px; margin-top:5px; font-weight:600;"></p>
             </div>
 
-            <!-- PAYMENT METHOD -->
-            <div class="form-group">
-                <label>Payment Method:</label>
-                <select id="payMethod" onchange="toggleUpiBox()">
-                    <option value="UPI Online">UPI Online Payment (Fast Dispatch)</option>
-                    <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+            <!-- PAYMENT METHOD: customer checkout -->
+            <fieldset class="payment-picker">
+                <legend>Choose Payment Method</legend>
+                <select id="payMethod" onchange="toggleUpiBox()" hidden>
+                    <option value="UPI Online">Pay Online / UPI — FREE Delivery</option>
+                    <option value="Cash on Delivery (COD)">Cash on Delivery (COD) — +₹49 Handling Charge</option>
                 </select>
-            </div>
-
+                <label class="pay-option pay-online">
+                    <input type="radio" name="checkoutPaymentChoice" value="UPI Online" checked onchange="chooseCheckoutPayment(this.value)">
+                    <span class="pay-icon">📲</span><span class="pay-copy"><strong>Pay Online / UPI</strong><small>Google Pay, PhonePe, Paytm &amp; UPI</small><b>FREE All-India Delivery · ₹0</b></span>
+                </label>
+                <label class="pay-option pay-cod">
+                    <input type="radio" name="checkoutPaymentChoice" value="Cash on Delivery (COD)" onchange="chooseCheckoutPayment(this.value)">
+                    <span class="pay-icon">💵</span><span class="pay-copy"><strong>Cash on Delivery</strong><small>Pay when your parcel arrives</small><b>+₹49 COD handling charge</b></span>
+                </label>
+            </fieldset>
             <div class="summary-box">
                 <div id="priceBreakdown" style="font-size:13px; color:#334155; margin-bottom:4px;"></div>
                 <p><strong>Total Payable:</strong> <span id="totalPriceDisplay" style="font-size:22px; color:var(--success); font-weight:800;">₹0</span></p>
@@ -1439,9 +1513,18 @@
             openModal('buyModal');
         }
 
+        function chooseCheckoutPayment(value) {
+            const select = document.getElementById('payMethod');
+            if (value !== 'UPI Online' && value !== 'Cash on Delivery (COD)') return;
+            select.value = value;
+            toggleUpiBox();
+        }
+
         function toggleUpiBox() {
             const method = document.getElementById('payMethod').value;
+            document.querySelectorAll('input[name="checkoutPaymentChoice"]').forEach(r => { r.checked = r.value === method; });
             document.getElementById('upiSection').style.display = method === 'UPI Online' ? 'block' : 'none';
+            if (selectedFrame) calculateTotal();
         }
 
         function chooseVisionType(type) {
@@ -1536,6 +1619,28 @@
             calculateTotal();
         }
 
+        // Display only features entered for this lens; never infer a coating or protection.
+        function lensInfoItems(value) {
+            return String(value || '').split(/\s*(?:[\n;|•]+|(?=\b\d+[.)]\s))\s*/).map(x => x.replace(/^\s*(?:\d+[.)-]\s*)?/, '').trim()).filter(Boolean);
+        }
+        function lensInfoIcon(value) {
+            const t = String(value).toLowerCase();
+            if (/reflection|anti.?reflect|\bar\b|hmc/.test(t)) return '✨';
+            if (/scratch/.test(t)) return '🛡️';
+            if (/smudge|fingerprint/.test(t)) return '👆';
+            if (/water/.test(t)) return '💧';
+            if (/dust/.test(t)) return '🌬️';
+            if (/blue|violet|screen|computer/.test(t)) return '📱';
+            if (/\buv\b|ultraviolet|sun/.test(t)) return '☀️';
+            if (/photochrom|transition|photochromic/.test(t)) return '🌗';
+            if (/coat|\bhc\b/.test(t)) return '🔹';
+            return '🔍';
+        }
+        function numberedLensInfo(value, kind) {
+            const items = lensInfoItems(value);
+            if (!items.length) return '';
+            return `<div class="lens-info-group"><div class="lens-info-heading">${kind === 'features' ? '✨ Lens Features' : '📋 Lens Details / Benefits'}</div><div class="lens-info-list">${items.map((item, i) => `<div class="lens-info-row"><span class="lens-info-number">${i + 1}</span><span class="lens-info-icon" aria-hidden="true">${lensInfoIcon(item)}</span><span>${escapeOfferText(item)}</span></div>`).join('')}</div></div>`;
+        }
         function renderCustomerLensCards(matching) {
             const sel = document.getElementById('selLens');
             const cards = document.getElementById('lensCards');
@@ -1556,7 +1661,7 @@
                     <div class="lens-card-top"><div><div class="lens-brand">${escapeOfferText(l.brand || 'Lens Brand')}</div><div class="lens-name">${escapeOfferText(name)}</div></div><div style="text-align:right;"><div class="lens-price">₹${Number(l.price || 0).toLocaleString('en-IN')}</div>${l.mrp && Number(l.mrp) > Number(l.price) ? `<div><span class="mrp-strike">₹${Number(l.mrp).toLocaleString('en-IN')}</span>${getDiscountBadge(l.price, l.mrp)}</div>` : ''}</div></div>
                     <div class="lens-chips"><span class="lens-chip">${escapeOfferText(l.vision || '')}</span><span class="lens-chip">Index ${escapeOfferText(l.index || 'Not specified')}</span></div>
                     ${l.img ? `<img src="${l.img}" alt="${escapeOfferText(name)}" style="width:100%;height:105px;object-fit:contain;border-radius:7px;background:#f8fafc;">` : ''}
-                    <div class="lens-details"><b>Features:</b> ${escapeOfferText(l.feature || 'Not specified')}<br><b>Fayde:</b> ${escapeOfferText(benefits)}</div>
+                    <div class="lens-details lens-info">${numberedLensInfo(l.feature, 'features') || '<p>Features not specified.</p>'}${numberedLensInfo(l.benefits, 'details')}</div>
                     ${productReviewMarkup('lens', l.id)}
                     <button type="button" class="lens-select-btn" onclick="selectLensCard(${safeId})">Select This Lens</button>
                 </article>`;
@@ -1635,18 +1740,19 @@
                 if (lens) subtotal += Number(lens.price);
             }
             const discount = isCouponApplied ? Math.round(subtotal * 0.20) : 0;
-            const finalTotal = subtotal - discount;
-            return { subtotal, discount, finalTotal, lens };
+            const codCharge = document.getElementById('payMethod').value === "Cash on Delivery (COD)" ? 49 : 0;
+            const finalTotal = subtotal - discount + codCharge;
+            return { subtotal, discount, finalTotal, lens, codCharge };
         }
 
         function calculateTotal() {
-            const { subtotal, discount, finalTotal, lens } = getBillDetails();
+            const { subtotal, discount, finalTotal, lens, codCharge } = getBillDetails();
             const preview = document.getElementById('lensPreviewBox');
             preview.innerHTML = lens ? `<div style="background:#ecfdf5;border:1px solid #bbf7d0;border-radius:7px;padding:6px 8px;font-size:10px;line-height:1.3;"><b>✓ Selected:</b> ${lens.brand} ${lens.name || ''} · Index ${lens.index || "—"} · ₹${Number(lens.price || 0).toLocaleString('en-IN')}</div>` : "";
             highlightSelectedLens();
 
             const breakdown = document.getElementById('priceBreakdown');
-            breakdown.innerHTML = isCouponApplied ? `Original Bill: <s>₹${subtotal}</s> | <span style="color:#16a34a; font-weight:700;">RAJ200 Discount (20%): -₹${discount}</span>` : "";
+            breakdown.innerHTML = (isCouponApplied ? `Original Bill: <s>₹${subtotal}</s> | <span style="color:#16a34a; font-weight:700;">RAJ200 Discount (20%): -₹${discount}</span><br>` : "") + (codCharge ? `<span>COD Handling Charge: +₹${codCharge}</span>` : `<span style="color:#16a34a;">Online Payment Delivery: FREE (₹0)</span>`);
 
             document.getElementById('totalPriceDisplay').innerText = `₹${finalTotal}`;
             
@@ -1786,7 +1892,7 @@
   orderSubmissionInProgress = true;
   if (btn) { btn.disabled = true; btn.textContent = 'Saving order…'; }
 
-  const { subtotal, discount, finalTotal, lens } = getBillDetails();
+  const { subtotal, discount, finalTotal, lens, codCharge } = getBillDetails();
   const photoInput = document.getElementById('eyePowerPhoto');
   const vision = document.getElementById('selVision').value;
   const photoFile = ['Zero Power','Frame Only'].includes(vision) ? null : photoInput.files[0];
@@ -1801,7 +1907,7 @@
     payment: payMethod, utr: '',
     paymentStatus: payMethod === 'UPI Online' ? 'Pending Verification' : 'COD',
     trackingCode: generateUniqueTrackingCode(),
-    coupon: couponText, subtotal, discount, total: finalTotal,
+    coupon: couponText, subtotal, discount, codCharge, deliveryCharge: 0, total: finalTotal,
     status: 'Order Placed'
   };
 
@@ -1880,6 +1986,38 @@
   [phone, id, code].forEach(el => el.addEventListener('input', onTrackingInput));
 })();
 
+// Shipment tracking helpers (existing order records remain compatible).
+function shipmentEscape(value) {
+  return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function shipmentUrl(value) {
+  try { const u = new URL(String(value || '')); return u.protocol === 'https:' ? u.href : ''; } catch(e) { return ''; }
+}
+function shipmentStage(status) {
+  const s=String(status || '').toLowerCase();
+  if(s.includes('delivered') || s.includes('completed')) return 4;
+  if(s.includes('out for delivery')) return 3;
+  if(s.includes('shipped')) return 2;
+  if(s.includes('pack')) return 1;
+  if(s.includes('accepted') || s.includes('confirmed')) return 0;
+  return 0;
+}
+async function saveShipmentTracking(index) {
+  const o=(storeData.orders||[])[index]; if(!o) return;
+  const status=document.getElementById('shipmentStatus'+index).value;
+  const awb=document.getElementById('shipmentAwb'+index).value.trim();
+  const raw=document.getElementById('shipmentLink'+index).value.trim();
+  const link=shipmentUrl(raw);
+  if(raw && !link) return alert('Please enter a valid HTTPS tracking link.');
+  try {
+    await changeOrder(o.orderId, item=>{
+      if(/cancelled/i.test(item.status||'')) throw new Error('Cancelled order');
+      item.status=status; item.trackingNumber=awb; item.trackingLink=link;
+      item.statusUpdatedAt=new Date().toISOString();
+    });
+    renderAdminOrders(); alert('Shipment tracking updated.');
+  } catch(e) { alert('Unable to save tracking: '+e.message); }
+}
 async function renderCustomerOrders() {
   try {
     const savedOrder = JSON.parse(localStorage.getItem('rok_last_order') || 'null');
@@ -1913,9 +2051,9 @@ async function renderCustomerOrders() {
                 return;
             }
 
-            const stages = ["Order Placed", "Accepted", "Packaging", "Out for Delivery", "Delivered"];
+            const stages = ["Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered"];
             list.innerHTML = ords.map(o => {
-                const currentIdx = stages.findIndex(st => (o.status || '').includes(st));
+                const currentIdx = shipmentStage(o.status);
                 const stepsHtml = stages.map((st, i) => `<div class="track-step ${i <= (currentIdx === -1 ? 0 : currentIdx) ? 'done' : ''}">${st}</div>`).join('');
                 return `
                     <div class="list-item" style="flex-direction:column;align-items:flex-start;">
@@ -1924,6 +2062,8 @@ async function renderCustomerOrders() {
                             ${String(o.status || '').includes('Delivered') ? `<button class="btn-outline" style="padding:5px 10px;font-size:12px;" onclick="downloadInvoice('${o.orderId}', false)">🧾 Download Bill</button>` : `<span style="font-size:11px;color:#92400e;">Bill delivery ke baad available hoga</span>`}
                         </div>
                         <div class="track-steps">${stepsHtml}</div>
+                        ${o.trackingNumber ? `<p style="font-size:13px;"><b>AWB / Tracking Number:</b> ${shipmentEscape(o.trackingNumber)}</p>` : ''}
+                        ${shipmentUrl(o.trackingLink) ? `<a href="${shipmentEscape(shipmentUrl(o.trackingLink))}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#2563eb;color:white;padding:8px 12px;border-radius:7px;text-decoration:none;font-weight:700;">🚚 Track Live Parcel</a>` : ''}
                         <p style="font-size:13px;"><b>Customer:</b> ${o.customer || ''}</p>
                         <p style="font-size:13px;"><b>Frame:</b> ${o.frame} | <b>Lens:</b> ${o.lens}</p>
                         <p style="font-size:13px;"><b>Eye Power:</b> ${o.power || 'Not provided'}</p>
@@ -1945,12 +2085,12 @@ async function renderCustomerOrders() {
             const o = (storeData.orders || []).find(item => item.orderId === orderId);
             if (!o) return;
             if (!isAdmin) {
-                const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\\D/g, '');
+                const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\D/g, '');
                 const enteredOrderId = (document.getElementById('trackOrderIdInput').value || '').trim().toUpperCase();
                 const code = (document.getElementById('trackCodeInput').value || '').trim();
                 const authorized = phone && enteredOrderId === String(o.orderId || '').toUpperCase() &&
-                    phone === String(o.phone || '').replace(/\\D/g, '') &&
-                    /^\\d{6}$/.test(code) && code === String(o.trackingCode || '');
+                    phone === String(o.phone || '').replace(/\D/g, '') &&
+                    /^\d{6}$/.test(code) && code === String(o.trackingCode || '');
                 if (!authorized) return alert('Enter the correct mobile number, Order ID and private 6-digit code for this order to download the bill.');
                 if (!String(o.status || '').includes('Delivered')) return alert('The bill can be downloaded only after the order is delivered.');
             }
@@ -1972,6 +2112,7 @@ async function renderCustomerOrders() {
                     <tr><td>Eye Power</td><td>${o.power}</td></tr>
                     <tr><td>Payment Mode</td><td>${o.payment || 'UPI / Online'} (${o.status})</td></tr>
                     <tr><td>Promo Coupon</td><td>${o.coupon || 'None'}</td></tr>
+                    <tr><td>COD Handling Charge</td><td>₹${o.codCharge || 0}</td></tr>
                     <tr><td class="total">Total Paid / Payable</td><td class="total">₹${o.total}</td></tr>
                 </table>
                 <p style="font-size:12px;color:#555;">✅ 2-Day Return Policy: 100% replacement or return for manufacturing defects or incorrect lens power.</p>
@@ -2195,12 +2336,23 @@ async function renderCustomerOrders() {
                     <strong>${o.orderId} - ${o.customer}</strong>
                     <p style="font-size:13px;">Frame: ${o.frame} | Lens: ${o.lens}<br><b>Power:</b> ${o.power}<br>Address: ${o.address} | Payment: ${o.payment || 'Online'} | Total: ₹${o.total}<br><b>Order Status:</b> ${o.status || 'Order Placed'}</p>
                     ${cancelPanel}
+                    ${cancelled ? '' : `<div style="width:100%;padding:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;display:grid;gap:6px;">
+                      <b>🚚 Shipment Tracking</b>
+                      <label>Order status</label>
+                      <select id="shipmentStatus${idx}" style="padding:8px;border:1px solid #cbd5e1;border-radius:5px;">
+                        ${['Order Placed','Accepted','Packaging','Shipped','Out for Delivery','Delivered ✅'].map((st,i)=>`<option value="${st}" ${(i===0 && /placed/i.test(o.status||''))||(i===1 && /accepted|confirmed/i.test(o.status||''))||(i===2 && /pack/i.test(o.status||''))||(i===3 && /^shipped/i.test(o.status||''))||(i===4 && /out for delivery/i.test(o.status||''))||(i===5 && /delivered|completed/i.test(o.status||''))?'selected':''}>${st}</option>`).join('')}
+                      </select>
+                      <label>Shiprocket / Courier AWB</label><input id="shipmentAwb${idx}" value="${shipmentEscape(o.trackingNumber)}" placeholder="Tracking number" style="padding:8px;border:1px solid #cbd5e1;border-radius:5px;">
+                      <label>Courier tracking link (HTTPS)</label><input id="shipmentLink${idx}" value="${shipmentEscape(o.trackingLink)}" placeholder="Paste tracking link" style="padding:8px;border:1px solid #cbd5e1;border-radius:5px;">
+                      <button type="button" class="btn-primary" onclick="saveShipmentTracking(${idx})">Update Tracking</button>
+                    </div>`}
                     ${o.eyePowerPhotoPath ? `<button type="button" class="btn-outline" data-eye-photo="${encodeURIComponent(o.eyePowerPhotoPath)}" onclick="viewEyePowerPhoto(decodeURIComponent(this.dataset.eyePhoto))">📷 View Eye Power</button>` : ''}
                     <div style="display:flex; gap:8px; margin-top:6px; align-items:center;flex-wrap:wrap;">
                         <select ${cancelled ? 'disabled' : ''} onchange="updateOrderStatus(${idx}, this.value)" style="padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
                             <option value="Order Placed" ${(o.status||'').includes('Placed')?'selected':''}>Order Placed</option>
                             <option value="Accepted" ${(o.status||'').includes('Accepted')?'selected':''}>Accepted</option>
                             <option value="Packaging" ${(o.status||'').includes('Packaging')?'selected':''}>Packaging</option>
+                            <option value="Shipped" ${(o.status||'').includes('Shipped')?'selected':''}>Shipped</option>
                             <option value="Out for Delivery" ${(o.status||'').includes('Out')?'selected':''}>Out for Delivery</option>
                             <option value="Delivered ✅" ${completed?'selected':''}>Delivered ✅</option>
                         </select>
@@ -2242,7 +2394,7 @@ async function renderCustomerOrders() {
             try {
                 await changeOrder(order.orderId,o=>{
                     if(/cancelled|delivered|completed/i.test(o.status||'')) throw new Error('Order closed');
-                    const stages=['Order Placed','Accepted','Packaging','Out for Delivery','Delivered ✅'];
+                    const stages=['Order Placed','Accepted','Packaging','Shipped','Out for Delivery','Delivered ✅'];
                     if(!stages.includes(newStatus)||stages.indexOf(newStatus)<stages.indexOf(o.status)) throw new Error('Invalid status');
                     o.status=newStatus; o.statusUpdatedAt=new Date().toISOString();
                 });
