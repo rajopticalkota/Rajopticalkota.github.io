@@ -1763,29 +1763,21 @@
             
         const modalBox = document.querySelector('#buyModal .modal-content');
         if (modalBox) {
-            modalBox.innerHTML = `
-                <div style="text-align:center; padding:25px 15px;">
-                    <div style="font-size:50px; margin-bottom:10px;">✅</div>
-                    <h2 style="color:#16a34a; margin-bottom:6px;">Order Successfully Placed!</h2>
-                    <p style="font-size:14px; color:#334155; margin-bottom:14px;">
-                        Dhanyavaad <strong>${name}</strong>, aapka order All India Live System mein register ho gaya hai.
-                    </p>
-                    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px; margin-bottom:14px; font-size:14px;">
-                        <div><strong>Order ID:</strong> ${order.orderId}</div>
-                        <div style="margin-top:4px;"><strong>6-Digit Tracking Code:</strong> ${order.trackingCode}</div>
-                        <div style="margin-top:4px;"><strong>Total Amount:</strong> ₹${finalTotal}</div>
-                    </div>
-                    <button type="button" class="btn-outline" style="width:100%; padding:10px; margin-bottom:10px;"
-                        onclick="navigator.clipboard.writeText(\`${copyInfo}\`); this.innerText='✅ Order ID & Code Copied!'">
-                        📋 Copy Order ID & Tracking Code
-                    </button>
-                    <button type="button" class="btn-primary" style="width:100%; padding:11px;"
-                        onclick="closeModal('buyModal'); openModal('ordersModal'); renderCustomerOrders();">
-                        🚚 Live Track My Order
-                    </button>
-                </div>
-            `;
-        }
+                   modalBox.innerHTML = [
+                '<div style="text-align:center; padding:25px 15px;">',
+                '<div style="font-size:50px; margin-bottom:10px;">✅</div>',
+                '<h2 style="color:#16a34a; margin-bottom:6px;">Order Successfully Placed!</h2>',
+                '<p style="font-size:14px; color:#334155; margin-bottom:14px;">Dhanyavaad <strong>' + name + '</strong>, aapka order All India Live System mein register ho gaya hai.</p>',
+                '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px; margin-bottom:14px; font-size:14px;">',
+                '<div><strong>Order ID:</strong> ' + order.orderId + '</div>',
+                '<div style="margin-top:4px;"><strong>6-Digit Tracking Code:</strong> ' + order.trackingCode + '</div>',
+                '<div style="margin-top:4px;"><strong>Total Amount:</strong> ₹' + finalTotal + '</div>',
+                '</div>',
+                '<button type="button" class="btn-outline" style="width:100%; padding:10px; margin-bottom:10px;" onclick="navigator.clipboard.writeText(\'' + copyInfo + '\'); this.innerText=\'✅ Order ID & Code Copied!\'">📋 Copy Order ID & Tracking Code</button>',
+                '<button type="button" class="btn-primary" style="width:100%; padding:11px;" onclick="closeModal(\'buyModal\'); openModal(\'ordersModal\'); renderCustomerOrders();">🚚 Live Track My Order</button>',
+                '</div>'
+            ].join('');
+ 
     }
 
     async function renderCustomerOrders() {
@@ -1823,25 +1815,28 @@
         }
 
         const stages = ["Order Placed", "Accepted", "Packaging", "Out for Delivery", "Delivered"];
-        list.innerHTML = ords.map(o => {
+           list.innerHTML = ords.map(o => {
             const currentIdx = stages.findIndex(st => (o.status || '').toLowerCase() === st.toLowerCase());
-            const stepsHtml = stages.map((st, i) => `<div class="track-step ${i <= (currentIdx === -1 ? 0 : currentIdx) ? 'done' : ''}">${st}</div>`).join('');
+            const stepsHtml = stages.map((st, i) => '<div class="track-step ' + (i <= (currentIdx === -1 ? 0 : currentIdx) ? 'done' : '') + '">' + st + '</div>').join('');
             const isDelivered = /delivered|completed/i.test(o.status || '');
-            return `
-                <div class="list-item" style="flex-direction:column; align-items:flex-start;">
-                    <div style="display:flex; justify-content:space-between; width:100%; align-items:center; gap:8px;">
-                        <strong>Order ID: ${o.orderId} (${o.date || ''})</strong>
-                        ${isDelivered ? `<button class="btn-primary" style="padding:6px 10px;" onclick="downloadInvoice('${o.orderId}', false)">📄 Download Bill / Invoice</button>` : `<span style="font-size:11px; color:#64748b;">🔒 Bill Delivered hone par milega</span>`}
-                    </div>
-                    <div class="track-steps">${stepsHtml}</div>
-                    <p style="font-size:13px;"><b>Customer:</b> ${o.customer || ''}</p>
-                    <p style="font-size:13px;"><b>Frame:</b> ${o.frame} | <b>Lens:</b> ${o.lens}</p>
-                    <p style="font-size:13px;"><b>Eye Power:</b> ${o.power || 'Not provided'}</p>
-                    <p style="font-size:13px;"><b>Delivery Address:</b> ${o.address || ''}</p>
-                    <p style="font-size:13px;"><b>Total Amount:</b> ₹${o.total} (${o.payment || 'Online/UPI'})</p>
-                    <p style="font-size:12px; color:#15803d; font-weight:bold;">Live Status: ${o.status || 'Order Placed'}</p>
-                </div>
-            `;
+            const billBtn = isDelivered
+                ? '<button class="btn-primary" style="padding:6px 10px;" onclick="downloadInvoice(\'' + o.orderId + '\', false)">📄 Download Bill / Invoice</button>'
+                : '<span style="font-size:11px; color:#64748b;">🔒 Bill Delivered hone par milega</span>';
+            return [
+                '<div class="list-item" style="flex-direction:column; align-items:flex-start;">',
+                '<div style="display:flex; justify-content:space-between; width:100%; align-items:center; gap:8px;">',
+                '<strong>Order ID: ' + o.orderId + ' (' + (o.date || '') + ')</strong>',
+                billBtn,
+                '</div>',
+                '<div class="track-steps">' + stepsHtml + '</div>',
+                '<p style="font-size:13px;"><b>Customer:</b> ' + (o.customer || '') + '</p>',
+                '<p style="font-size:13px;"><b>Frame:</b> ' + o.frame + ' | <b>Lens:</b> ' + o.lens + '</p>',
+                '<p style="font-size:13px;"><b>Eye Power:</b> ' + (o.power || 'Not provided') + '</p>',
+                '<p style="font-size:13px;"><b>Delivery Address:</b> ' + (o.address || '') + '</p>',
+                '<p style="font-size:13px;"><b>Total Amount:</b> ₹' + o.total + ' (' + (o.payment || 'Online/UPI') + ')</p>',
+                '<p style="font-size:12px; color:#15803d; font-weight:bold;">Live Status: ' + (o.status || 'Order Placed') + '</p>',
+                '</div>'
+            ].join('');
         }).join('');
     }
 
@@ -1859,31 +1854,35 @@
             if (!/delivered|completed/i.test(o.status || '')) return alert('Bill sirf order Delivered hone ke baad download hoga.');
         }
         const win = window.open('', '_blank');
-        win.document.write(`
-            <html><head><title>Tax Invoice - ${o.orderId}</title>
-            <style>body{font-family:Arial,sans-serif;padding:30px;max-width:650px;margin:auto;border:1px solid #ccc;}h1{margin:0;color:#111827;}table{width:100%;border-collapse:collapse;margin-top:15px;}th,td{border:1px solid #ddd;padding:10px;text-align:left;}.total{font-weight:bold;background:#f8fafc;}</style>
-            </head><body>
-            <h1>RAJ OPTICAL KOTA</h1>
-            <p>📍 A-111, Kishorpura, Kota, Rajasthan | 📞 7742280636 | UPI: 7742280636-3@ybl</p><hr>
-            <h3>TAX INVOICE / ORDER RECEIPT</h3>
-            <p><b>Order ID:</b> ${o.orderId} &nbsp;|&nbsp; <b>Date:</b> ${o.date || ''}</p>
-            <p><b>Customer:</b> ${o.customer} (${o.phone})</p>
-            <p><b>Delivery Address:</b> ${o.address}</p>
-            <table>
-                <tr><th>Item Description</th><th>Details</th></tr>
-                <tr><td>Eyewear Frame</td><td>${o.frame}</td></tr>
-                <tr><td>Optical Lens</td><td>${o.lens}</td></tr>
-                <tr><td>Eye Power</td><td>${o.power}</td></tr>
-                <tr><td>Payment Mode</td><td>${o.payment || 'UPI / Online'} (${o.status})</td></tr>
-                <tr><td>Promo Coupon</td><td>${o.coupon || 'None'}</td></tr>
-                <tr class="total"><td>Total Paid / Payable</td><td>₹${o.total}</td></tr>
-            </table>
-            <p style="font-size:12px;color:#555;">✅ 2-Day Return Policy: 100% replacement or return for manufacturing defects.</p>
-            <script>window.print();<\/script>
-            </body></html>
-        `);
+        const html = [
+            '<html><head><title>Tax Invoice - ' + o.orderId + '</title>',
+            '<style>body{font-family:Arial,sans-serif;padding:30px;max-width:650px;margin:auto;border:1px solid #ccc;}h1{margin:0;color:#111827;}table{width:100%;border-collapse:collapse;margin-top:15px;}th,td{border:1px solid #ddd;padding:10px;text-align:left;}.total{font-weight:bold;background:#f8fafc;}</style>',
+            '</head><body>',
+            '<h1>RAJ OPTICAL KOTA</h1>',
+            '<p>📍 A-111, Kishorpura, Kota, Rajasthan | 📞 7742280636 | UPI: 7742280636-3@ybl</p><hr>',
+            '<h3>TAX INVOICE / ORDER RECEIPT</h3>',
+            '<p><b>Order ID:</b> ' + o.orderId + ' &nbsp;|&nbsp; <b>Date:</b> ' + (o.date || '') + '</p>',
+            '<p><b>Customer:</b> ' + o.customer + ' (' + o.phone + ')</p>',
+            '<p><b>Delivery Address:</b> ' + o.address + '</p>',
+            '<table>',
+            '<tr><th>Item Description</th><th>Details</th></tr>',
+            '<tr><td>Eyewear Frame</td><td>' + o.frame + '</td></tr>',
+            '<tr><td>Optical Lens</td><td>' + o.lens + '</td></tr>',
+            '<tr><td>Eye Power</td><td>' + o.power + '</td></tr>',
+            '<tr><td>Payment Mode</td><td>' + (o.payment || 'UPI / Online') + ' (' + o.status + ')</td></tr>',
+            '<tr><td>Promo Coupon</td><td>' + (o.coupon || 'None') + '</td></tr>',
+            '<tr class="total"><td>Total Paid / Payable</td><td>₹' + o.total + '</td></tr>',
+            '</table>',
+            '<p style="font-size:12px;color:#555;">✅ 2-Day Return Policy: 100% replacement or return for manufacturing defects.</p>',
+            '<script>window.print();<\/script>',
+            '</body></html>'
+        ].join('');
+        win.document.write(html);
         win.document.close();
     }
+
+     
+            
 
     async function openAdmin() {
         const pass = prompt('Enter the admin password:');
