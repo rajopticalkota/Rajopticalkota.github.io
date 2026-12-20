@@ -1759,7 +1759,8 @@
         orderSubmittedForCurrentSelection = true;
         orderSubmissionInProgress = false;
 
-        const copyInfo = `Raj Optical Kota Order\nOrder ID: ${order.orderId}\nTracking Code: ${order.trackingCode}\nMobile: ${phone}`;
+                const copyInfo = 'Raj Optical Kota Order - Order ID: ' + order.orderId + ' | Tracking Code: ' + order.trackingCode + ' | Mobile: ' + phone;
+            
         const modalBox = document.querySelector('#buyModal .modal-content');
         if (modalBox) {
             modalBox.innerHTML = `
