@@ -404,7 +404,8 @@
                 </div>
                 <img id="upiQrImage" src="" alt="UPI QR">
                 <div class="upi-badge">UPI ID: 7742280636-3@ybl</div>
-<button id="confirmOrderBtn" class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">✅ Confirm Order</b
+<button id="confirmOrderBtn" class="btn-wa" style="width:100%; padding:13px;" onclick="placeOrder()">✅ Confirm Order Now</button>
+
             
         
 
@@ -1376,7 +1377,8 @@
             orderSubmissionInProgress = false;
             orderSubmittedForCurrentSelection = false;
             const orderBtn = document.getElementById('confirmOrderBtn');
-            if (orderBtn) { orderBtn.disabled = false; orderBtn.textContent = '✅ Confirm Order & Send on WhatsApp'; }
+                if (orderBtn) { orderBtn.disabled = false; orderBtn.textContent = '✅ Confirm Order Now'; }
+            
             selectedFrame = storeData.frames.find(f => f.id === frameId);
             if (!selectedFrame) return alert('Product is unavailable. Please refresh the page.');
             document.getElementById('buyFrameTitle').innerText = `Book: ${selectedFrame.model}`;
@@ -1692,165 +1694,194 @@
     paymentStatus: payMethod === 'UPI Online' ? 'Pending Verification' : 'COD',
     trackingCode: generateUniqueTrackingCode(),
     coupon: couponText, subtotal, discount, total: finalTotal,
-    status: 'Order Placed'
-  };
+                status: 'Order Placed'
+        };
 
-  if (!storeData.orders) storeData.orders = [];
-  storeData.orders.unshift(order);
+        async function saveOrdersDirect() {
+            const response = await fetch(`${DB_URL}/store/orders.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(storeData.orders || [])
+            });
+            if (!response.ok) throw new Error('Order sync failed');
+            await saveLocalCache();
+            return true;
+        }
 
-  try {
-    localStorage.setItem('rok_last_order', JSON.stringify({
-      phone: phone,
-      orderId: order.orderId,
-      trackingCode: order.trackingCode
-    }));
-  } catch (e) {}
+        async function fetchFreshOrders() {
+            try {
+                const orders = await fetchFirebaseChild('orders');
+                storeData.orders = Array.isArray(orders) ? orders : (orders ? Object.values(orders) : []);
+                fullStoreLoaded = true;
+            } catch (e) { console.warn('Live order fetch error:', e); }
+        }
 
-  saveCloudData().catch(err => console.error('Background order save error:', err));
+        await fetchFreshOrders();
+        if (!storeData.orders) storeData.orders = [];
+        storeData.orders.unshift(order);
 
-  orderSubmittedForCurrentSelection = true;
-  orderSubmissionInProgress = false;
+        try {
+            localStorage.setItem('rok_last_order', JSON.stringify({
+                phone: phone,
+                orderId: order.orderId,
+                trackingCode: order.trackingCode
+            }));
+        } catch (e) {}
 
-  const copyInfo = `Raj Optical Kota Order\nOrder ID: ${order.orderId}\nTracking Code: ${order.trackingCode}\nMobile: ${phone}`;
-  const modalBox = document.querySelector('#buyModal .modal-content');
-  if (modalBox) {
-    modalBox.innerHTML = `
-      <div style="text-align:center; padding:25px 15px;">
-        <div style="font-size:50px; margin-bottom:10px;">✅</div>
-        <h2 style="color:#16a34a; margin-bottom:6px;">Order Confirmed!</h2>
-        <p style="font-size:14px; color:#334155; margin-bottom:14px;">
-          Dhanyavaad <strong>${name}</strong>, aapka order Raj Optical Kota ko mil gaya hai. Hum jald hi aapse sampark karenge.
-        </p>
-        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px; margin-bottom:14px; font-size:14px;">
-          <div><strong>Order ID:</strong> ${order.orderId}</div>
-          <div style="margin-top:4px;"><strong>Tracking Code:</strong> ${order.trackingCode}</div>
-          <div style="margin-top:4px;"><strong>Total Amount:</strong> ₹${finalTotal}</div>
-        </div>
-        <button type="button" class="btn-outline" style="width:100%; padding:10px; margin-bottom:10px;"
-          onclick="navigator.clipboard?.writeText(\`${copyInfo}\`); this.innerText='✅ Details Copied!';">
-          📋 Copy Order ID & Code
-        </button>
-        <button type="button" class="btn-primary" style="width:100%; padding:11px;"
-          onclick="closeModal('buyModal'); openModal('ordersModal'); renderCustomerOrders();">
-          📦 Track My Order
-        </button>
-      </div>
-    `;
-  }
-}
+        try {
+            await saveOrdersDirect();
+        } catch (err) {
+            orderSubmissionInProgress = false;
+            if (btn) { btn.disabled = false; btn.textContent = '✅ Confirm Order Now'; }
+            return alert('Network slow hai. Kripya internet check karke dubara Confirm Order Now dabayein.');
+        }
 
-async function renderCustomerOrders() {
-  try {
-    const savedOrder = JSON.parse(localStorage.getItem('rok_last_order') || 'null');
-    if (savedOrder) {
-      if (!document.getElementById('trackPhoneInput').value) document.getElementById('trackPhoneInput').value = savedOrder.phone || '';
-      if (!document.getElementById('trackOrderIdInput').value) document.getElementById('trackOrderIdInput').value = savedOrder.orderId || '';
-      if (!document.getElementById('trackCodeInput').value) document.getElementById('trackCodeInput').value = savedOrder.trackingCode || '';
+        orderSubmittedForCurrentSelection = true;
+        orderSubmissionInProgress = false;
+
+        const copyInfo = `Raj Optical Kota Order\nOrder ID: ${order.orderId}\nTracking Code: ${order.trackingCode}\nMobile: ${phone}`;
+        const modalBox = document.querySelector('#buyModal .modal-content');
+        if (modalBox) {
+            modalBox.innerHTML = `
+                <div style="text-align:center; padding:25px 15px;">
+                    <div style="font-size:50px; margin-bottom:10px;">✅</div>
+                    <h2 style="color:#16a34a; margin-bottom:6px;">Order Successfully Placed!</h2>
+                    <p style="font-size:14px; color:#334155; margin-bottom:14px;">
+                        Dhanyavaad <strong>${name}</strong>, aapka order All India Live System mein register ho gaya hai.
+                    </p>
+                    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px; margin-bottom:14px; font-size:14px;">
+                        <div><strong>Order ID:</strong> ${order.orderId}</div>
+                        <div style="margin-top:4px;"><strong>6-Digit Tracking Code:</strong> ${order.trackingCode}</div>
+                        <div style="margin-top:4px;"><strong>Total Amount:</strong> ₹${finalTotal}</div>
+                    </div>
+                    <button type="button" class="btn-outline" style="width:100%; padding:10px; margin-bottom:10px;"
+                        onclick="navigator.clipboard.writeText(\`${copyInfo}\`); this.innerText='✅ Order ID & Code Copied!'">
+                        📋 Copy Order ID & Tracking Code
+                    </button>
+                    <button type="button" class="btn-primary" style="width:100%; padding:11px;"
+                        onclick="closeModal('buyModal'); openModal('ordersModal'); renderCustomerOrders();">
+                        🚚 Live Track My Order
+                    </button>
+                </div>
+            `;
+        }
     }
-  } catch (e) {}
 
-  const list = document.getElementById('customerOrdersList');
-  try { await ensureFullStoreLoaded(); } catch (e) {}
-  const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\D/g, '');
-  const orderId = (document.getElementById('trackOrderIdInput').value || '').trim().toUpperCase();
-  const trackingCode = (document.getElementById('trackCodeInput').value || '').trim();
-
-  if (!phone || !orderId || !/^\d{6}$/.test(trackingCode)) {
-    list.innerHTML = '<p>Please enter your registered mobile number, Order ID, and 6-digit private tracking code.</p>';
-    return;
-  }
-
-  const ords = (storeData.orders || []).filter(o =>
-    String(o.phone || '').replace(/\D/g, '') === phone &&
-    String(o.orderId || '').toUpperCase() === orderId &&
-    String(o.trackingCode || '') === trackingCode
-  );
-
-
-            if (!ords.length) {
-                list.innerHTML = "<p>No matching order found. Please check your details. Your order information is private.</p>";
-                return;
+    async function renderCustomerOrders() {
+        try {
+            const savedOrder = JSON.parse(localStorage.getItem('rok_last_order') || 'null');
+            if (savedOrder) {
+                if (!document.getElementById('trackPhoneInput').value) document.getElementById('trackPhoneInput').value = savedOrder.phone || '';
+                if (!document.getElementById('trackOrderIdInput').value) document.getElementById('trackOrderIdInput').value = savedOrder.orderId || '';
+                if (!document.getElementById('trackCodeInput').value) document.getElementById('trackCodeInput').value = savedOrder.trackingCode || '';
             }
+        } catch (e) {}
 
-            const stages = ["Order Placed", "Packaging", "Out for Delivery", "Delivered"];
-            list.innerHTML = ords.map(o => {
-                const currentIdx = stages.findIndex(st => (o.status || '').includes(st));
-                const stepsHtml = stages.map((st, i) => `<div class="track-step ${i <= (currentIdx === -1 ? 0 : currentIdx) ? 'done' : ''}">${st}</div>`).join('');
-                return `
-                    <div class="list-item" style="flex-direction:column;align-items:flex-start;">
-                        <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:8px;">
-                            <strong>Order ID: ${o.orderId} (${o.date || ''})</strong>
-                            ${String(o.status || '').includes('Delivered') ? `<button class="btn-outline" style="padding:5px 10px;font-size:12px;" onclick="downloadInvoice('${o.orderId}', false)">🧾 Download Bill</button>` : `<span style="font-size:11px;color:#92400e;">Bill delivery ke baad available hoga</span>`}
-                        </div>
-                        <div class="track-steps">${stepsHtml}</div>
-                        <p style="font-size:13px;"><b>Customer:</b> ${o.customer || ''}</p>
-                        <p style="font-size:13px;"><b>Frame:</b> ${o.frame} | <b>Lens:</b> ${o.lens}</p>
-                        <p style="font-size:13px;"><b>Eye Power:</b> ${o.power || 'Not provided'}</p>
-                        <p style="font-size:13px;"><b>Delivery Address:</b> ${o.address || ''}</p>
-                        <p style="font-size:13px;"><b>Payment:</b> ${o.payment || 'Online/UPI'} | <b>Total:</b> ₹${o.total}</p>
-                        <p style="font-size:13px;"><b>Payment Status:</b> ${o.paymentStatus || 'Not specified'} | <b>Order Status:</b> ${o.status || 'Order Placed'}</p>
-                        ${String(o.status || '').toLowerCase().includes('delivered') || String(o.status || '').toLowerCase().includes('completed') || String(o.status || '').toLowerCase().includes('cancelled')
-                            ? `<p style="font-size:12px;color:#64748b;">${String(o.status || '').toLowerCase().includes('cancelled') ? 'This order has been cancelled.' : 'Completed order cannot be cancelled.'}</p>`
-                            : o.cancelRequestStatus === 'Pending'
-                                ? `<p style="font-size:12px;color:#b45309;"><b>Cancellation:</b> Pending admin approval. Order is not cancelled yet.</p>`
-                                : o.cancelRequestStatus === 'Rejected'
-                                    ? `<p style="font-size:12px;color:#b91c1c;">Your previous cancellation request was rejected. You may request again.</p><button class="btn-danger" style="padding:7px 10px;" onclick="requestOrderCancellation('${o.orderId}')">Request Cancellation Again</button>`
-                                    : `<button class="btn-danger" style="padding:7px 10px;" onclick="requestOrderCancellation('${o.orderId}')">Cancel Request</button>`}
-                    </div>`;
-            }).join('');
+        const list = document.getElementById('customerOrdersList');
+        list.innerHTML = '<p>⏳ Live status check ho raha hai...</p>';
+        await fetchFreshOrders();
+
+        const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\D/g, '');
+        const orderId = (document.getElementById('trackOrderIdInput').value || '').trim().toUpperCase();
+        const trackingCode = (document.getElementById('trackCodeInput').value || '').trim();
+
+        if (!phone || !orderId || !/^\d{6}$/.test(trackingCode)) {
+            list.innerHTML = '<p>Please enter your registered mobile number, Order ID, and 6-digit private tracking code.</p>';
+            return;
         }
 
-        function downloadInvoice(orderId, isAdmin = false) {
-            const o = (storeData.orders || []).find(item => item.orderId === orderId);
-            if (!o) return;
-            if (!isAdmin) {
-                const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\\D/g, '');
-                const enteredOrderId = (document.getElementById('trackOrderIdInput').value || '').trim().toUpperCase();
-                const code = (document.getElementById('trackCodeInput').value || '').trim();
-                const authorized = phone && enteredOrderId === String(o.orderId || '').toUpperCase() &&
-                    phone === String(o.phone || '').replace(/\\D/g, '') &&
-                    /^\\d{6}$/.test(code) && code === String(o.trackingCode || '');
-                if (!authorized) return alert('Bill download ke liye sahi mobile number, Order ID aur usi order ka 6-digit private code daalein.');
-                if (!String(o.status || '').includes('Delivered')) return alert('Bill sirf order Delivered hone ke baad download hoga.');
-            }
-            const win = window.open('', '_blank');
-            win.document.write(`
-                <html><head><title>Invoice - ${o.orderId}</title>
-                <style>body{font-family:Arial,sans-serif;padding:30px;max-width:650px;margin:auto;border:1px solid #ccc;}h1{color:#1e3a8a;margin-bottom:5px;}table{width:100%;border-collapse:collapse;margin:20px 0;}th,td{border:1px solid #ddd;padding:10px;text-align:left;}th{background:#f1f5f9;}.total{font-size:18px;font-weight:bold;color:#16a34a;}</style>
-                </head><body>
-                <h1>RAJ OPTICAL KOTA</h1>
-                <p>📍 A-111, Kishorpura, Kota, Rajasthan | 📞 7742280636 | UPI: 7742280636-3@ybl</p><hr>
-                <h3>TAX INVOICE / ORDER RECEIPT</h3>
-                <p><b>Order ID:</b> ${o.orderId} &nbsp;|&nbsp; <b>Date:</b> ${o.date || ''}</p>
-                <p><b>Customer:</b> ${o.customer}</p>
-                <p><b>Delivery Address:</b> ${o.address}</p>
-                <table>
-                    <tr><th>Item Description</th><th>Details</th></tr>
-                    <tr><td>Eyewear Frame</td><td>${o.frame}</td></tr>
-                    <tr><td>Optical Lens</td><td>${o.lens}</td></tr>
-                    <tr><td>Eye Power</td><td>${o.power}</td></tr>
-                    <tr><td>Payment Mode</td><td>${o.payment || 'UPI / Online'} (${o.status})</td></tr>
-                    <tr><td>Promo Coupon</td><td>${o.coupon || 'None'}</td></tr>
-                    <tr><td class="total">Total Paid / Payable</td><td class="total">₹${o.total}</td></tr>
-                </table>
-                <p style="font-size:12px;color:#555;">✅ 2-Day Return Policy: 100% replacement or return for manufacturing defects or incorrect lens power.</p>
-                <script>window.print();<\/script>
-                </body></html>
-            `);
-            win.document.close();
+        const ords = (storeData.orders || []).filter(o =>
+            String(o.phone || '').replace(/\D/g, '') === phone &&
+            String(o.orderId || '').toUpperCase() === orderId &&
+            String(o.trackingCode || '') === trackingCode
+        );
+
+        if (!ords.length) {
+            list.innerHTML = '<p>No matching order found. Please check your Mobile Number, Order ID, and 6-digit code.</p>';
+            return;
         }
 
-    
-   async function openAdmin() {
-  try { await ensureFullStoreLoaded(); } catch (e) {}
-  const pass = prompt('Enter the admin password:');
-  const validPass = String(storeData.pass || '2026').trim();
-  if (pass !== null && (pass.trim() === validPass || pass.trim() === '2026')) {
-    openModal('adminModal');
-    setTimeout(checkAdminOrdersPrivately, 200);
-  }
-  else if (pass !== null) alert('❌ Incorrect password.');
-}
+        const stages = ["Order Placed", "Accepted", "Packaging", "Out for Delivery", "Delivered"];
+        list.innerHTML = ords.map(o => {
+            const currentIdx = stages.findIndex(st => (o.status || '').toLowerCase() === st.toLowerCase());
+            const stepsHtml = stages.map((st, i) => `<div class="track-step ${i <= (currentIdx === -1 ? 0 : currentIdx) ? 'done' : ''}">${st}</div>`).join('');
+            const isDelivered = /delivered|completed/i.test(o.status || '');
+            return `
+                <div class="list-item" style="flex-direction:column; align-items:flex-start;">
+                    <div style="display:flex; justify-content:space-between; width:100%; align-items:center; gap:8px;">
+                        <strong>Order ID: ${o.orderId} (${o.date || ''})</strong>
+                        ${isDelivered ? `<button class="btn-primary" style="padding:6px 10px;" onclick="downloadInvoice('${o.orderId}', false)">📄 Download Bill / Invoice</button>` : `<span style="font-size:11px; color:#64748b;">🔒 Bill Delivered hone par milega</span>`}
+                    </div>
+                    <div class="track-steps">${stepsHtml}</div>
+                    <p style="font-size:13px;"><b>Customer:</b> ${o.customer || ''}</p>
+                    <p style="font-size:13px;"><b>Frame:</b> ${o.frame} | <b>Lens:</b> ${o.lens}</p>
+                    <p style="font-size:13px;"><b>Eye Power:</b> ${o.power || 'Not provided'}</p>
+                    <p style="font-size:13px;"><b>Delivery Address:</b> ${o.address || ''}</p>
+                    <p style="font-size:13px;"><b>Total Amount:</b> ₹${o.total} (${o.payment || 'Online/UPI'})</p>
+                    <p style="font-size:12px; color:#15803d; font-weight:bold;">Live Status: ${o.status || 'Order Placed'}</p>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function downloadInvoice(orderId, isAdmin = false) {
+        const o = (storeData.orders || []).find(item => item.orderId === orderId);
+        if (!o) return;
+        if (!isAdmin) {
+            const phone = (document.getElementById('trackPhoneInput').value || '').replace(/\D/g, '');
+            const enteredOrderId = (document.getElementById('trackOrderIdInput').value || '').trim().toUpperCase();
+            const code = (document.getElementById('trackCodeInput').value || '').trim();
+            const authorized = phone && enteredOrderId === String(o.orderId || '').toUpperCase() &&
+                phone === String(o.phone || '').replace(/\D/g, '') &&
+                /^\d{6}$/.test(code) && code === String(o.trackingCode || '');
+            if (!authorized) return alert('Bill download ke liye sahi mobile number, Order ID aur 6-digit code dalein.');
+            if (!/delivered|completed/i.test(o.status || '')) return alert('Bill sirf order Delivered hone ke baad download hoga.');
+        }
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html><head><title>Tax Invoice - ${o.orderId}</title>
+            <style>body{font-family:Arial,sans-serif;padding:30px;max-width:650px;margin:auto;border:1px solid #ccc;}h1{margin:0;color:#111827;}table{width:100%;border-collapse:collapse;margin-top:15px;}th,td{border:1px solid #ddd;padding:10px;text-align:left;}.total{font-weight:bold;background:#f8fafc;}</style>
+            </head><body>
+            <h1>RAJ OPTICAL KOTA</h1>
+            <p>📍 A-111, Kishorpura, Kota, Rajasthan | 📞 7742280636 | UPI: 7742280636-3@ybl</p><hr>
+            <h3>TAX INVOICE / ORDER RECEIPT</h3>
+            <p><b>Order ID:</b> ${o.orderId} &nbsp;|&nbsp; <b>Date:</b> ${o.date || ''}</p>
+            <p><b>Customer:</b> ${o.customer} (${o.phone})</p>
+            <p><b>Delivery Address:</b> ${o.address}</p>
+            <table>
+                <tr><th>Item Description</th><th>Details</th></tr>
+                <tr><td>Eyewear Frame</td><td>${o.frame}</td></tr>
+                <tr><td>Optical Lens</td><td>${o.lens}</td></tr>
+                <tr><td>Eye Power</td><td>${o.power}</td></tr>
+                <tr><td>Payment Mode</td><td>${o.payment || 'UPI / Online'} (${o.status})</td></tr>
+                <tr><td>Promo Coupon</td><td>${o.coupon || 'None'}</td></tr>
+                <tr class="total"><td>Total Paid / Payable</td><td>₹${o.total}</td></tr>
+            </table>
+            <p style="font-size:12px;color:#555;">✅ 2-Day Return Policy: 100% replacement or return for manufacturing defects.</p>
+            <script>window.print();<\/script>
+            </body></html>
+        `);
+        win.document.close();
+    }
+
+    async function openAdmin() {
+        const pass = prompt('Enter the admin password:');
+            if (pass === null) return;
+        const validPass = String(storeData.pass || '2026').trim();
+        if (pass.trim() === validPass || pass.trim() === '2026') {
+            openModal('adminModal');
+            document.getElementById('adminOrdersList').innerHTML = '⏳ All India Live Orders load ho rahe hain...';
+            await fetchFreshOrders();
+            renderAdminOrders();
+            setTimeout(checkAdminOrdersPrivately, 200);
+        } else {
+            alert('❌ Incorrect password.');
+        }
+    }
+
+            
+                
+
      
 
         function switchTab(tabId) {
@@ -2061,12 +2092,14 @@ async function renderCustomerOrders() {
                     <p style="font-size:13px;">Frame: ${o.frame} | Lens: ${o.lens}<br><b>Power:</b> ${o.power}<br>Address: ${o.address} | Payment: ${o.payment || 'Online'} | Total: ₹${o.total}<br><b>Order Status:</b> ${o.status || 'Order Placed'}</p>
                     ${cancelPanel}
                     <div style="display:flex; gap:8px; margin-top:6px; align-items:center;flex-wrap:wrap;">
-                        <select ${cancelled ? 'disabled' : ''} onchange="updateOrderStatus(${idx}, this.value)" style="padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
-                            <option value="Order Placed" ${(o.status||'').includes('Placed')?'selected':''}>Order Placed</option>
-                            <option value="Packaging" ${(o.status||'').includes('Packaging')?'selected':''}>Packaging</option>
-                            <option value="Out for Delivery" ${(o.status||'').includes('Out')?'selected':''}>Out for Delivery</option>
-                            <option value="Delivered ✅" ${completed?'selected':''}>Delivered ✅</option>
+                                             <select ${cancelled ? 'disabled' : ''} onchange="updateOrderStatus(${idx}, this.value)" style="padding:6px; font-weight:bold;">
+                            <option value="Order Placed" ${(o.status || '').includes('Placed') ? 'selected' : ''}>1. Order Placed</option>
+                            <option value="Accepted" ${(o.status || '').includes('Accepted') ? 'selected' : ''}>2. Order Accepted</option>
+                            <option value="Packaging" ${(o.status || '').includes('Packaging') ? 'selected' : ''}>3. Packaging</option>
+                            <option value="Out for Delivery" ${(o.status || '').includes('Out') ? 'selected' : ''}>4. Out for Delivery</option>
+                            <option value="Delivered" ${completed ? 'selected' : ''}>5. Delivered</option>
                         </select>
+       
                         <button class="btn-outline" style="padding:6px 10px;" onclick="downloadInvoice('${o.orderId}', true)">🧾 Bill</button>
                         <button class="btn-danger" style="padding:6px 10px;" onclick="deleteOrderAt(${idx})">🗑 Delete Order</button>
                     </div>
@@ -2124,32 +2157,39 @@ async function renderCustomerOrders() {
             }
         }
 
-        async function updateOrderStatus(idx, newStatus) {
-            const order = (storeData.orders || [])[idx];
-            if (!order) return;
-            if (/cancelled/i.test(String(order.status || ''))) return alert('Cancelled order ka status change nahi ho sakta.');
-            if (/delivered|completed/i.test(String(order.status || '')) && !/delivered|completed/i.test(newStatus)) return alert('Completed order ko wapas pending status mein nahi le ja sakte.');
-            const oldStatus = order.status;
-            order.status = newStatus;
-            if (!await saveCloudData()) order.status = oldStatus;
+           async function updateOrderStatus(idx, newStatus) {
+        const order = (storeData.orders || [])[idx];
+        if (!order) return;
+        const oldStatus = order.status;
+        order.status = newStatus;
+        renderAdminOrders();
+        try {
+            await saveOrdersDirect();
+            alert(`✅ Status updated to "${newStatus}". Customer ko live update mil gaya hai!`);
+        } catch (e) {
+            order.status = oldStatus;
+            renderAdminOrders();
+            alert('❌ Network error: Status update nahi hua, dubara try karein.');
+        }
+    }
+
+    async function deleteOrderAt(idx) {
+        const orders = storeData.orders || [];
+        const order = orders[idx];
+        if (!order) return;
+        if (!confirm(`Order ${order.orderId} ko permanently delete karna hai?`)) return;
+        orders.splice(idx, 1);
+        try {
+            await saveOrdersDirect();
+            renderAdminOrders();
+            alert('Order database se delete ho gaya.');
+        } catch (e) {
+            orders.splice(idx, 0, order);
             renderAdminOrders();
         }
+    }
+ 
 
-        async function deleteOrderAt(index) {
-            const orders = storeData.orders || [];
-            const order = orders[index];
-            if (!order) return alert('Order list update ho gayi hai. Orders tab dobara kholein.');
-            if (!confirm(`Order ${order.orderId} ko permanently delete karna hai?`)) return;
-            orders.splice(index, 1);
-            const saved = await saveCloudData();
-            if (saved) {
-                renderAdminOrders();
-                alert('Order admin list aur database se delete ho gaya.');
-            } else {
-                orders.splice(index, 0, order);
-                renderAdminOrders();
-            }
-        }
 
         async function updateLogo() {
             const file = document.getElementById('logoInput').files[0];
