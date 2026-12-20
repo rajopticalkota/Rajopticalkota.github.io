@@ -293,6 +293,16 @@
 #buyModal .lens-info-number {flex:0 0 13px!important;width:13px!important;height:13px!important;font-size:8px!important;line-height:13px!important}
 #buyModal .lens-info-icon {font-size:10px!important;line-height:1!important}
 </style>
+<style id="compactTryOnCart">
+#tryOnProductCard{position:relative;left:auto;right:auto;bottom:auto;min-height:0;gap:8px;padding:6px 8px;margin:6px 0;border-radius:9px;box-shadow:0 1px 5px #0002;backdrop-filter:none;align-items:center}
+#tryOnProductCard>img{width:54px;height:42px;border-radius:5px;flex:0 0 54px}
+#tryOnProductCard .tryon-product-details{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;align-items:center}
+#tryOnProductCard .tryon-product-details strong{font-size:11px;line-height:1.2;grid-column:1/-1}
+#tryOnProductCard .tryon-product-price{gap:4px;grid-column:1}
+#tryOnProductCard .tryon-product-price b{font-size:13px}#tryOnProductCard .tryon-product-price s,#tryOnProductCard .tryon-product-price span{font-size:10px}
+#tryOnProductCard #tryOnCardSize{grid-column:1;font-size:10px}
+#tryOnProductCard .tryon-buy-btn{grid-column:2;grid-row:2 / span 2;align-self:center;font-size:11px;line-height:1.2;padding:6px 8px;border-radius:6px;min-height:0;white-space:nowrap}
+</style>
 </head>
 <body>
     <div class="top-banner">🏠 HOME EYE TESTING & EYEWEAR SERVICE — AVAILABLE IN KOTA & NEARBY AREAS! Book a Home Visit for Eye Testing, Frame Selection & Lens Selection! | 🎉 Blue Cut Lenses Starting at ₹349</div>
@@ -709,7 +719,7 @@
     <div id="tryOnModal" class="modal" style="z-index:1200;">
         <div class="modal-content tryon-modal-content" style="max-width:760px;">
             <div class="tryon-appbar">
-                <button class="tryon-icon-btn" onclick="closeTryOn()" aria-label="Back">‹</button>
+                <button type="button" class="tryon-pill-btn" onclick="backToProductsFromTryOn()" aria-label="Back to products" style="background:#111827;color:white;font-size:12px;min-width:0;height:30px;padding:0 9px;">‹ Back</button>
                 <strong>Virtual Try-On</strong>
                 <button class="tryon-pill-btn" onclick="resetTryOnFit()">♧ Redo size</button>
                 <button class="tryon-icon-btn" onclick="toggleTryOnFavorite()" id="tryOnFavoriteBtn" aria-label="Favorite">♡</button>
@@ -730,6 +740,7 @@
                     <button onclick="shareTryOnProduct()">☏<small>Share</small></button>
                     <button onclick="showSimilarFrames()">▣<small>Similar</small></button>
                 </div>
+            </div>
                 <div class="tryon-product-overlay" id="tryOnProductCard">
                     <img id="tryOnProductImage" alt="Selected frame product">
                     <div class="tryon-product-details">
@@ -739,7 +750,6 @@
                         <button class="tryon-buy-btn" onclick="openBuyModal(tryOnFrame && tryOnFrame.id)">Add To Cart / Buy</button>
                     </div>
                 </div>
-            </div>
             <div class="tryon-size-row" aria-label="Frame sizes">
                 <button onclick="setTryOnSize('S')">S</button><button class="active" onclick="setTryOnSize('M')">M</button><button onclick="setTryOnSize('L')">L</button>
                 <span class="tryon-color-divider"></span><span class="tryon-color-dot active" id="tryOnColorDot" title="Selected frame color"></span>
@@ -755,7 +765,7 @@
                 <button onclick="showTryOnPhotos()">▧<span>Photos</span></button>
                 <button onclick="showTryOnVideo()">▷<span>Videos</span></button>
                 <button onclick="showTryOn360()">◎<span>360 View</span></button>
-                <button class="active" onclick="startTryOn()">♧<span>3D Try On</span></button>
+                <button class="active" onclick="startTryOn()">♧<span>Face Try On</span></button>
             </div>
             <div class="tryon-actions tryon-toolbar">
                 <button id="startTryOnBtn" class="btn-primary" onclick="startTryOn()">▶ Start Camera</button>
@@ -2630,7 +2640,8 @@ async function renderCustomerOrders() {
             tryOnUserScale = 1;
             tryOnUserOffsetY = 0;
             tryOnLastFace = null;
-            glasses.src = photo;
+            tryOnColorBase = null;
+            glasses.removeAttribute('src');
             glasses.style.display = 'none';
             // Product listing photos are usually shot on white. Remove only near-white
             // background pixels and crop to the actual frame so the face preview does
@@ -2663,6 +2674,8 @@ async function renderCustomerOrders() {
             document.getElementById('startTryOnBtn').disabled = false;
             document.getElementById('startTryOnBtn').textContent = '▶ Start Camera';
             openModal('tryOnModal');
+            // Start the front camera from the Try On click; permission may be required.
+            startTryOn();
         }
 
         // Prepare a front-frame overlay. Remove only near-white background connected
@@ -2670,6 +2683,9 @@ async function renderCustomerOrders() {
         let tryOnColorBase = null;
         let tryOnSelectedColor = 'Original';
         let tryOnColorRequest = 0;
+        // Produce a transparent, tightly cropped front overlay. White studio
+        // backgrounds and clear/white lens areas are removed together.
+        // Complex backgrounds and reflections require a prepared transparent PNG.
         function prepareTryOnFramePhoto(src) {
             return new Promise(resolve => {
                 const img = new Image();
@@ -2677,34 +2693,37 @@ async function renderCustomerOrders() {
                 img.onload = () => {
                     try {
                         const c = document.createElement('canvas');
-                        const scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+                        const scale = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
                         const w = c.width = Math.max(1, Math.round(img.naturalWidth * scale));
                         const h = c.height = Math.max(1, Math.round(img.naturalHeight * scale));
                         const ctx = c.getContext('2d', {willReadFrequently:true});
                         ctx.drawImage(img, 0, 0, w, h);
-                        const im = ctx.getImageData(0, 0, w, h), d = im.data;
-                        const seen = new Uint8Array(w*h), queue = new Int32Array(w*h);
-                        let head=0, tail=0;
-                        function add(n) {
-                            if (seen[n]) return;
-                            seen[n]=1;
-                            const i=n*4;
-                            if (d[i+3] < 20 || (d[i]>235 && d[i+1]>235 && d[i+2]>235)) queue[tail++]=n;
+                        const im = ctx.getImageData(0,0,w,h), d = im.data;
+                        let minX=w, minY=h, maxX=-1, maxY=-1;
+                        for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
+                            const i=(y*w+x)*4;
+                            const lo=Math.min(d[i],d[i+1],d[i+2]);
+                            const hi=Math.max(d[i],d[i+1],d[i+2]);
+                            // Preserve existing transparency; remove near-white
+                            // background and white lens interiors, soften edges.
+                            if (lo>235 && hi-lo<20) d[i+3]=0;
+                            else if (lo>210 && hi-lo<24)
+                                d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,(235-lo)/25)));
+                            if (d[i+3]>24) {
+                                minX=Math.min(minX,x); maxX=Math.max(maxX,x);
+                                minY=Math.min(minY,y); maxY=Math.max(maxY,y);
+                            }
                         }
-                        for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
-                        for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
-                        while(head<tail){
-                            const n=queue[head++], x=n%w, y=Math.floor(n/w);
-                            d[n*4+3]=0;
-                            if(x>0)add(n-1); if(x<w-1)add(n+1);
-                            if(y>0)add(n-w); if(y<h-1)add(n+w);
-                        }
+                        if(maxX<minX || maxY<minY) { resolve(src); return; }
                         ctx.putImageData(im,0,0);
-                        resolve(c.toDataURL('image/png'));
+                        const out=document.createElement('canvas');
+                        out.width=maxX-minX+1; out.height=maxY-minY+1;
+                        out.getContext('2d').drawImage(c,minX,minY,out.width,out.height,0,0,out.width,out.height);
+                        resolve(out.toDataURL('image/png'));
                     } catch(e) { resolve(src); }
                 };
-                img.onerror = () => resolve(src);
-                img.src = src;
+                img.onerror=()=>resolve(src);
+                img.src=src;
             });
         }
         function applyTryOnColor(name) {
@@ -2780,8 +2799,8 @@ async function renderCustomerOrders() {
                     const face = results.multiFaceLandmarks && results.multiFaceLandmarks[0];
                     const overlay = document.getElementById('tryOnGlasses');
                     const stage = document.getElementById('tryOnStage');
-                    if (!face || !overlay.complete || !overlay.naturalWidth) {
-                        overlay.style.display = 'none'; info.textContent = 'Your face is not clearly visible. Improve the lighting and look at the camera.'; return;
+                    if (!face || !tryOnPreparedPhoto || !overlay.complete || !overlay.naturalWidth) {
+                        overlay.style.display = 'none'; tryOnSmoothed = null; info.textContent = 'Your face is not clearly visible. Improve the lighting and look at the camera.'; return;
                     }
                     // Requested FaceMesh anchors: eye corners 33/263 and nose bridge 168.
                     // Convert into mirrored preview coordinates, then sort left-to-right to avoid 180-degree flips.
@@ -2920,220 +2939,15 @@ async function renderCustomerOrders() {
             btn.disabled = false; btn.textContent = '▶ Start Camera';
         }
 
+        function backToProductsFromTryOn() {
+            closeTryOn();
+            const grid = document.getElementById('productGrid');
+            if (grid) grid.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+
         function openModal(id) { document.getElementById(id).style.display = 'block'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 // लेंसकार्ट जैसा 3D Head-Turn + लाइव 360° चारों तरफ घूमने वाला व्यू कोड
-(function fixLenskartTryOn() {
-  const glassImg = document.getElementById('tryOnGlasses');
-  const stage = document.getElementById('tryOnStage');
-  if (!glassImg || !stage) return;
-  glassImg.crossOrigin = "Anonymous";
-
-  let leftTemple = document.getElementById('tryOnLeftTemple');
-  let rightTemple = document.getElementById('tryOnRightTemple');
-  if (!leftTemple) {
-    leftTemple = document.createElement('div');
-    leftTemple.id = 'tryOnLeftTemple';
-    rightTemple = document.createElement('div');
-    rightTemple.id = 'tryOnRightTemple';
-    [leftTemple, rightTemple].forEach(el => {
-      el.style.cssText = 'position:absolute;height:5px;border-radius:3px;pointer-events:none;display:none;z-index:2;box-shadow:0 1px 2px rgba(0,0,0,0.22);';
-      stage.appendChild(el);
-    });
-  }
-
-  // 360° व्यू के लिए अलग से 3D घुमाव कंटेनर बनाएं
-  let view360Box = document.getElementById('live360ViewBox');
-  if (!view360Box) {
-    view360Box = document.createElement('div');
-    view360Box.id = 'live360ViewBox';
-    view360Box.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle,#ffffff 45%,#eef2f7 100%);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:15;touch-action:none;cursor:grab;';
-    view360Box.innerHTML = `
-      <div id="spin360Wrapper" style="position:relative;transform-style:preserve-3d;transition:transform 0.08s ease-out;">
-        <img id="spin360Img" style="width:240px;max-width:72vw;display:block;filter:drop-shadow(0 14px 18px rgba(0,0,0,0.18));" />
-        <div id="spin360LeftArm" style="position:absolute;top:26%;left:4px;width:130px;height:6px;border-radius:3px;transform-origin:left center;transform:rotateY(88deg);"></div>
-        <div id="spin360RightArm" style="position:absolute;top:26%;right:4px;width:130px;height:6px;border-radius:3px;transform-origin:right center;transform:rotateY(-88deg);"></div>
-      </div>
-      <div style="margin-top:26px;background:rgba(15,23,42,0.75);color:#fff;padding:6px 14px;border-radius:20px;font-size:12px;">↔ Drag to rotate or watch the automatic 360° view</div>
-    `;
-    stage.appendChild(view360Box);
-  }
-
-  let frameColor = 'rgba(40,40,40,0.92)';
-  let smoothYaw = 0;
-  let is360Active = false;
-  let autoAngle = 0;
-  let isDragging = false;
-  let startX = 0;
-
-  // "360 View" बटन दबाने पर लाइव 3D रोटेशन चालू करना
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button, div');
-    if (!btn) return;
-    const txt = (btn.innerText || '').trim();
-    if (txt.includes('360 View')) {
-      is360Active = true;
-      view360Box.style.display = 'flex';
-      const spinImg = document.getElementById('spin360Img');
-      spinImg.src = glassImg.src;
-      document.getElementById('spin360LeftArm').style.background = frameColor;
-      document.getElementById('spin360RightArm').style.background = frameColor;
-    } else if (txt.includes('3D Try On') || txt.includes('Photos') || txt.includes('Videos')) {
-      is360Active = false;
-      view360Box.style.display = 'none';
-    }
-  });
-
-  // ग्राहक उंगली से भी चश्मे को चारों तरफ घुमा सके
-  view360Box.addEventListener('pointerdown', (e) => { isDragging = true; startX = e.clientX; });
-  window.addEventListener('pointerup', () => { isDragging = false; });
-  view360Box.addEventListener('pointermove', (e) => {
-    if (!isDragging || !is360Active) return;
-    autoAngle += (e.clientX - startX) * 0.8;
-    startX = e.clientX;
-  });
-
-  function makeCleanFrontFrame() {
-    if (!glassImg.src || (glassImg.dataset.cleaned === glassImg.src)) return;
-    if (!glassImg.naturalWidth) return;
-
-    const w = glassImg.naturalWidth;
-    const h = glassImg.naturalHeight;
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = w;
-    canvas.height = h;
-    ctx.drawImage(glassImg, 0, 0);
-
-    try {
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
-
-      let minX = w, minY = h, maxX = 0, maxY = 0;
-      let rSum = 0, gSum = 0, bSum = 0, count = 0;
-
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const i = (y * w + x) * 4;
-          const r = data[i], g = data[i + 1], b = data[i + 2];
-          if (r > 220 && g > 220 && b > 220) {
-            data[i + 3] = 0;
-          } else if (data[i + 3] > 180) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-            rSum += r; gSum += g; bSum += b; count++;
-          }
-        }
-      }
-
-      ctx.putImageData(imgData, 0, 0);
-
-      if (count > 0) {
-        const avgR = Math.round(rSum / count);
-        const avgG = Math.round(gSum / count);
-        const avgB = Math.round(bSum / count);
-        const alpha = (avgR > 190 && avgG > 190 && avgB > 190) ? 0.65 : 0.95;
-        frameColor = `rgba(${avgR},${avgG},${avgB},${alpha})`;
-      }
-
-      if (maxX > minX && maxY > minY) {
-        const cropW = maxX - minX + 1;
-        const cropH = maxY - minY + 1;
-        const cropCanvas = document.createElement('canvas');
-        cropCanvas.width = cropW;
-        cropCanvas.height = cropH;
-        cropCanvas.getContext('2d').drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
-
-        const cleanUrl = cropCanvas.toDataURL('image/png');
-        glassImg.dataset.cleaned = cleanUrl;
-        glassImg.src = cleanUrl;
-        const spinImg = document.getElementById('spin360Img');
-        if (spinImg) spinImg.src = cleanUrl;
-      }
-    } catch (e) {}
-
-    if (typeof tryOnUserOffsetY !== 'undefined') tryOnUserOffsetY = 12;
-    if (typeof tryOnUserScale !== 'undefined' && tryOnUserScale === 1) tryOnUserScale = 1.05;
-  }
-
-  function updateLoop() {
-    // 1. अगर 360 View चालू है तो चश्मे को चारों तरफ घुमाएं
-    if (is360Active) {
-      if (!isDragging) autoAngle = (autoAngle + 0.45) % 360;
-        
-      const wrap = document.getElementById('spin360Wrapper');
-      if (wrap) {
-        wrap.style.transform = `perspective(650px) rotateY(${autoAngle.toFixed(1)}deg)`;
-      }
-      requestAnimationFrame(updateLoop);
-      return;
-    }
-
-    // 2. लाइव फेस Try-On में 3D घुमाव और कान की डंडी अपडेट करें
-    if (glassImg.style.display === 'none' || !glassImg.offsetWidth) {
-      leftTemple.style.display = 'none';
-      rightTemple.style.display = 'none';
-      requestAnimationFrame(updateLoop);
-      return;
-    }
-
-    let targetYaw = 0;
-    if (typeof tryOnLastFace !== 'undefined' && tryOnLastFace && tryOnLastFace.length > 454) {
-      const nose = tryOnLastFace[168];
-      const leftEar = tryOnLastFace[234];
-      const rightEar = tryOnLastFace[454];
-      const midX = (leftEar.x + rightEar.x) / 2;
-      const faceW = Math.max(0.01, Math.abs(rightEar.x - leftEar.x));
-      targetYaw = ((midX - nose.x) / faceW) * 95;
-      targetYaw = Math.max(-42, Math.min(42, targetYaw));
-    }
-    smoothYaw += (targetYaw - smoothYaw) * 0.25;
-
-    let baseTf = glassImg.style.transform || '';
-    baseTf = baseTf.replace(/perspective\([^)]+\)\s*/g, '').replace(/rotateY\([^)]+\)\s*/g, '');
-    glassImg.style.transform = `perspective(420px) rotateY(${smoothYaw.toFixed(1)}deg) ${baseTf}`.trim();
-
-    const rect = glassImg.getBoundingClientRect();
-    const sRect = stage.getBoundingClientRect();
-    const topY = (rect.top - sRect.top) + rect.height * 0.25;
-    const leftX = rect.left - sRect.left;
-    const rightX = rect.right - sRect.left;
-
-    leftTemple.style.background = frameColor;
-    rightTemple.style.background = frameColor;
-
-    if (smoothYaw > 7) {
-      const len = Math.min(80, Math.abs(smoothYaw) * 2.2);
-      leftTemple.style.display = 'block';
-      leftTemple.style.width = len + 'px';
-      leftTemple.style.left = (leftX - len + 4) + 'px';
-      leftTemple.style.top = topY + 'px';
-      leftTemple.style.transformOrigin = 'right center';
-      leftTemple.style.transform = 'rotate(-6deg)';
-      rightTemple.style.display = 'none';
-    } else if (smoothYaw < -7) {
-      const len = Math.min(80, Math.abs(smoothYaw) * 2.2);
-      rightTemple.style.display = 'block';
-      rightTemple.style.width = len + 'px';
-      rightTemple.style.left = (rightX - 4) + 'px';
-      rightTemple.style.top = topY + 'px';
-      rightTemple.style.transformOrigin = 'left center';
-      rightTemple.style.transform = 'rotate(6deg)';
-      leftTemple.style.display = 'none';
-    } else {
-      leftTemple.style.display = 'none';
-      rightTemple.style.display = 'none';
-    }
-
-    requestAnimationFrame(updateLoop);
-  }
-
-  // Overlay preparation and colour selection are handled by prepareTryOnFramePhoto.
-  requestAnimationFrame(updateLoop);
-})();
-      
 // एडमिन पैनल में 1-क्लिक HD स्लो-मोशन 360° शोकेस (बिना डाउनलोड)
 (function addAdmin3DVideoButton() {
   const adminPanel = document.getElementById('adminPanel') || document.querySelector('[id*="admin" i]');
