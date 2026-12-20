@@ -605,7 +605,7 @@
             </div>
 
             <div id="tabFrames" class="admin-section active">
-                <h3>Add a New Frame (Up to 4 HD Photos + Video)</h3>
+                <h3>Add a New Frame (Up to 4 HD Photos + Video)</h3><p class="meta">Colour variants: har colour ke liye bilkul same Model / Title, Category, Size aur Frame Type rakhein. Sirf Color aur us colour ki photos badlein. Customer colour select karega to photo, price, try-on aur order usi variant ka hoga.</p>
                 <div class="row-2" style="margin-top:10px;">
                     <div class="form-group"><label>Frame Model / Title *</label><input type="text" id="fModel" placeholder="e.g. ROK-2026-GLD"></div>
                     <div class="form-group"><label>Category</label><select id="fCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Sunglasses">Sunglasses</option><option value="Computer Glasses">Computer Glasses</option></select></div>
@@ -745,6 +745,11 @@
                 <span class="tryon-color-divider"></span><span class="tryon-color-dot active" id="tryOnColorDot" title="Selected frame color"></span>
                 <small id="tryOnColorLabel"></small>
             </div>
+            <div id="tryOnColorChoices" role="group" aria-label="Frame colour preview" style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:8px 0;">
+                <strong style="font-size:12px;">Frame colour:</strong>
+                <button type="button" data-color="Original" aria-pressed="false" onclick="applyTryOnColor('Original')" style="display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:18px;font-size:11px;"><span style="width:13px;height:13px;border-radius:50%;background:#fff;border:1px solid #94a3b8;"></span>Original</button><button type="button" data-color="Black" aria-pressed="false" onclick="applyTryOnColor('Black')" style="display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:18px;font-size:11px;"><span style="width:13px;height:13px;border-radius:50%;background:#232328;border:1px solid #94a3b8;"></span>Black</button><button type="button" data-color="Brown" aria-pressed="false" onclick="applyTryOnColor('Brown')" style="display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:18px;font-size:11px;"><span style="width:13px;height:13px;border-radius:50%;background:#744627;border:1px solid #94a3b8;"></span>Brown</button><button type="button" data-color="Blue" aria-pressed="false" onclick="applyTryOnColor('Blue')" style="display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:18px;font-size:11px;"><span style="width:13px;height:13px;border-radius:50%;background:#265bbe;border:1px solid #94a3b8;"></span>Blue</button><button type="button" data-color="Grey" aria-pressed="false" onclick="applyTryOnColor('Grey')" style="display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:18px;font-size:11px;"><span style="width:13px;height:13px;border-radius:50%;background:#737882;border:1px solid #94a3b8;"></span>Grey</button><button type="button" data-color="Pink" aria-pressed="false" onclick="applyTryOnColor('Pink')" style="display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:18px;font-size:11px;"><span style="width:13px;height:13px;border-radius:50%;background:#dc5d91;border:1px solid #94a3b8;"></span>Pink</button>
+            </div>
+            <style>#tryOnColorChoices button.active{border:2px solid #2563eb!important;background:#eff6ff!important;}</style>
             <div class="tryon-info" id="tryOnInfo">Tap Start Camera and position your face in front of the camera.</div>
             <div class="tryon-bottom-nav">
                 <button onclick="showTryOnPhotos()">▧<span>Photos</span></button>
@@ -1437,6 +1442,33 @@
             return percent > 0 ? `<span class="discount-badge">${percent}% OFF</span>` : '';
         }
 
+        // Product colour variants share the same model name; each variant keeps its own photo, price and order ID.
+        const productColourSelection = new Map();
+        function productColourKey(f) {
+            // Use the same model title for all colour variants.
+            return JSON.stringify([String(f.model || '').trim().toLowerCase().replace(/\s+/g,' '), String(f.cat || ''), String(f.type || 'Full Frame'), String(f.size || 'Medium')]);
+        }
+        function productColourVariants(f) {
+            const key = productColourKey(f);
+            return (storeData.frames || []).filter(x => productColourKey(x) === key);
+        }
+        function selectProductColour(id) {
+            const f = (storeData.frames || []).find(x => String(x.id) === String(id));
+            if (!f) return;
+            productColourSelection.set(productColourKey(f), String(f.id));
+            renderProducts();
+        }
+        function productColourButtons(f) {
+            const variants = productColourVariants(f);
+            if (variants.length < 2) return '';
+            const seen = new Set();
+            return '<div class="product-colour-options" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center"><small>Choose colour:</small>' + variants.filter(v => { const c=String(v.color || '').trim().toLowerCase(); if(seen.has(c)) return false; seen.add(c); return true; }).map(v => {
+                const active = String(v.id) === String(f.id);
+                const label = String(v.color || 'Original').replace(/[&<>"']/g, '');
+                const id = String(v.id).replace(/[^0-9]/g,'');
+                return `<button type="button" aria-pressed="${active}" onclick="selectProductColour(${id})" style="border:1px solid ${active ? '#000042' : '#cbd5e1'};border-radius:12px;padding:5px 10px;font-size:12px;cursor:pointer;background:${active ? '#000042' : '#fff'};color:${active ? '#fff' : '#334155'}">${label}</button>`;
+            }).join('') + '</div>';
+        }
         function renderProducts() {
             const cat = document.getElementById('filterCat').value;
             const type = document.getElementById('filterType').value;
@@ -1454,7 +1486,11 @@
                 grid.innerHTML = "<p style='padding:15px; background:#fff; border-radius:8px;'>No frames found. Try changing your filters.</p>";
                 return;
             }
-            grid.innerHTML = filtered.map(f => {
+            // Show one card per model, switching to the chosen real colour variant.
+            const groups = new Map();
+            filtered.forEach(f => { const key=productColourKey(f); if(!groups.has(key)) groups.set(key,[]); groups.get(key).push(f); });
+            const visible = Array.from(groups.entries()).map(([key, variants]) => variants.find(v => String(v.id) === productColourSelection.get(key)) || variants[0]);
+            grid.innerHTML = visible.map(f => {
                 const photos = f.photos || [];
                 let thumbs = photos.map((p, idx) => `<img src="${p}" loading="lazy" class="${idx === 0 ? 'active' : ''}" onclick="switchMedia(${f.id}, 'img', '${p}', this)">`).join('');
                 if (f.video) thumbs += `<span onclick="switchMedia(${f.id}, 'video', '${f.video}', this)">▶ Video</span>`;
@@ -1469,6 +1505,7 @@
                                 <h3>${f.model}</h3>
                                 <div class="price">₹${f.price} ${mrpHtml}</div>
                                 <div class="meta">🎨 <b>Color:</b> ${f.color} | 📏 <b>Size:</b> ${f.size || 'Medium'}</div>
+                                ${productColourButtons(f)}
                                 ${productReviewMarkup('frame', f.id)}
                                 <span class="policy-tag">🔄 2-Day Return Policy (Manufacturing Defects / Incorrect Lens Power)</span>
                             </div>
@@ -2601,7 +2638,8 @@ async function renderCustomerOrders() {
             prepareTryOnFramePhoto(photo).then(src => {
                 if (tryOnFrame && String(tryOnFrame.id) === String(frameId)) {
                     tryOnPreparedPhoto = src;
-                    glasses.src = src;
+                    tryOnColorBase = src;
+                    applyTryOnColor(tryOnSelectedColor);
                 }
             }).catch(() => { tryOnPreparedPhoto = photo; });
             document.getElementById('tryOnProductName').textContent = `${frame.model || 'Frame'} • ${frame.color || ''} • Product size: ${frame.size || 'Medium'}`;
@@ -2612,6 +2650,7 @@ async function renderCustomerOrders() {
             document.getElementById('tryOnMrp').textContent = validMrp ? `₹${Number(frame.mrp).toLocaleString('en-IN')}` : '';
             document.getElementById('tryOnDiscount').textContent = validMrp ? `${Math.round((Number(frame.mrp)-Number(frame.price))/Number(frame.mrp)*100)}% OFF` : '';
             document.getElementById('tryOnCardSize').textContent = `Size: ${frame.size || 'Medium'} • ${frame.color || 'Frame'}`;
+            applyTryOnColor('Original');
             document.getElementById('tryOnColorLabel').textContent = frame.color || 'Original colour';
             document.getElementById('tryOnColorDot').style.background = tryOnCssColor(frame.color || 'black');
             document.getElementById('tryOnFavoriteBtn').textContent = '♡';
@@ -2626,11 +2665,87 @@ async function renderCustomerOrders() {
             openModal('tryOnModal');
         }
 
+        // Prepare a front-frame overlay. Remove only near-white background connected
+        // to the image border; retain the original product photo in the store.
+        let tryOnColorBase = null;
+        let tryOnSelectedColor = 'Original';
+        let tryOnColorRequest = 0;
         function prepareTryOnFramePhoto(src) {
-            // Preserve original product photo: pixel-based white removal damages
-            // silver/white rimless frames and creates speckled holes in try-on.
-            // Upload transparent PNG product images for a clean overlay.
-            return Promise.resolve(src);
+            return new Promise(resolve => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    try {
+                        const c = document.createElement('canvas');
+                        const scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+                        const w = c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+                        const h = c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+                        const ctx = c.getContext('2d', {willReadFrequently:true});
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const im = ctx.getImageData(0, 0, w, h), d = im.data;
+                        const seen = new Uint8Array(w*h), queue = new Int32Array(w*h);
+                        let head=0, tail=0;
+                        function add(n) {
+                            if (seen[n]) return;
+                            seen[n]=1;
+                            const i=n*4;
+                            if (d[i+3] < 20 || (d[i]>235 && d[i+1]>235 && d[i+2]>235)) queue[tail++]=n;
+                        }
+                        for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
+                        for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
+                        while(head<tail){
+                            const n=queue[head++], x=n%w, y=Math.floor(n/w);
+                            d[n*4+3]=0;
+                            if(x>0)add(n-1); if(x<w-1)add(n+1);
+                            if(y>0)add(n-w); if(y<h-1)add(n+w);
+                        }
+                        ctx.putImageData(im,0,0);
+                        resolve(c.toDataURL('image/png'));
+                    } catch(e) { resolve(src); }
+                };
+                img.onerror = () => resolve(src);
+                img.src = src;
+            });
+        }
+        function applyTryOnColor(name) {
+            tryOnSelectedColor = name;
+            document.querySelectorAll('#tryOnColorChoices button').forEach(b => {
+                const active = b.dataset.color === name;
+                b.classList.toggle('active',active);
+                b.setAttribute('aria-pressed',String(active));
+            });
+            document.getElementById('tryOnColorLabel').textContent = name + ' (preview)';
+            document.getElementById('tryOnColorDot').style.background = tryOnCssColor(name);
+            const base = tryOnColorBase;
+            if(!base) return;
+            const overlay = document.getElementById('tryOnGlasses');
+            const token = ++tryOnColorRequest;
+            if(name === 'Original') { overlay.src = base; return; }
+            const palette = {Black:[35,35,40],Brown:[116,70,39],Blue:[38,91,190],Grey:[115,120,130],Pink:[220,93,145]};
+            const rgb = palette[name];
+            if(!rgb) return;
+            const img = new Image();
+            img.onload = () => {
+                if(token !== tryOnColorRequest || base !== tryOnColorBase) return;
+                try {
+                    const c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+                    const ctx=c.getContext('2d',{willReadFrequently:true}); ctx.drawImage(img,0,0);
+                    const im=ctx.getImageData(0,0,c.width,c.height), d=im.data;
+                    for(let i=0;i<d.length;i+=4){
+                        if(!d[i+3]) continue;
+                        const l=(d[i]*.2126+d[i+1]*.7152+d[i+2]*.0722);
+                        // Leave bright lens reflections and highlights mostly unchanged.
+                        const strength=Math.max(0,Math.min(.9,(245-l)/100));
+                        const shade=.55+.65*l/255;
+                        for(let k=0;k<3;k++) d[i+k]=Math.round(d[i+k]*(1-strength)+Math.min(255,rgb[k]*shade)*strength);
+                    }
+                    ctx.putImageData(im,0,0); overlay.src=c.toDataURL('image/png');
+                } catch(e) {
+                    document.getElementById('tryOnInfo').textContent='Colour preview unavailable for this image. Use an uploaded local image.';
+                }
+            };
+            img.onerror=()=>{};
+            img.src=base;
         }
 
         async function loadTryOnLibrary() {
@@ -2734,6 +2849,7 @@ async function renderCustomerOrders() {
 
         function tryOnCssColor(value) {
             const v=String(value||'').toLowerCase();
+            if(v.includes('pink')) return '#dc5d91'; if(v.includes('grey')||v.includes('gray')) return '#737882';
             if(v.includes('gold')) return '#c6a15b'; if(v.includes('silver')) return '#c0c0c0';
             if(v.includes('blue')) return '#4778b8'; if(v.includes('red')) return '#b91c1c';
             if(v.includes('brown')) return '#795548'; if(v.includes('white')) return '#f8fafc';
@@ -3014,7 +3130,7 @@ async function renderCustomerOrders() {
     requestAnimationFrame(updateLoop);
   }
 
-  glassImg.addEventListener('load', makeCleanFrontFrame);
+  // Overlay preparation and colour selection are handled by prepareTryOnFramePhoto.
   requestAnimationFrame(updateLoop);
 })();
       
