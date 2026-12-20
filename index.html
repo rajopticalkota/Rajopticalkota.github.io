@@ -447,7 +447,7 @@
                 </div>
                 <div class="form-group"><label for="homeVisitService">Service Required *</label><select id="homeVisitService" required><option value="Eye Testing + Frame & Lens Selection">Eye Testing + Frame & Lens Selection</option><option value="Frame Selection + Lens Consultation">Frame Selection + Lens Consultation</option><option value="Eye Testing Only">Eye Testing Only</option><option value="Frame & Lens Selection Only">Frame & Lens Selection Only</option></select></div>
                 <div class="form-group"><label for="homeFrameChoice">Preferred Frame (Optional)</label><select id="homeFrameChoice"><option value="Not selected yet">Not selected yet — I want to choose at home</option></select></div>
-                <div class="form-group"><label for="homeLensChoice">Preferred Lens (Optional)</label><select id="homeLensChoice"><option value="Not selected yet">Not selected yet — I want advice at home</option></select></div>
+                <div class="form-group"><label for="homeLensChoice">Preferred Lens (i)</label><select id="homeLensChoice"><option value="Not selected yet">Not selected yet — I want advice at home</option></select></div>
                 <div class="form-group"><label for="homeVisitNotes">Additional Requirements (Optional)</label><textarea id="homeVisitNotes" rows="2" maxlength="300" placeholder="Any special request or details"></textarea></div>
                 <p style="font-size:12px;color:#64748b;margin:8px 0 12px;">Home visits are available in Kota and nearby areas only. Requests are subject to location coverage and appointment availability. We will confirm your visit by phone or WhatsApp.</p>
                 <button type="submit" class="btn-wa" style="width:100%;padding:12px;">📲 Send Home Visit Request on WhatsApp</button>
@@ -896,42 +896,52 @@
             return response.json();
         }
 
-        async function loadCloudData() {
-            if (cloudLoadPromise) return cloudLoadPromise;
-            cloudLoadPromise = (async () => {
-                try {
-                    // Do not download orders, admin password, or the ad video on every customer visit.
-                    // Fetch frames first and paint the shop immediately; lens/logo sync must not
-                    // hold product cards behind a slow, unrelated Firebase response.
-                    const frames = await fetchFirebaseChild('frames');
-                    if (frames !== null) storeData.frames = Array.isArray(frames) ? frames : Object.values(frames);
-                    cloudCatalogLoaded = true;
-                    renderProducts();
-                    document.getElementById('loadingOverlay').style.display = 'none';
-                    document.getElementById('syncStatusText').innerText = 'Products loaded • Syncing details…';
-                    saveLocalCache();
+            async function loadCloudData() {
+        if (cloudLoadPromise) return cloudLoadPromise;
+        // 1. पहले ही मिलीसेकंड में लोडिंग पर्दा हटा दें ताकि कोई बटन जाम न हो
+        const overlay = document.getElementById('loadingOverlay');
+        if (overlay) overlay.style.display = 'none';
 
-                    const [lenses, logo, appIcon, offers, reviews] = await Promise.all([
-                        fetchFirebaseChild('lenses'), fetchFirebaseChild('logo'), fetchFirebaseChild('appIcon'), fetchFirebaseChild('offers'), fetchFirebaseChild('reviews')
-                    ]);
-                    if (offers !== null) storeData.offers = Array.isArray(offers) ? offers : Object.values(offers);
-                    if (reviews !== null) storeData.reviews = Array.isArray(reviews) ? reviews : Object.values(reviews);
-                    if (lenses !== null) storeData.lenses = (Array.isArray(lenses) ? lenses : Object.values(lenses)).map(l => ({ ...l, index: l.index || ((String(l.feature || '').match(/\b1\.(?:[0-9]{2})\b/) || [])[0] || 'Not specified') }));
-                    if (logo !== null) storeData.logo = logo;
-                    if (appIcon !== null) storeData.appIcon = appIcon;
-                    applyStoreBranding();
-                    renderOffers();
-                    renderProducts();
-                    document.getElementById('syncStatusText').innerText = 'Cloud Connected ✅';
-                    await saveLocalCache();
-                } catch (err) {
-                    document.getElementById('syncStatusText').innerText = 'Offline / Showing saved products';
-                    document.getElementById('loadingOverlay').style.display = 'none';
-                    renderProducts();
-                } finally { cloudLoadPromise = null; }
-            })();
-            return cloudLoadPromise;
-        }
+        cloudLoadPromise = (async () => {
+            try {
+                // 2. पहले हल्की चीजें (logo, appIcon, offers, lenses) तुरंत लाएं (0.5 सेकंड में)
+                const [lenses, logo, appIcon, offers, reviews] = await Promise.all([
+                    fetchFirebaseChild('lenses'),
+                    fetchFirebaseChild('logo'),
+                    fetchFirebaseChild('appIcon'),
+                    fetchFirebaseChild('offers'),
+                    fetchFirebaseChild('reviews')
+                ]);
+                if (offers !== null) storeData.offers = Array.isArray(offers) ? offers : Object.values(offers);
+                if (reviews !== null) storeData.reviews = Array.isArray(reviews) ? reviews : Object.values(reviews);
+                if (lenses !== null) storeData.lenses = Array.isArray(lenses) ? lenses : Object.values(lenses).map(l => ({ ...l, price: Number(l.price) || 0 }));
+                if (logo !== null) storeData.logo = logo;
+                if (appIcon !== null) storeData.appIcon = appIcon;
+                applyStoreBranding();
+                renderOffers();
+
+                // 3. अब भारी frames को बैकग्राउंड में लाएं बिना स्क्रीन रोके
+                const frames = await fetchFirebaseChild('frames');
+                if (frames !== null) storeData.frames = Array.isArray(frames) ? frames : Object.values(frames);
+                cloudCatalogLoaded = true;
+                renderProducts();
+                const syncEl = document.getElementById('syncStatusText');
+                if (syncEl) syncEl.innerText = 'Cloud Connected ✅';
+                await saveLocalCache();
+            } catch (err) {
+                const syncEl = document.getElementById('syncStatusText');
+                if (syncEl) syncEl.innerText = 'Offline / Saved products';
+                renderProducts();
+            } finally {
+                if (overlay) overlay.style.display = 'none';
+                cloudLoadPromise = null;
+            }
+        })();
+        return cloudLoadPromise;
+    
+
+    
+        
 
         async function ensureFullStoreLoaded() {
             if (fullStoreLoaded) return;
@@ -3012,7 +3022,8 @@ async function checkAdminOrdersPrivately() {
       playAdminBell();
       const latestOrder = ordersList[0] || {};
       showAdminOnlyBanner(latestOrder);
-      if (document.getElementById('tabOrders')?.classList.contains('active')) {
+      if (document.getElementById('adminModal')?.classList.contains('active')) {
+          
         renderAdminOrders();
       }
     }
@@ -3028,6 +3039,28 @@ if ('serviceWorker' in navigator) {
 }
         
   
+    window.openModal = function(id) {
+        const overlay = document.getElementById('loadingOverlay');
+        if (overlay) overlay.style.display = 'none';
+        document.querySelectorAll('.modal').forEach(m => {
+            if (m.id !== id) {
+                m.classList.remove('active');
+                m.style.display = 'none';
+            }
+        });
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('active');
+        el.style.display = 'flex';
+        el.style.zIndex = '999999';
+    };
+
+    window.closeModal = function(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('active');
+        el.style.display = 'none';
+    };
 
     </script>
 </body>
