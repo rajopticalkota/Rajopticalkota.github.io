@@ -1245,6 +1245,26 @@
             box.innerHTML = offers.length ? offers.map(o => `<div class="offer-admin-item"><div><b>${escapeOfferText(o.title || 'Offer')}</b><div class="meta">${escapeOfferText(o.badge || '')} ${o.startDate ? '• From ' + o.startDate : ''} ${o.endDate ? '• Till ' + o.endDate : ''}</div></div><button class="btn-danger" onclick="deleteStoreOffer('${String(o.id).replace(/'/g, '')}')">Delete</button></div>`).join('') : '<p class="meta">Abhi koi offer add nahi kiya gaya.</p>';
         }
         function escapeOfferText(value) { return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+    function openModal(id) {
+        document.querySelectorAll('.modal').forEach(m => {
+            if (m.id !== id) {
+                m.classList.remove('active');
+                m.style.display = 'none';
+            }
+        });
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('active');
+        el.style.display = 'flex';
+        el.style.zIndex = '99999';
+    }
+
+    function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('active');
+        el.style.display = 'none';
+    }
 
 
         let activeReviewProduct = null;
