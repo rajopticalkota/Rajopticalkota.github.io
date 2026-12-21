@@ -537,15 +537,15 @@ header{padding:8px 14px;gap:8px}
                     <tbody>
                         <tr>
                             <td><strong>Right (OD)</strong></td>
-                            <td><input type="text" id="reSph" placeholder="0.00"></td>
-                            <td><input type="text" id="reCyl" placeholder="0.00"></td>
+                            <td><input type="text" id="reSph" oninput="calculateTotal()" placeholder="0.00"></td>
+                            <td><input type="text" id="reCyl" oninput="calculateTotal()" placeholder="0.00"></td>
                             <td><input type="text" id="reAxis" placeholder="180"></td>
                             <td><input type="text" id="reAdd" placeholder="+0.00"></td>
                         </tr>
                         <tr>
                             <td><strong>Left (OS)</strong></td>
-                            <td><input type="text" id="leSph" placeholder="0.00"></td>
-                            <td><input type="text" id="leCyl" placeholder="0.00"></td>
+                            <td><input type="text" id="leSph" oninput="calculateTotal()" placeholder="0.00"></td>
+                            <td><input type="text" id="leCyl" oninput="calculateTotal()" placeholder="0.00"></td>
                             <td><input type="text" id="leAxis" placeholder="180"></td>
                             <td><input type="text" id="leAdd" placeholder="+0.00"></td>
                         </tr>
@@ -716,6 +716,7 @@ header{padding:8px 14px;gap:8px}
             <h2>⚙ Raj Optical Kota - Admin Panel</h2>
             <div class="tabs">
                 <button class="btn-primary" onclick="switchTab('tabFrames')">+ Add Frame</button>
+                <button class="btn-outline" onclick="switchTab('tabManageFrames'); renderAdminFrames();">✏️ Edit / Manage Frames</button>
                 <button class="btn-outline" onclick="switchTab('tabOrders'); renderAdminOrders();">Orders & Status <span id="adminOrderBadge" style="display:none; background:#dc2626; color:#fff; padding:2px 7px; border-radius:99px; font-size:11px; margin-left:4px;">0</span></button>
 
                 
@@ -1970,9 +1971,10 @@ header{padding:8px 14px;gap:8px}
                             const parsed = Number.parseFloat(String(raw).trim());
                             return Number.isFinite(parsed) ? parsed : 0;
                         };
-                        const highCylinder = readPower('reCyl') < -2.00 || readPower('leCyl') < -2.00;
-                        const highSpherical = readPower('reSph') < -6.00 || readPower('leSph') < -6.00;
-                        if (highCylinder || highSpherical) lensSurcharge = 200;
+                        const rightEyeQualifies = readPower('reCyl') < -2.00 || readPower('reSph') < -6.00;
+                        const leftEyeQualifies  = readPower('leCyl') < -2.00 || readPower('leSph') < -6.00;
+                        // Add ₹200 only once if either eye qualifies (never once per eye/field).
+                        if (rightEyeQualifies || leftEyeQualifies) lensSurcharge = 200;
                     }
                     finalLensPrice += lensSurcharge;
                     subtotal += finalLensPrice;
@@ -2436,7 +2438,7 @@ async function renderCustomerOrders() {
 
         function renderAdminFrames() {
             const list = document.getElementById('adminFramesList');
-            list.innerHTML = (storeData.frames || []).map((f, index) => `<div class="list-item"><div><strong>${f.model || 'Unnamed frame'}</strong> (${f.color || ''}) - ₹${Number(f.price || 0).toLocaleString('en-IN')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-outline" onclick="editFrameAt(${index})">Edit</button><button class="btn-danger" onclick="deleteFrameAt(${index})">Delete</button></div></div>`).join('') || '<p>No frames added yet.</p>';
+            list.innerHTML = (storeData.frames || []).map((f, index) => `<div class="list-item"><div style="min-width:0;flex:1"><strong>${escapeOfferText(f.model || 'Unnamed frame')}</strong><br><small>${escapeOfferText(f.color || '')} · ${escapeOfferText(f.cat || 'Men')} · ${escapeOfferText(f.type || 'Full Frame')} · ${escapeOfferText(f.size || 'Medium')}</small><br><b>₹${Number(f.price || 0).toLocaleString('en-IN')}</b>${f.mrp ? ` <small>MRP ₹${Number(f.mrp).toLocaleString('en-IN')}</small>` : ''}<br><small>${(f.photos || []).length} photos · ${f.video ? 'Video added' : 'No video'}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-outline" onclick="editFrameAt(${index})">✏️ Edit</button><button class="btn-danger" onclick="deleteFrameAt(${index})">Delete</button></div></div>`).join('') || '<p>No frames added yet.</p>';
         }
         let editingFrameId = null;
         function editFrameAt(index) {
