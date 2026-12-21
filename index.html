@@ -358,7 +358,7 @@
             </select>
             <input type="text" id="searchBox" placeholder="🔍 Search by Model Number or Color..." onkeyup="debouncedRender()">
         </div>
-        <h2 style="margin-top:8px;">👓 Shop Eyewear — Available Products</h2>
+        <h2 style="margin-top:8px;">👓 All Products — Raj Optical Kota</h2>
         <div id="loadingOverlay">
             <div>⚡ Loading Raj Optical Kota Collection...</div>
             <div class="skeleton-grid">
@@ -636,6 +636,7 @@
                     <div class="form-group"><label>Photo 4 (Back View)</label><input type="file" id="fImg4" accept="image/*"></div>
                     <div class="form-group"><label>Photo 5 (Frame on Face)</label><input type="file" id="fImg5" accept="image/*"></div>
                 </div>
+                <div class="form-group"><label>Try-on overlay PNG (optional, transparent background; front frame only, no arms)</label><input type="file" id="fTryOnPng" accept="image/png"></div>
                 <div class="form-group"><label>Product Video (Optional MP4 - HD, Max 20MB)</label><input type="file" id="fVideo" accept="video/mp4,video/*"></div>
                 <button id="uploadFrameBtn" class="btn-success" style="width:100%; padding:12px;" onclick="addFrame()">🚀 Save & Publish Frame</button>
             </div>
@@ -774,7 +775,7 @@
                 <button class="btn-outline" onclick="adjustTryOn('up',3)">↓ Move down</button>
                 <button class="btn-outline" onclick="captureTryOn()">📷 Save Photo</button>
             </div>
-            <p class="meta" style="font-size:11px;">Virtual try-on is an on-screen preview. Fit and colour depend on the uploaded product photos and camera conditions.</p>
+            <p class="meta" style="font-size:11px;">Virtual try-on is a live 2D/2.5D preview. Accurate behind-ear temple wrapping needs a separate 3D frame model (GLB/GLTF) or prepared side-arm assets for each product.</p>
         </div>
     </div>
 
@@ -1497,10 +1498,10 @@
                 grid.innerHTML = "<p style='padding:15px; background:#fff; border-radius:8px;'>No frames found. Try changing your filters.</p>";
                 return;
             }
-            // Show one card per model, switching to the chosen real colour variant.
-            const groups = new Map();
-            filtered.forEach(f => { const key=productColourKey(f); if(!groups.has(key)) groups.set(key,[]); groups.get(key).push(f); });
-            const visible = Array.from(groups.entries()).map(([key, variants]) => variants.find(v => String(v.id) === productColourSelection.get(key)) || variants[0]);
+            // Show every matching product as its own card on the storefront.
+            // Do not collapse colour variants: customers should see the full catalogue
+            // immediately when the app opens, including each separately uploaded item.
+            const visible = filtered;
             grid.innerHTML = visible.map(f => {
                 const photos = f.photos || [];
                 let thumbs = photos.map((p, idx) => `<img src="${p}" loading="lazy" class="${idx === 0 ? 'active' : ''}" onclick="switchMedia(${f.id}, 'img', '${p}', this)">`).join('');
@@ -2224,6 +2225,20 @@ async function renderCustomerOrders() {
                 return alert(videoError.message || 'The video could not be read. Try MP4 format.');
             }
 
+            let tryOnPng = "";
+            try {
+                const pngFile = document.getElementById('fTryOnPng').files[0];
+                if (pngFile) {
+                    if (pngFile.type !== 'image/png' || pngFile.size > 2*1024*1024) throw new Error('Try-on PNG must be a transparent PNG, max 2 MB.');
+                    tryOnPng = await readFileAsDataURL(pngFile);
+                    const test = new Image(); test.src = tryOnPng; await test.decode();
+                    const c = document.createElement('canvas'); c.width=test.width; c.height=test.height;
+                    const ctx=c.getContext('2d'); ctx.drawImage(test,0,0);
+                    const d=ctx.getImageData(0,0,c.width,c.height).data;
+                    let transparent=false; for(let i=3;i<d.length;i+=4) if(d[i]===0){transparent=true;break;}
+                    if(!transparent) throw new Error('Try-on PNG needs transparent background and clear lens areas.');
+                }
+            } catch(e) { btn.innerText="🚀 Save & Publish Frame"; btn.disabled=false; return alert(e.message || 'PNG could not be read.'); }
             if (!storeData.frames) storeData.frames = [];
             const newFrameId = Date.now();
             storeData.frames.unshift({
@@ -2231,7 +2246,7 @@ async function renderCustomerOrders() {
                 size: document.getElementById('fSize').value,
                 cat: document.getElementById('fCat').value,
                 type: document.getElementById('fType').value,
-                photos, video
+                photos, video, tryOnPng
             });
 
             const saved = await saveCatalogData("frames");
@@ -2632,7 +2647,7 @@ async function renderCustomerOrders() {
         function openTryOn(frameId) {
             const frame = (storeData.frames || []).find(f => String(f.id) === String(frameId));
             if (!frame) return alert('Frame not found. Please refresh the page.');
-            const photo = (frame.photos || [])[0];
+            const photo = frame.tryOnPng || (frame.photos || [])[0];
             if (!photo) return alert('No photo is available for this frame.');
             tryOnFrame = frame;
             const glasses = document.getElementById('tryOnGlasses');
@@ -2649,14 +2664,15 @@ async function renderCustomerOrders() {
             // not become a floating white rectangle. Keep this as a visual estimate.
             prepareTryOnFramePhoto(photo).then(src => {
                 if (tryOnFrame && String(tryOnFrame.id) === String(frameId)) {
+                    if (!src) { document.getElementById('tryOnInfo').textContent='Transparent frame PNG required for this photo.'; return; }
                     tryOnPreparedPhoto = src;
                     tryOnColorBase = src;
                     applyTryOnColor(tryOnSelectedColor);
                 }
-            }).catch(() => { tryOnPreparedPhoto = photo; });
+            }).catch(() => { tryOnPreparedPhoto = null; });
             document.getElementById('tryOnProductName').textContent = `${frame.model || 'Frame'} • ${frame.color || ''} • Product size: ${frame.size || 'Medium'}`;
             document.getElementById('tryOnCardTitle').textContent = frame.model || 'Selected Frame';
-            document.getElementById('tryOnProductImage').src = photo;
+            document.getElementById('tryOnProductImage').src = (frame.photos || [])[0] || photo;
             document.getElementById('tryOnOfferPrice').textContent = `₹${Number(frame.price || 0).toLocaleString('en-IN')}`;
             const validMrp = Number(frame.mrp) > Number(frame.price || 0);
             document.getElementById('tryOnMrp').textContent = validMrp ? `₹${Number(frame.mrp).toLocaleString('en-IN')}` : '';
@@ -2679,14 +2695,12 @@ async function renderCustomerOrders() {
             startTryOn();
         }
 
-        // Prepare a front-frame overlay. Remove only near-white background connected
-        // to the image border; retain the original product photo in the store.
+        // Prepare a transparent frame overlay. Remove only near-white pixels
+        // connected to the photo border, so pale lens reflections inside a frame
+        // are not accidentally erased. For busy backgrounds, use a transparent PNG.
         let tryOnColorBase = null;
         let tryOnSelectedColor = 'Original';
         let tryOnColorRequest = 0;
-        // Produce a transparent, tightly cropped front overlay. White studio
-        // backgrounds and clear/white lens areas are removed together.
-        // Complex backgrounds and reflections require a prepared transparent PNG.
         function prepareTryOnFramePhoto(src) {
             return new Promise(resolve => {
                 const img = new Image();
@@ -2700,30 +2714,43 @@ async function renderCustomerOrders() {
                         const ctx = c.getContext('2d', {willReadFrequently:true});
                         ctx.drawImage(img, 0, 0, w, h);
                         const im = ctx.getImageData(0,0,w,h), d = im.data;
-                        let minX=w, minY=h, maxX=-1, maxY=-1;
-                        for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
-                            const i=(y*w+x)*4;
-                            const lo=Math.min(d[i],d[i+1],d[i+2]);
-                            const hi=Math.max(d[i],d[i+1],d[i+2]);
-                            // Preserve existing transparency; remove near-white
-                            // background and white lens interiors, soften edges.
-                            if (lo>235 && hi-lo<20) d[i+3]=0;
-                            else if (lo>210 && hi-lo<24)
-                                d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,(235-lo)/25)));
-                            if (d[i+3]>24) {
-                                minX=Math.min(minX,x); maxX=Math.max(maxX,x);
-                                minY=Math.min(minY,y); maxY=Math.max(maxY,y);
-                            }
+                        const seen = new Uint8Array(w*h), queue = new Int32Array(w*h);
+                        let head = 0, tail = 0;
+                        const isBg = (idx) => {
+                            const i=idx*4, r=d[i], g=d[i+1], b=d[i+2];
+                            const lo=Math.min(r,g,b), hi=Math.max(r,g,b);
+                            return lo>188 && hi-lo<34;
+                        };
+                        const add = idx => {
+                            if(idx<0 || idx>=w*h || seen[idx] || !isBg(idx)) return;
+                            seen[idx]=1; queue[tail++]=idx;
+                        };
+                        // Flood-fill from all four edges; enclosed pale lens areas stay intact.
+                        for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
+                        for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
+                        while(head<tail){
+                            const n=queue[head++], x=n%w, y=(n/w)|0;
+                            if(x>0)add(n-1); if(x<w-1)add(n+1);
+                            if(y>0)add(n-w); if(y<h-1)add(n+w);
                         }
-                        if(maxX<minX || maxY<minY) { resolve(src); return; }
+                        let minX=w,minY=h,maxX=-1,maxY=-1;
+                        for(let n=0;n<w*h;n++){
+                            const i=n*4;
+                            if(seen[n]) d[i+3]=0;
+                            if(d[i+3]>24){const x=n%w,y=(n/w)|0;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+                        }
+                        if(maxX<minX || maxY<minY){resolve(null);return;}
                         ctx.putImageData(im,0,0);
+                        const pad=Math.max(2,Math.round(Math.min(maxX-minX+1,maxY-minY+1)*.012));
+                        minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+                        maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
                         const out=document.createElement('canvas');
-                        out.width=maxX-minX+1; out.height=maxY-minY+1;
+                        out.width=maxX-minX+1;out.height=maxY-minY+1;
                         out.getContext('2d').drawImage(c,minX,minY,out.width,out.height,0,0,out.width,out.height);
                         resolve(out.toDataURL('image/png'));
-                    } catch(e) { resolve(src); }
+                    } catch(e) { resolve(null); }
                 };
-                img.onerror=()=>resolve(src);
+                img.onerror=()=>resolve(null);
                 img.src=src;
             });
         }
@@ -2803,11 +2830,12 @@ async function renderCustomerOrders() {
                     if (!face || !tryOnPreparedPhoto || !overlay.complete || !overlay.naturalWidth) {
                         overlay.style.display = 'none'; tryOnSmoothed = null; info.textContent = 'Your face is not clearly visible. Improve the lighting and look at the camera.'; return;
                     }
-                    // Requested FaceMesh anchors: eye corners 33/263 and nose bridge 168.
-                    // Convert into mirrored preview coordinates, then sort left-to-right to avoid 180-degree flips.
-                    const leftEye = face[33];
-                    const rightEye = face[263];
+                    // Use eye-centre landmarks for a more stable bridge/width fit.
+                    // Preview is mirrored, so map both camera axes into the visible stage.
+                    const eyeA = face[133] || face[33];
+                    const eyeB = face[362] || face[263];
                     const noseBridge = face[168] || face[6] || face[1];
+                    const noseTip = face[1] || noseBridge;
                     const stageW = stage.clientWidth, stageH = stage.clientHeight;
                     const videoW = video.videoWidth || 640, videoH = video.videoHeight || 480;
                     const coverScale = Math.max(stageW / videoW, stageH / videoH);
@@ -2815,43 +2843,41 @@ async function renderCustomerOrders() {
                     const cropX = (renderedW - stageW) / 2, cropY = (renderedH - stageH) / 2;
                     const mapX = nx => stageW - (nx * renderedW - cropX);
                     const mapY = ny => ny * renderedH - cropY;
-                    let x1 = mapX(leftEye.x), y1 = mapY(leftEye.y);
-                    let x2 = mapX(rightEye.x), y2 = mapY(rightEye.y);
-                    if (x1 > x2) { [x1, x2] = [x2, x1]; [y1, y2] = [y2, y1]; }
-                    const centerX = mapX(noseBridge.x);
-                    const centerY = mapY(noseBridge.y);
-                    const dx = x2 - x1, dy = y2 - y1;
-                    const eyeDistance = Math.hypot(dx, dy);
-                    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-                    const glassesWidth = Math.max(stageW * .18, Math.min(stageW * .82, eyeDistance * 1.65 * tryOnUserScale));
-                    const target = { x:centerX, y:centerY + tryOnUserOffsetY, width:glassesWidth, angle:Math.max(-25,Math.min(25,angle)) };
-                    tryOnLastFace = {stageW,stageH};
-                    if (!tryOnSmoothed) tryOnSmoothed = {...target};
-                    const smooth = .42;
-                    for (const key of ['x','y','width']) tryOnSmoothed[key] += (target[key]-tryOnSmoothed[key])*smooth;
-                    let angleDelta = ((target.angle-tryOnSmoothed.angle+540)%360)-180;
-                    tryOnSmoothed.angle += angleDelta*smooth;
-                    const ratio = overlay.naturalHeight / overlay.naturalWidth;
-                    overlay.style.width = `${tryOnSmoothed.width}px`;
-                    overlay.style.height = `${tryOnSmoothed.width*ratio}px`;
-                    overlay.style.left = `${tryOnSmoothed.x}px`;
-                    overlay.style.top = `${tryOnSmoothed.y}px`;
-                    // Approximate head-turn foreshortening from the nose position relative
-                    // to the eye line. This is a 2D preview, not a calibrated 3D model.
-                    const eyeMidX = (x1+x2)/2;
-                    const yawEstimate = Math.max(-1,Math.min(1,(centerX-eyeMidX)/Math.max(1,eyeDistance)*3));
-                    const previousYaw = Number.isFinite(tryOnSmoothed.yaw) ? tryOnSmoothed.yaw : yawEstimate;
-                    tryOnSmoothed.yaw = previousYaw + (yawEstimate-previousYaw)*.25;
-                    const foreshorten = 1 - .18*Math.abs(tryOnSmoothed.yaw);
-                    overlay.style.transform = `translate(-50%,-50%) rotate(${tryOnSmoothed.angle}deg) scaleX(${foreshorten})`;
-                    overlay.style.display = tryOnFrameHidden ? 'none' : 'block';
+                    let x1=mapX(eyeA.x), y1=mapY(eyeA.y), x2=mapX(eyeB.x), y2=mapY(eyeB.y);
+                    if(x1>x2){[x1,x2]=[x2,x1];[y1,y2]=[y2,y1];}
+                    const centerX=mapX(noseBridge.x);
+                    const eyeMidY=(y1+y2)/2;
+                    const dx=x2-x1,dy=y2-y1,eyeDistance=Math.hypot(dx,dy);
+                    const angle=Math.atan2(dy,dx)*180/Math.PI;
+                    // Frame front spans beyond the eye centres; the bridge remains anchored on the nose.
+                    const glassesWidth=Math.max(stageW*.24,Math.min(stageW*.92,eyeDistance*2.18*tryOnUserScale));
+                    const noseDrop=(mapY(noseTip.y)-mapY(noseBridge.y));
+                    const target={x:centerX,y:eyeMidY+noseDrop*.10+tryOnUserOffsetY,width:glassesWidth,angle:Math.max(-22,Math.min(22,angle))};
+                    tryOnLastFace={stageW,stageH};
+                    if(!tryOnSmoothed)tryOnSmoothed={...target,yaw:0};
+                    const smooth=.34;
+                    for(const key of ['x','y','width'])tryOnSmoothed[key]+=(target[key]-tryOnSmoothed[key])*smooth;
+                    const angleDelta=((target.angle-tryOnSmoothed.angle+540)%360)-180;
+                    tryOnSmoothed.angle+=angleDelta*smooth;
+                    // Estimate yaw using nose displacement from the eye midpoint.
+                    // This adds a restrained 2.5D width change; it is not true 3D geometry.
+                    const yawEstimate=Math.max(-.72,Math.min(.72,(centerX-((x1+x2)/2))/Math.max(1,eyeDistance)*2.2));
+                    tryOnSmoothed.yaw+=(yawEstimate-tryOnSmoothed.yaw)*.22;
+                    const foreshorten=Math.max(.72,Math.sqrt(Math.max(.52,1-tryOnSmoothed.yaw*tryOnSmoothed.yaw)));
+                    const ratio=overlay.naturalHeight/overlay.naturalWidth;
+                    overlay.style.width=`${tryOnSmoothed.width}px`;
+                    overlay.style.height=`${tryOnSmoothed.width*ratio}px`;
+                    overlay.style.left=`${tryOnSmoothed.x}px`;
+                    overlay.style.top=`${tryOnSmoothed.y}px`;
+                    overlay.style.transform=`translate(-50%,-50%) rotate(${tryOnSmoothed.angle}deg) scaleX(${foreshorten})`;
+                    overlay.style.display=tryOnFrameHidden?'none':'block';
                     const faceLeft = face[234], faceRight = face[454];
                     const faceWidth = Math.abs(faceRight.x-faceLeft.x);
                     const eyeRatio = faceWidth ? eyeDistance/(faceWidth*stageW) : 0;
                     let faceFit = 'Medium face estimate';
                     if (eyeRatio > 0.43) faceFit = 'Narrow face estimate';
                     else if (eyeRatio < 0.34) faceFit = 'Wide face estimate';
-                    info.textContent = `Face tracking ON • ${faceFit} • Eye-line angle tracking active • Frame size: ${Math.round(tryOnUserScale*100)}%`; 
+                    info.textContent = `Face tracking ON • Eye alignment active • Head-turn perspective preview • Frame size: ${Math.round(tryOnUserScale*100)}%`; 
                 });
                 tryOnCamera = new Camera(video, {onFrame: async () => { if (tryOnFaceMesh) await tryOnFaceMesh.send({image:video}); }, width:640, height:480});
                 tryOnCamera.start();
