@@ -210,7 +210,17 @@
         .tryon-appbar{display:flex;align-items:center;gap:8px;min-height:48px;margin-bottom:6px;color:#111827}.tryon-appbar strong{font-size:18px;flex:1}.tryon-icon-btn,.tryon-pill-btn{border:0;background:#eef2f7;color:#111827;border-radius:22px;min-width:38px;height:38px;font-size:22px}.tryon-pill-btn{padding:0 12px;font-size:13px;font-weight:700}.tryon-side-left,.tryon-side-right{position:absolute;z-index:5;top:22%;display:flex;flex-direction:column;align-items:center;gap:12px}.tryon-side-left{left:8px}.tryon-side-right{right:8px}.tryon-side-left button,.tryon-side-right button{border:0;border-radius:16px;background:rgba(15,23,42,.52);color:white;padding:8px 6px;min-width:42px;font-size:21px;backdrop-filter:blur(6px)}.tryon-side-left small,.tryon-side-right small{display:block;font-size:10px;line-height:1.2}.tryon-side-left input{writing-mode:vertical-lr;direction:rtl;height:150px;width:24px;accent-color:white}.tryon-product-overlay{left:12px;right:12px;bottom:12px;min-height:100px}.tryon-buy-btn{border:0;background:#090947;color:white;border-radius:10px;padding:9px 12px;font-weight:800}.tryon-size-row{display:flex;align-items:center;gap:10px;margin:10px 0;overflow:auto}.tryon-size-row button{width:46px;height:42px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;font-weight:800}.tryon-size-row button.active{background:#111827;color:#fff}.tryon-color-divider{height:36px;border-left:2px solid #cbd5e1;margin:0 3px}.tryon-color-dot{width:34px;height:34px;border-radius:50%;background:#252525;border:3px solid white;outline:2px solid #111827}.tryon-size-row small{font-size:11px;color:#475569}.tryon-bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.tryon-bottom-nav button{border:1px solid #555078;background:#28283d;color:white;border-radius:16px;min-height:72px;font-size:24px;font-weight:700}.tryon-bottom-nav button span{display:block;font-size:12px;margin-top:5px}.tryon-bottom-nav button.active{background:#fff;color:#11145b;border-color:#11145b}.tryon-actions{margin-top:8px}.tryon-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tryon-toolbar button{min-height:44px}
         @media(max-width:520px){#tryOnModal{padding:0!important}#tryOnModal .modal-content.tryon-modal-content{width:100%;max-width:none!important;min-height:100dvh;max-height:100dvh;margin:0;padding:10px 10px 18px;border-radius:0;overflow-y:auto}.tryon-stage{aspect-ratio:3/4;width:100%;margin:6px auto;border-radius:0}.tryon-product-overlay{left:8px;right:8px;bottom:8px;min-height:88px}.tryon-product-overlay>img{height:76px}.tryon-side-left{left:5px;top:17%}.tryon-side-right{right:5px;top:17%}.tryon-side-left input{height:125px}.tryon-bottom-nav button{min-height:66px}.tryon-info{font-size:11px;padding:8px;margin:6px 0}}
         
-    </style>
+    
+        .product-colour-options{margin:5px 0 5px;padding:4px 5px;border:1px solid #f2c46d;border-radius:7px;background:#fffbeb}
+        .product-colour-heading{display:flex;align-items:center;gap:5px;color:#78350f;font-size:10px;font-weight:800;margin-bottom:4px;line-height:1.1}.product-colour-heading .current-colour{font-size:9px;font-weight:700;color:#1d4ed8;background:#eff6ff;padding:2px 5px;border-radius:8px;margin-left:auto}
+        .product-colour-heading span{font-size:9px;background:#fef3c7;padding:1px 5px;border-radius:10px}
+        .product-colour-swatches{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+        .product-colour-swatches::-webkit-scrollbar{display:none}
+        .product-colour-swatch{position:relative;width:26px;min-width:26px;height:26px;min-height:26px;display:flex;align-items:center;justify-content:center;padding:3px;border:1px solid #a8a29e;border-radius:5px;background:#fff;font-size:0;line-height:1;overflow:hidden;cursor:pointer;touch-action:manipulation}
+        .product-colour-swatch.active{border:2px solid #1d4ed8;background:#eff6ff;box-shadow:0 0 0 2px #bfdbfe}.product-colour-swatch:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+        .colour-dot{display:block;width:19px;height:19px;flex:0 0 19px;border-radius:3px;background:var(--swatch);border:1px solid #64748b}
+        .product-colour-swatch b{position:absolute;font-size:8px;line-height:8px;color:#fff;text-shadow:0 1px 2px #000}
+</style>
 <style id="compactServiceLayout">
 /* Restore normal page scrolling; keep service information compact. */
 #productGrid { max-height:none; overflow:visible; overscroll-behavior:auto; scrollbar-gutter:auto; }
@@ -303,6 +313,70 @@
 #tryOnProductCard #tryOnCardSize{grid-column:1;font-size:10px}
 #tryOnProductCard .tryon-buy-btn{grid-column:2;grid-row:2 / span 2;align-self:center;font-size:11px;line-height:1.2;padding:6px 8px;border-radius:6px;min-height:0;white-space:nowrap}
 </style>
+<style id="reduce-product-card-height">
+/* Keep the original product-card layout and text sizing; reduce only image height. */
+.card-media { height: 200px; }
+@media (max-width: 550px) { .card-media { height: 180px; } }
+</style>
+
+<style id="lenskart-style-shop-categories">
+.shop-category-panel{background:linear-gradient(135deg,#f8fbff,#f0fdfa);border:1px solid #dbeafe;border-radius:15px;padding:13px;margin:14px 0 10px;box-shadow:0 3px 12px #0f172a0a}
+.shop-category-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 11px;color:#10234b;flex-wrap:wrap}
+.shop-category-heading strong{font-size:15px}.shop-category-heading span{font-size:11px;color:#64748b}
+.shop-category-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.shop-category-chip{min-width:0;min-height:72px;border:1px solid #dbe3ef;border-radius:11px;background:#fff;color:#24324b;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:0 1px 3px #0f172a0a;transition:.18s}
+.shop-category-chip span{font-size:23px;line-height:1.1}.shop-category-chip b{font-size:11px;line-height:1.15;text-align:center}.shop-category-chip.active{border:2px solid #0f766e;background:#ecfdf5;color:#065f46;box-shadow:0 3px 10px #0f766e20}
+@media(max-width:520px){.shop-category-panel{padding:10px}.shop-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.shop-category-chip{min-height:67px}.shop-category-chip span{font-size:21px}.shop-category-chip b{font-size:10px}.shop-category-heading strong{font-size:13px}}
+</style>
+
+
+<style id="compact-store-top-layout">
+/* Slightly compact the complete customer-facing store, especially the top area. */
+.top-banner{padding:6px 10px;font-size:12px}
+.policy-bar{padding:6px 10px;font-size:11px;border-bottom-width:1px}
+header{padding:8px 14px;gap:8px}
+.brand{gap:9px}
+.brand img{width:46px;height:46px}
+.brand h1{font-size:18px}
+.brand p{font-size:11px}
+.live-badge{font-size:10px;padding:2px 7px}
+.nav-btns{gap:6px;margin-top:4px}
+.nav-btns button{padding:7px 10px;font-size:12px}
+.container{padding-left:12px;padding-right:12px}
+.shop-category-panel{padding:9px;margin:9px 0 7px;border-radius:12px}
+.shop-category-heading{margin:0 2px 7px;gap:5px}
+.shop-category-heading strong{font-size:13px}
+.shop-category-heading span{font-size:10px}
+.shop-category-grid{gap:6px}
+.shop-category-chip{min-height:60px;padding:5px 3px;gap:3px;border-radius:9px}
+.shop-category-chip span{font-size:20px}
+.shop-category-chip b{font-size:10px}
+.filters{padding:9px;margin:9px 0;gap:7px;border-radius:9px}
+.filters select,.filters input{padding:7px 9px;font-size:12px;min-width:120px}
+.offers-display{margin:9px 0 11px;min-height:118px;padding:16px 48px 16px 16px;border-radius:12px}
+.offer-slide-content h2{font-size:clamp(18px,3.5vw,25px)}
+.offer-slide-content p{font-size:12px}
+.ad-banner{padding:11px;margin-top:10px;border-radius:10px}
+.ad-banner video{max-height:280px}
+@media(max-width:550px){
+ header{padding:7px 9px;gap:6px}
+ .brand img{width:40px;height:40px}
+ .brand h1{font-size:16px}
+ .brand p{font-size:10px}
+ .nav-btns{gap:5px}
+ .nav-btns button{padding:6px 8px;font-size:11px}
+ .container{padding-left:9px;padding-right:9px}
+ .shop-category-panel{padding:8px;margin:7px 0 6px}
+ .shop-category-grid{gap:5px}
+ .shop-category-chip{min-height:55px}
+ .shop-category-chip span{font-size:18px}
+ .shop-category-chip b{font-size:9px}
+ .filters{padding:7px;margin:7px 0;gap:6px}
+ .filters select,.filters input{padding:7px;font-size:11px;min-width:105px}
+ .offers-display{min-height:105px;padding:13px 42px 13px 13px}
+}
+</style>
+
 </head>
 <body>
     <div class="top-banner">🏠 HOME EYE TESTING & EYEWEAR SERVICE — AVAILABLE IN KOTA & NEARBY AREAS! Book a Home Visit for Eye Testing, Frame Selection & Lens Selection! | 🎉 Blue Cut Lenses Starting at ₹349</div>
@@ -334,12 +408,28 @@
             <div class="offer-slide-controls"><button type="button" class="btn-outline" onclick="changeOfferSlide(-1)" aria-label="Previous offer">‹</button><span id="offerSlideCount"></span><button type="button" class="btn-outline" onclick="changeOfferSlide(1)" aria-label="Next offer">›</button></div>
         </section>
 
+        <section class="shop-category-panel" aria-label="Shop by category">
+            <div class="shop-category-heading"><strong>🛍️ Apni pasand ka chashma chunein</strong><span>Category par tap karke products dekhein</span></div>
+            <div class="shop-category-grid">
+                <button type="button" class="shop-category-chip active" data-filter-kind="all" onclick="setShopCategory('all','All')"><span>👓</span><b>All Frames</b></button>
+                <button type="button" class="shop-category-chip" data-filter-kind="cat" data-filter-value="Men" onclick="setShopCategory('cat','Men')"><span>👨</span><b>Men</b></button>
+                <button type="button" class="shop-category-chip" data-filter-kind="cat" data-filter-value="Women" onclick="setShopCategory('cat','Women')"><span>👩</span><b>Women</b></button>
+                <button type="button" class="shop-category-chip" data-filter-kind="cat" data-filter-value="Kids" onclick="setShopCategory('cat','Kids')"><span>🧒</span><b>Kids</b></button>
+                <button type="button" class="shop-category-chip" data-filter-kind="cat" data-filter-value="Unisex" onclick="setShopCategory('cat','Unisex')"><span>🧑‍🤝‍🧑</span><b>Unisex</b></button>
+                <button type="button" class="shop-category-chip" data-filter-kind="type" data-filter-value="Full Frame" onclick="setShopCategory('type','Full Frame')"><span>🟦</span><b>Full Frame</b></button>
+                <button type="button" class="shop-category-chip" data-filter-kind="type" data-filter-value="Half Frame" onclick="setShopCategory('type','Half Frame')"><span>◧</span><b>Half Frame</b></button>
+                <button type="button" class="shop-category-chip" data-filter-kind="type" data-filter-value="Rimless" onclick="setShopCategory('type','Rimless')"><span>✨</span><b>Rimless</b></button>
+                <button type="button" class="shop-category-chip" data-filter-kind="cat" data-filter-value="Reading Power" onclick="setShopCategory('cat','Reading Power')"><span>📖</span><b>Reading Power</b></button>
+            </div>
+        </section>
         <div class="filters">
             <select id="filterCat" onchange="renderProducts()">
-                <option value="All">All Eyewear (Men, Women & Kids)</option>
+                <option value="All">All Categories</option>
                 <option value="Men">👨 Men Eyewear</option>
                 <option value="Women">👩 Women Eyewear</option>
                 <option value="Kids">🧒 Kids Eyewear</option>
+                <option value="Unisex">🧑‍🤝‍🧑 Unisex Eyewear</option>
+                <option value="Reading Power">📖 Reading Power</option>
                 <option value="Sunglasses">🕶 Sunglasses</option>
                 <option value="Computer Glasses">💻 Computer Glasses</option>
             </select>
@@ -348,6 +438,7 @@
                 <option value="Full Frame">Full Frame</option>
                 <option value="Half Frame">Half Frame</option>
                 <option value="Rimless">Rimless</option>
+                <option value="Unisex Frame">Unisex Frame</option>
                 <option value="Supra Frame">Supra Frame</option>
             </select>
             <select id="filterSize" onchange="renderProducts()">
@@ -596,6 +687,28 @@
         </div>
     </div>
 
+    <!-- EDIT FRAME MODAL -->
+    <div id="editFrameModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('editFrameModal')">✕</button>
+            <h2>✏️ Edit Product Listing</h2>
+            <p class="meta" style="margin:8px 0 14px;">Update product details, replace photos if needed, then publish to all customers.</p>
+            <div class="row-2">
+                <div class="form-group"><label>Frame Model / Title *</label><input id="editFrameModel" type="text"></div>
+                <div class="form-group"><label>Frame Colour *</label><input id="editFrameColor" type="text"></div>
+                <div class="form-group"><label>Offer Price (₹) *</label><input id="editFramePrice" type="number" min="0"></div>
+                <div class="form-group"><label>MRP (₹)</label><input id="editFrameMrp" type="number" min="0"></div>
+                <div class="form-group"><label>Category</label><select id="editFrameCat"><option>Men</option><option>Women</option><option>Kids</option><option>Unisex</option><option>Reading Power</option><option>Sunglasses</option><option>Computer Glasses</option></select></div>
+                <div class="form-group"><label>Size</label><select id="editFrameSize"><option>Small</option><option>Medium</option><option>Large</option></select></div>
+            </div>
+            <div class="form-group"><label>Frame Type</label><select id="editFrameType"><option>Full Frame</option><option>Half Frame</option><option>Rimless</option><option>Unisex Frame</option><option>Supra Frame</option></select></div>
+            <div class="form-group"><label>Current Photos</label><div id="editFrameCurrentPhotos"></div></div>
+            <div class="form-group"><label>Replace product photos (up to 5; leave empty to keep current photos)</label><input id="editFramePhotos" type="file" accept="image/*" multiple></div>
+            <div class="form-group"><label>Replace product video (optional; leave empty to keep current video)</label><input id="editFrameVideo" type="file" accept="video/*"></div>
+            <button id="saveFrameEditBtn" class="btn-success" style="width:100%;padding:12px;" onclick="saveFrameEdit()">Save & Publish Changes</button>
+        </div>
+    </div>
+
     <!-- ADMIN MODAL -->
     <div id="adminModal" class="modal">
         <div class="modal-content">
@@ -618,7 +731,7 @@
                 <h3>Add a New Frame (Up to 5 HD Photos + Video)</h3><p class="meta">Colour variants: har colour ke liye bilkul same Model / Title, Category, Size aur Frame Type rakhein. Sirf Color aur us colour ki photos badlein. Customer colour select karega to photo, price, try-on aur order usi variant ka hoga.</p>
                 <div class="row-2" style="margin-top:10px;">
                     <div class="form-group"><label>Frame Model / Title *</label><input type="text" id="fModel" placeholder="e.g. ROK-2026-GLD"></div>
-                    <div class="form-group"><label>Category</label><select id="fCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Sunglasses">Sunglasses</option><option value="Computer Glasses">Computer Glasses</option></select></div>
+                    <div class="form-group"><label>Category</label><select id="fCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Unisex">Unisex</option><option value="Reading Power">Reading Power</option><option value="Sunglasses">Sunglasses</option><option value="Computer Glasses">Computer Glasses</option></select></div>
                 </div>
                 <div class="row-2">
                     <div class="form-group"><label>Offer Price (₹) *</label><input type="number" id="fPrice" placeholder="e.g. 999"></div>
@@ -628,7 +741,7 @@
                     <div class="form-group"><label>Frame Color *</label><input type="text" id="fColor" placeholder="e.g. Black Gold"></div>
                     <div class="form-group"><label>Size</label><select id="fSize"><option value="Small">Small</option><option value="Medium" selected>Medium</option><option value="Large">Large</option></select></div>
                 </div>
-                <div class="form-group"><label>Frame Type</label><select id="fType"><option value="Full Frame">Full Frame</option><option value="Half Frame">Half Frame</option><option value="Rimless">Rimless</option><option value="Supra Frame">Supra Frame</option></select></div>
+                <div class="form-group"><label>Frame Type</label><select id="fType"><option value="Full Frame">Full Frame</option><option value="Half Frame">Half Frame</option><option value="Rimless">Rimless</option><option value="Unisex Frame">Unisex Frame</option><option value="Supra Frame">Supra Frame</option></select></div>
                 <div class="row-2">
                     <div class="form-group"><label>Photo 1 (Front / Main HD) *</label><input type="file" id="fImg1" accept="image/*"></div>
                     <div class="form-group"><label>Photo 2 (Side / Temple Arm)</label><input type="file" id="fImg2" accept="image/*"></div>
@@ -1107,6 +1220,40 @@
             }
         }
 
+        // Firebase Realtime Database stream: refresh product cards on all open customer apps.
+        let catalogueStream = null;
+        let catalogueRefreshBusy = false;
+        async function refreshLiveFrames() {
+            if (catalogueRefreshBusy || document.visibilityState === 'hidden') return;
+            catalogueRefreshBusy = true;
+            try {
+                const response = await fetch(`${DB_URL}/store/frames.json?ts=${Date.now()}`, {cache:'no-store'});
+                if (!response.ok) throw new Error('Live catalogue read failed');
+                const value = await response.json();
+                const frames = Array.isArray(value) ? value : (value && typeof value === 'object' ? Object.values(value) : []);
+                if (JSON.stringify(frames) !== JSON.stringify(storeData.frames || [])) {
+                    storeData.frames = frames;
+                    await saveLocalCache();
+                    renderProducts();
+                    if (document.getElementById('tabManageFrames')?.classList.contains('active')) renderAdminFrames();
+                }
+            } catch (e) { console.warn('Live product refresh:', e); }
+            finally { catalogueRefreshBusy = false; }
+        }
+        function startLiveCatalogueSync() {
+            if (catalogueStream || !('EventSource' in window)) return;
+            try {
+                catalogueStream = new EventSource(`${DB_URL}/store/frames.json`);
+                catalogueStream.addEventListener('put', refreshLiveFrames);
+                catalogueStream.addEventListener('patch', refreshLiveFrames);
+                catalogueStream.onerror = () => { try { catalogueStream.close(); } catch (_) {} catalogueStream = null; };
+            } catch (e) { catalogueStream = null; }
+        }
+        setInterval(refreshLiveFrames, 12000);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshLiveFrames(); });
+        window.addEventListener('online', refreshLiveFrames);
+        startLiveCatalogueSync();
+
         async function saveCloudData() {
             const status = document.getElementById('syncStatusText');
             status.innerText = 'Saving…';
@@ -1469,22 +1616,48 @@
             productColourSelection.set(productColourKey(f), String(f.id));
             renderProducts();
         }
+        function colourSwatchValue(name) {
+            const n = String(name || '').toLowerCase();
+            const map = {black:'#171717', brown:'#795548', tortoise:'#8b5a2b', gold:'#d4af37', silver:'#c0c0c0',
+                blue:'#2563eb', navy:'#172554', red:'#dc2626', green:'#16a34a', grey:'#6b7280', gray:'#6b7280',
+                transparent:'#e5e7eb', crystal:'#e5e7eb', pink:'#ec4899', purple:'#9333ea', white:'#ffffff'};
+            for (const key of Object.keys(map)) if (n.includes(key)) return map[key];
+            return 'linear-gradient(135deg,#64748b,#cbd5e1)';
+        }
         function productColourButtons(f) {
             const variants = productColourVariants(f);
-            if (variants.length < 2) return '';
+            if (!variants.length) return '';
             const seen = new Set();
-            return '<div class="product-colour-options" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center"><small>Choose colour:</small>' + variants.filter(v => { const c=String(v.color || '').trim().toLowerCase(); if(seen.has(c)) return false; seen.add(c); return true; }).map(v => {
+            const unique = variants.filter(v => { const c=String(v.color || 'Original').trim().toLowerCase(); if(seen.has(c)) return false; seen.add(c); return true; });
+            return `<div class="product-colour-options"><div class="product-colour-heading">🎨 रंग चुनें <span>${unique.length} रंग</span><span class="current-colour">Selected: ${String(f.color || 'Original').replace(/[&<>"']/g, '')}</span></div><div class="product-colour-swatches">${unique.map(v => {
                 const active = String(v.id) === String(f.id);
                 const label = String(v.color || 'Original').replace(/[&<>"']/g, '');
                 const id = String(v.id).replace(/[^0-9]/g,'');
-                return `<button type="button" aria-pressed="${active}" onclick="selectProductColour(${id})" style="border:1px solid ${active ? '#000042' : '#cbd5e1'};border-radius:12px;padding:5px 10px;font-size:12px;cursor:pointer;background:${active ? '#000042' : '#fff'};color:${active ? '#fff' : '#334155'}">${label}</button>`;
-            }).join('') + '</div>';
+                return `<button type="button" class="product-colour-swatch ${active ? 'active' : ''}" aria-label="${label} रंग चुनें" title="${label} रंग चुनें" aria-pressed="${active}" onclick="selectProductColour(${id})"><span class="colour-dot" style="--swatch:${colourSwatchValue(label)}"></span><span>${label}</span>${active ? '<b>✓</b>' : ''}</button>`;
+            }).join('')}</div></div>`;
+        }
+        function setShopCategory(kind, value) {
+            const cat = document.getElementById('filterCat');
+            const type = document.getElementById('filterType');
+            if (kind === 'all') { cat.value = 'All'; type.value = 'All'; }
+            else if (kind === 'cat') { cat.value = value; type.value = 'All'; }
+            else if (kind === 'type') { type.value = value; cat.value = 'All'; }
+            document.querySelectorAll('.shop-category-chip').forEach(btn => {
+                const active = kind === 'all' ? btn.dataset.filterKind === 'all' : btn.dataset.filterKind === kind && btn.dataset.filterValue === value;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            renderProducts();
         }
         function renderProducts() {
             const cat = document.getElementById('filterCat').value;
             const type = document.getElementById('filterType').value;
             const size = document.getElementById('filterSize').value;
             const search = document.getElementById('searchBox').value.toLowerCase();
+            document.querySelectorAll('.shop-category-chip').forEach(btn => {
+                const active = (cat === 'All' && type === 'All' && btn.dataset.filterKind === 'all') || (btn.dataset.filterKind === 'cat' && btn.dataset.filterValue === cat && type === 'All') || (btn.dataset.filterKind === 'type' && btn.dataset.filterValue === type && cat === 'All');
+                btn.classList.toggle('active', active); btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
             const grid = document.getElementById('productGrid');
             
             const filtered = (storeData.frames || []).filter(f =>
@@ -1783,20 +1956,38 @@
             let subtotal = Number(selectedFrame.price);
             const vType = document.getElementById('selVision').value;
             let lens = null;
+            let lensSurcharge = 0;
+            let finalLensPrice = 0;
             if (vType !== "Frame Only") {
                 lens = (storeData.lenses || []).find(l => l.id === Number(document.getElementById('selLens').value));
-                if (lens) subtotal += Number(lens.price);
+                if (lens) {
+                    finalLensPrice = Number(lens.price || 0);
+                    if (vType !== "Zero Power") {
+                        // Right OR Left eye: CYL below -2.00 OR SPH below -6.00 adds ₹200 once.
+                        // If both eyes/conditions qualify, the surcharge remains ₹200 (not ₹400/₹600).
+                        const readPower = id => {
+                            const raw = document.getElementById(id)?.value ?? '';
+                            const parsed = Number.parseFloat(String(raw).trim());
+                            return Number.isFinite(parsed) ? parsed : 0;
+                        };
+                        const highCylinder = readPower('reCyl') < -2.00 || readPower('leCyl') < -2.00;
+                        const highSpherical = readPower('reSph') < -6.00 || readPower('leSph') < -6.00;
+                        if (highCylinder || highSpherical) lensSurcharge = 200;
+                    }
+                    finalLensPrice += lensSurcharge;
+                    subtotal += finalLensPrice;
+                }
             }
             const discount = isCouponApplied ? Math.round(subtotal * 0.20) : 0;
             const codCharge = document.getElementById('payMethod').value === "Cash on Delivery (COD)" ? 49 : 0;
             const finalTotal = subtotal - discount + codCharge;
-            return { subtotal, discount, finalTotal, lens, codCharge };
+            return { subtotal, discount, finalTotal, lens, codCharge, lensSurcharge, finalLensPrice };
         }
 
         function calculateTotal() {
-            const { subtotal, discount, finalTotal, lens, codCharge } = getBillDetails();
+            const { subtotal, discount, finalTotal, lens, codCharge, lensSurcharge, finalLensPrice } = getBillDetails();
             const preview = document.getElementById('lensPreviewBox');
-            preview.innerHTML = lens ? `<div style="background:#ecfdf5;border:1px solid #bbf7d0;border-radius:7px;padding:6px 8px;font-size:10px;line-height:1.3;"><b>✓ Selected:</b> ${lens.brand} ${lens.name || ''} · Index ${lens.index || "—"} · ₹${Number(lens.price || 0).toLocaleString('en-IN')}</div>` : "";
+            preview.innerHTML = lens ? `<div style="background:#ecfdf5;border:1px solid #bbf7d0;border-radius:7px;padding:6px 8px;font-size:10px;line-height:1.3;"><b>✓ Selected:</b> ${lens.brand} ${lens.name || ''} · Index ${lens.index || "—"} · ₹${Number(finalLensPrice || 0).toLocaleString('en-IN')}${lensSurcharge ? ' (₹200 high-power surcharge included)' : ''}</div>` : "";
             highlightSelectedLens();
 
             const breakdown = document.getElementById('priceBreakdown');
@@ -2247,18 +2438,53 @@ async function renderCustomerOrders() {
             const list = document.getElementById('adminFramesList');
             list.innerHTML = (storeData.frames || []).map((f, index) => `<div class="list-item"><div><strong>${f.model || 'Unnamed frame'}</strong> (${f.color || ''}) - ₹${Number(f.price || 0).toLocaleString('en-IN')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-outline" onclick="editFrameAt(${index})">Edit</button><button class="btn-danger" onclick="deleteFrameAt(${index})">Delete</button></div></div>`).join('') || '<p>No frames added yet.</p>';
         }
-        async function editFrameAt(index) {
+        let editingFrameId = null;
+        function editFrameAt(index) {
             const frame = (storeData.frames || [])[index];
             if (!frame) return alert('Product list changed. Reopen Manage Frames and try again.');
-            const model = prompt('Frame model / title:', frame.model || ''); if (model === null) return;
-            const color = prompt('Frame color:', frame.color || ''); if (color === null) return;
-            const priceText = prompt('Offer price (₹):', String(frame.price ?? '')); if (priceText === null) return;
-            const mrpText = prompt('MRP (₹), blank if not applicable:', frame.mrp == null ? '' : String(frame.mrp)); if (mrpText === null) return;
+            editingFrameId = frame.id;
+            document.getElementById('editFrameModel').value = frame.model || '';
+            document.getElementById('editFrameColor').value = frame.color || '';
+            document.getElementById('editFramePrice').value = frame.price ?? '';
+            document.getElementById('editFrameMrp').value = frame.mrp ?? '';
+            document.getElementById('editFrameCat').value = frame.cat || 'Men';
+            document.getElementById('editFrameSize').value = frame.size || 'Medium';
+            document.getElementById('editFrameType').value = frame.type || 'Full Frame';
+            document.getElementById('editFramePhotos').value = '';
+            document.getElementById('editFrameVideo').value = '';
+            document.getElementById('editFrameCurrentPhotos').innerHTML = (frame.photos || []).map((p,i)=>`<img src="${p}" alt="Current photo ${i+1}" style="width:58px;height:58px;object-fit:contain;border:1px solid #ddd;border-radius:6px;margin:3px;">`).join('') || 'No photos';
+            openModal('editFrameModal');
+        }
+        async function saveFrameEdit() {
+            const frame = (storeData.frames || []).find(f => String(f.id) === String(editingFrameId));
+            if (!frame) return alert('Product not found. Please reopen Edit.');
+            const model = document.getElementById('editFrameModel').value.trim();
+            const color = document.getElementById('editFrameColor').value.trim();
+            const priceText = document.getElementById('editFramePrice').value;
+            const mrpText = document.getElementById('editFrameMrp').value;
             const price = Number(priceText), mrp = mrpText.trim() === '' ? null : Number(mrpText);
-            if (!model.trim() || !color.trim() || priceText.trim() === '' || !Number.isFinite(price) || price < 0 || (mrp !== null && (!Number.isFinite(mrp) || mrp < 0))) return alert('Please enter valid product details and prices.');
-            const previous = { ...frame }; Object.assign(frame, { model:model.trim(), color:color.trim(), price, mrp });
-            if (await saveCatalogData('frames')) { renderAdminFrames(); renderProducts(); alert('Product updated successfully.'); }
-            else { Object.assign(frame, previous); renderAdminFrames(); renderProducts(); }
+            if (!model || !color || priceText.trim() === '' || !Number.isFinite(price) || price < 0 || (mrp !== null && (!Number.isFinite(mrp) || mrp < 0))) return alert('Please enter valid model, colour and prices.');
+            const old = {...frame, photos:[...(frame.photos || [])]};
+            const btn = document.getElementById('saveFrameEditBtn');
+            btn.disabled = true; btn.textContent = 'Saving…';
+            try {
+                const files = Array.from(document.getElementById('editFramePhotos').files || []);
+                let photos = [...(frame.photos || [])];
+                if (files.length) photos = (await Promise.all(files.slice(0,5).map(compressImage))).filter(Boolean);
+                const videoFile = document.getElementById('editFrameVideo').files[0];
+                let video = frame.video || '';
+                if (videoFile) {
+                    if (videoFile.size > 20 * 1024 * 1024) throw new Error('Video must be smaller than 20 MB.');
+                    video = await readFileAsDataURL(videoFile);
+                }
+                Object.assign(frame, {model,color,price,mrp,cat:document.getElementById('editFrameCat').value,
+                    size:document.getElementById('editFrameSize').value,type:document.getElementById('editFrameType').value,photos,video});
+                if (await saveCatalogData('frames')) {
+                    renderAdminFrames(); renderProducts(); closeModal('editFrameModal'); editingFrameId = null;
+                    alert('Product updated and published. Connected customer apps will receive the update automatically.');
+                } else { Object.assign(frame,old); renderAdminFrames(); renderProducts(); }
+            } catch (e) { Object.assign(frame,old); renderAdminFrames(); renderProducts(); alert(e.message || 'Unable to update product.'); }
+            finally { btn.disabled = false; btn.textContent = 'Save & Publish Changes'; }
         }
         async function deleteFrameAt(index) {
             const frames = storeData.frames || [], frame = frames[index];
