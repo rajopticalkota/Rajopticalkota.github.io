@@ -523,7 +523,7 @@ header{padding:8px 14px;gap:8px}
             <!-- Eye power photo: optional alternative to manual entry -->
             <div id="eyePowerUploadBox" class="form-group" style="padding:10px;border:1px solid #11daac;border-radius:10px;margin:8px 0;">
               <label for="eyePowerPhoto"><b>📷 Upload Eye Power</b></label>
-              <p style="font-size:12px;margin:4px 0;">Having trouble entering your eye power? Upload a clear photo of the eye power values only. You can crop out other details.</p>
+              <p style="font-size:12px;margin:4px 0;">Having trouble entering your eye power? Upload a clear photo of the eye power values only. It will be sent with your order for admin review. The photo stays saved until admin explicitly deletes it.</p>
               <input type="file" id="eyePowerPhoto" accept="image/jpeg,image/png,image/webp">
               <p id="eyePowerPhotoStatus" role="status" style="font-size:12px;"></p>
             </div>
@@ -2096,26 +2096,81 @@ header{padding:8px 14px;gap:8px}
             orderStream.addEventListener('patch',refresh);
         }
         startOrderSync();
+        // Temporary prescription-photo flow: compress the image and store it with the
+        // order in the existing Realtime Database (no Firebase Storage bucket needed).
         async function uploadEyePowerPhoto(file, orderId) {
             if (!file) return '';
-            if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5*1024*1024 || file.size === 0) throw new Error('Please select a JPG, PNG or WebP image under 5 MB.');
-            const ext = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
-            const random = crypto.randomUUID();
-            const path = `eye-power/${orderId}/${random}.${ext}`;
-            await offerStorage.ref().child(path).put(file, {contentType:file.type});
-            return path;
-        }
-        async function viewEyePowerPhoto(path) {
+            if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10*1024*1024 || file.size === 0) {
+                throw new Error('Please select a JPG, PNG or WebP image under 10 MB.');
+            }
+            const imageUrl = URL.createObjectURL(file);
             try {
-                if (!path || !path.startsWith('eye-power/')) throw new Error('Invalid photo reference');
-                const blob = await offerStorage.ref().child(path).getBlob();
-                const url = URL.createObjectURL(blob);
-                const win = window.open('', '_blank');
-                if (!win) { URL.revokeObjectURL(url); alert('Please allow pop-ups to view the photo.'); return; }
-                win.opener = null;
-                const img = win.document.createElement('img'); img.src=url; img.style.maxWidth='100%'; win.document.body.appendChild(img);
-                win.addEventListener('unload',()=>URL.revokeObjectURL(url));
-            } catch(e) { alert('Unable to open the eye power photo. Admin access to Firebase Storage is required.'); }
+                const img = new Image();
+                img.src = imageUrl;
+                await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error('Image could not be read. Please choose another photo.')); });
+                const scale = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+                canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+                const ctx = canvas.getContext('2d');
+                if (!ctx) throw new Error('This browser cannot process the photo.');
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                let dataUrl = '';
+                for (const quality of [0.72, 0.62, 0.52, 0.42]) {
+                    dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    if (dataUrl.length <= 700000) break;
+                }
+                if (!dataUrl || dataUrl.length > 700000) throw new Error('Photo is still too large after compression. Please crop it and upload again.');
+                return dataUrl;
+            } finally {
+                URL.revokeObjectURL(imageUrl);
+            }
+        }
+        async function viewEyePowerPhoto(orderId) {
+            const win = window.open('', '_blank');
+            if (!win) { alert('Please allow pop-ups to view the photo.'); return; }
+            win.document.write('<!doctype html><title>Eye Power Photo</title><body style="margin:0;background:#111;display:grid;place-items:center;min-height:100vh;font-family:Arial;color:white"><p>Loading prescription photo…</p></body>');
+            try {
+                const order = (storeData.orders || []).find(o => String(o.orderId) === String(orderId));
+                if (!order || !order.eyePowerPhotoData) throw new Error('Prescription photo not found. It may have been deleted by admin.');
+                const img = win.document.createElement('img');
+                img.src = order.eyePowerPhotoData;
+                img.alt = 'Customer eye prescription';
+                img.style.cssText = 'max-width:100%;max-height:100vh;object-fit:contain';
+                win.document.body.innerHTML = '';
+                win.document.body.style.cssText = 'margin:0;background:#111;display:grid;place-items:center;min-height:100vh';
+                win.document.body.appendChild(img);
+                const note = win.document.createElement('p');
+                note.textContent = 'Photo is still saved with this order. Close this tab when finished.';
+                note.style.cssText = 'position:fixed;bottom:8px;left:8px;right:8px;text-align:center;color:#fff;background:#1e293b;padding:8px;border-radius:8px;font:13px Arial';
+                win.document.body.appendChild(note);
+            } catch (e) {
+                try { win.document.body.textContent = 'Unable to open photo: ' + (e.message || 'Unknown error'); } catch (_) {}
+                alert('Unable to open the eye power photo: ' + (e.message || 'Please try again.'));
+            }
+        }
+
+        async function deleteEyePowerPhoto(orderId) {
+            const order = (storeData.orders || []).find(o => String(o.orderId) === String(orderId));
+            if (!order || !order.eyePowerPhotoData) {
+                alert('Eye power photo is not available or has already been deleted.');
+                return;
+            }
+            if (!confirm('Kya aap is order ki eye power photo permanently delete karna chahte hain? Order details delete nahi hongi.')) return;
+            try {
+                await mutateOrders(orders => {
+                    const current = orders.find(o => String(o.orderId) === String(orderId));
+                    if (current) {
+                        delete current.eyePowerPhotoData;
+                        current.eyePowerPhotoDeletedAt = new Date().toISOString();
+                    }
+                });
+                if (document.getElementById('tabOrders')?.classList.contains('active')) renderAdminOrders();
+                alert('Eye power photo delete ho gayi. Order details safe hain.');
+            } catch (e) {
+                alert('Photo delete nahi ho payi: ' + (e.message || 'Please try again.'));
+            }
         }
         async function placeOrder() {
   const btn = document.getElementById('confirmOrderBtn');
@@ -2158,7 +2213,7 @@ header{padding:8px 14px;gap:8px}
   try {
     if (photoFile) {
       document.getElementById('eyePowerPhotoStatus').textContent = 'Uploading eye power photo…';
-      order.eyePowerPhotoPath = await uploadEyePowerPhoto(photoFile, order.orderId);
+      order.eyePowerPhotoData = await uploadEyePowerPhoto(photoFile, order.orderId);
     }
     await mutateOrders(orders => { orders.unshift(order); });
   } catch (err) {
@@ -2622,7 +2677,7 @@ async function renderCustomerOrders() {
                       <label>Courier tracking link (HTTPS)</label><input id="shipmentLink${idx}" value="${shipmentEscape(o.trackingLink)}" placeholder="Paste tracking link" style="padding:8px;border:1px solid #cbd5e1;border-radius:5px;">
                       <button type="button" class="btn-primary" onclick="saveShipmentTracking(${idx})">Update Tracking</button>
                     </div>`}
-                    ${o.eyePowerPhotoPath ? `<button type="button" class="btn-outline" data-eye-photo="${encodeURIComponent(o.eyePowerPhotoPath)}" onclick="viewEyePowerPhoto(decodeURIComponent(this.dataset.eyePhoto))">📷 View Eye Power</button>` : ''}
+                    ${o.eyePowerPhotoData ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;"><button type="button" class="btn-outline" onclick="viewEyePowerPhoto('${o.orderId}')">📷 View Eye Power</button><button type="button" class="btn-danger" onclick="deleteEyePowerPhoto('${o.orderId}')">🗑 Delete Photo</button></div>` : (o.eyePowerPhotoDeletedAt ? '<small style="color:#15803d">✓ Eye power photo deleted by admin</small>' : '')}
                     <div style="display:flex; gap:8px; margin-top:6px; align-items:center;flex-wrap:wrap;">
                         <select ${cancelled ? 'disabled' : ''} onchange="updateOrderStatus(${idx}, this.value)" style="padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
                             <option value="Order Placed" ${(o.status||'').includes('Placed')?'selected':''}>Order Placed</option>
