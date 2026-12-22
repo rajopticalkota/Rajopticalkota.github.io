@@ -211,15 +211,16 @@
         @media(max-width:520px){#tryOnModal{padding:0!important}#tryOnModal .modal-content.tryon-modal-content{width:100%;max-width:none!important;min-height:100dvh;max-height:100dvh;margin:0;padding:10px 10px 18px;border-radius:0;overflow-y:auto}.tryon-stage{aspect-ratio:3/4;width:100%;margin:6px auto;border-radius:0}.tryon-product-overlay{left:8px;right:8px;bottom:8px;min-height:88px}.tryon-product-overlay>img{height:76px}.tryon-side-left{left:5px;top:17%}.tryon-side-right{right:5px;top:17%}.tryon-side-left input{height:125px}.tryon-bottom-nav button{min-height:66px}.tryon-info{font-size:11px;padding:8px;margin:6px 0}}
         
     
-        .product-colour-options{margin:5px 0 5px;padding:4px 5px;border:1px solid #f2c46d;border-radius:7px;background:#fffbeb}
-        .product-colour-heading{display:flex;align-items:center;gap:5px;color:#78350f;font-size:10px;font-weight:800;margin-bottom:4px;line-height:1.1}.product-colour-heading .current-colour{font-size:9px;font-weight:700;color:#1d4ed8;background:#eff6ff;padding:2px 5px;border-radius:8px;margin-left:auto}
-        .product-colour-heading span{font-size:9px;background:#fef3c7;padding:1px 5px;border-radius:10px}
-        .product-colour-swatches{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;padding:1px 0}
-        .product-colour-swatches::-webkit-scrollbar{display:none}
-        .product-colour-swatch{position:relative;width:26px;min-width:26px;height:26px;min-height:26px;display:flex;align-items:center;justify-content:center;padding:3px;border:1px solid #a8a29e;border-radius:5px;background:#fff;font-size:0;line-height:1;overflow:hidden;cursor:pointer;touch-action:manipulation}
-        .product-colour-swatch.active{border:2px solid #1d4ed8;background:#eff6ff;box-shadow:0 0 0 2px #bfdbfe}.product-colour-swatch:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
-        .colour-dot{display:block;width:19px;height:19px;flex:0 0 19px;border-radius:3px;background:var(--swatch);border:1px solid #64748b}
-        .product-colour-swatch b{position:absolute;font-size:8px;line-height:8px;color:#fff;text-shadow:0 1px 2px #000}
+        .product-colour-options{margin:8px 0 6px;padding:9px;border:1px solid #bfdbfe;border-radius:10px;background:#f8fbff}
+        .product-colour-heading{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#1e3a8a;font-size:12px;font-weight:800;margin-bottom:7px;line-height:1.3}
+        .product-colour-heading .current-colour{font-size:11px;font-weight:800;color:#166534;background:#dcfce7;padding:3px 8px;border-radius:12px;margin-left:0}
+        .product-colour-heading span{font-size:10px;background:#dbeafe;padding:3px 7px;border-radius:10px}
+        .product-colour-swatches{display:flex;flex-wrap:wrap;align-items:center;gap:7px;overflow:visible;padding:1px 0}
+        .product-colour-swatch{position:relative;min-width:0;min-height:36px;height:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:20px;background:#fff;color:#1e293b;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer;touch-action:manipulation}
+        .product-colour-swatch.active{border:2px solid #2563eb;background:#eff6ff;color:#1d4ed8;box-shadow:0 0 0 2px #bfdbfe}
+        .product-colour-swatch:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+        .colour-dot{display:block;width:17px;height:17px;flex:0 0 17px;border-radius:50%;background:var(--swatch);border:1px solid #64748b}
+        .product-colour-swatch b{font-size:10px;line-height:1;color:#15803d}
 </style>
 <style id="compactServiceLayout">
 /* Restore normal page scrolling; keep service information compact. */
@@ -498,6 +499,15 @@ header{padding:8px 14px;gap:8px}
             <button class="close-btn" onclick="closeModal('buyModal')">✕</button>
             <h2 id="buyFrameTitle">Book Your Eyewear</h2>
             <p id="buyFrameDetails" class="meta" style="margin-top:4px;"></p>
+            <div class="form-group" style="margin-top:10px;padding:10px;border:1px solid #bfdbfe;border-radius:9px;background:#eff6ff;">
+                <label for="buyFrameColorSelect">🎨 Choose Frame Colour *</label>
+                <select id="buyFrameColorSelect" onchange="selectBuyFrameColor(this.value)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;">
+                    <option value="">Select available colour</option>
+                </select>
+                <label for="buyFrameColorCustom" style="margin-top:8px;">Or type your preferred colour</label>
+                <input type="text" id="buyFrameColorCustom" placeholder="Type colour name (e.g. Black Gold)" oninput="typeBuyFrameColor(this.value)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;">
+                <small style="display:block;color:#475569;margin-top:5px;">Select a listed colour to use that variant's photos and price, or type a colour request.</small>
+            </div>
             <div class="form-group" style="margin-top:10px;">
                 <label>1. Select Vision Type:</label>
                 <div class="vision-choice-grid" id="visionChoiceGrid">
@@ -1245,8 +1255,26 @@ header{padding:8px 14px;gap:8px}
             if (catalogueStream || !('EventSource' in window)) return;
             try {
                 catalogueStream = new EventSource(`${DB_URL}/store/frames.json`);
-                catalogueStream.addEventListener('put', refreshLiveFrames);
-                catalogueStream.addEventListener('patch', refreshLiveFrames);
+                const applyCatalogueEvent = event => {
+                    try {
+                        const message = JSON.parse(event.data || '{}');
+                        // Firebase sends the changed value in the stream itself. Apply root updates
+                        // immediately; fall back to a fresh read for child-path updates.
+                        if (message.path === '/' && message.data !== undefined) {
+                            const value = message.data;
+                            const frames = Array.isArray(value) ? value.filter(Boolean) :
+                                (value && typeof value === 'object' ? Object.values(value).filter(Boolean) : []);
+                            storeData.frames = frames;
+                            saveLocalCache();
+                            renderProducts();
+                            if (document.getElementById('tabManageFrames')?.classList.contains('active')) renderAdminFrames();
+                        } else {
+                            refreshLiveFrames();
+                        }
+                    } catch (e) { refreshLiveFrames(); }
+                };
+                catalogueStream.addEventListener('put', applyCatalogueEvent);
+                catalogueStream.addEventListener('patch', applyCatalogueEvent);
                 catalogueStream.onerror = () => { try { catalogueStream.close(); } catch (_) {} catalogueStream = null; };
             } catch (e) { catalogueStream = null; }
         }
@@ -1372,23 +1400,31 @@ header{padding:8px 14px;gap:8px}
                 reader.onerror = () => reject(new Error('Unable to read the photo.'));
                 reader.onload = (e) => {
                     const img = new Image();
-                    img.onerror = () => reject(new Error('Unable to open the photo format.'));
+                    img.onerror = () => reject(new Error('Unable to open the photo format. Please use JPG or PNG.'));
                     img.onload = () => {
                         const canvas = document.createElement('canvas');
-                        // Keep catalogue photos lightweight for faster Firebase upload on mobile data.
-                        const MAX_SIDE = 1800;
+                        // Balanced catalogue size: much faster uploads on mobile networks.
+                        const MAX_SIDE = 1400;
                         const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
                         canvas.width = Math.max(1, Math.round(img.width * scale));
                         canvas.height = Math.max(1, Math.round(img.height * scale));
                         const ctx = canvas.getContext('2d', { alpha: false });
+                        if (!ctx) { reject(new Error('Photo processing is not supported in this browser.')); return; }
                         ctx.imageSmoothingEnabled = true;
                         ctx.imageSmoothingQuality = 'high';
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
                         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        // Preserve fine product detail with high-quality image encoding.
-                        let data = canvas.toDataURL('image/jpeg', 0.88);
-                        if (data.length > 1800000) data = canvas.toDataURL('image/jpeg', 0.82);
-                        resolve(data);
+                        // Lower quality only as much as needed to keep each photo lightweight.
+                        let data = canvas.toDataURL('image/jpeg', 0.78);
+                        if (data.length > 650000) data = canvas.toDataURL('image/jpeg', 0.68);
+                        if (data.length > 900000) data = canvas.toDataURL('image/jpeg', 0.58);
                         canvas.width = 1; canvas.height = 1;
+                        if (!data || data.length > 1200000) {
+                            reject(new Error('This photo is unusually large. Please crop it or choose a smaller photo.'));
+                            return;
+                        }
+                        resolve(data);
                     };
                     img.src = e.target.result;
                 };
@@ -1630,7 +1666,7 @@ header{padding:8px 14px;gap:8px}
             if (!variants.length) return '';
             const seen = new Set();
             const unique = variants.filter(v => { const c=String(v.color || 'Original').trim().toLowerCase(); if(seen.has(c)) return false; seen.add(c); return true; });
-            return `<div class="product-colour-options"><div class="product-colour-heading">🎨 रंग चुनें <span>${unique.length} रंग</span><span class="current-colour">Selected: ${String(f.color || 'Original').replace(/[&<>"']/g, '')}</span></div><div class="product-colour-swatches">${unique.map(v => {
+            return `<div class="product-colour-options"><div class="product-colour-heading">🎨 अपनी पसंद का रंग चुनें <span>${unique.length} रंग उपलब्ध</span><span class="current-colour">✓ चुना गया: ${String(f.color || 'Original').replace(/[&<>"']/g, '')}</span></div><div class="product-colour-swatches">${unique.map(v => {
                 const active = String(v.id) === String(f.id);
                 const label = String(v.color || 'Original').replace(/[&<>"']/g, '');
                 const id = String(v.id).replace(/[^0-9]/g,'');
@@ -1718,10 +1754,12 @@ header{padding:8px 14px;gap:8px}
             orderSubmittedForCurrentSelection = false;
             const orderBtn = document.getElementById('confirmOrderBtn');
             if (orderBtn) { orderBtn.disabled = false; orderBtn.textContent = '✅ Confirm Order Now'; }
+            typedBuyFrameColor = '';
             selectedFrame = storeData.frames.find(f => f.id === frameId);
             if (!selectedFrame) return alert('Product is unavailable. Please refresh the page.');
             document.getElementById('buyFrameTitle').innerText = `Book: ${selectedFrame.model}`;
             document.getElementById('buyFrameDetails').innerText = `Color: ${selectedFrame.color} | Size: ${selectedFrame.size || 'Medium'} | Frame Price: ₹${selectedFrame.price}`;
+            populateBuyFrameColors(selectedFrame);
             document.getElementById('selVision').value = "Single Vision";
             document.getElementById('payMethod').value = "UPI Online";
             toggleUpiBox();
@@ -1733,6 +1771,68 @@ header{padding:8px 14px;gap:8px}
 
             updateLensDropdown();
             openModal('buyModal');
+        }
+
+        let typedBuyFrameColor = '';
+
+        function getBuyFrameVariants(frame) {
+            const model = String(frame.model || '').trim().toLowerCase();
+            return (storeData.frames || []).filter(f =>
+                String(f.model || '').trim().toLowerCase() === model &&
+                String(f.size || 'Medium') === String(frame.size || 'Medium') &&
+                String(f.type || '') === String(frame.type || '')
+            );
+        }
+
+        function populateBuyFrameColors(frame) {
+            const select = document.getElementById('buyFrameColorSelect');
+            const custom = document.getElementById('buyFrameColorCustom');
+            if (!select || !custom) return;
+            const variants = getBuyFrameVariants(frame);
+            const unique = [];
+            const seen = new Set();
+            variants.forEach(v => {
+                const color = String(v.color || 'Original').trim();
+                const key = color.toLowerCase();
+                if (!seen.has(key)) { seen.add(key); unique.push(v); }
+            });
+            select.innerHTML = '<option value="">Select available colour</option>' +
+                unique.map(v => `<option value="${String(v.id).replace(/[^a-zA-Z0-9_-]/g, '')}">${escapeReviewText(v.color || 'Original')} — ₹${Number(v.price || 0).toLocaleString('en-IN')}</option>`).join('');
+            select.value = String(frame.id);
+            custom.value = '';
+            typedBuyFrameColor = '';
+        }
+
+        function selectBuyFrameColor(frameId) {
+            if (!frameId) return;
+            const variant = (storeData.frames || []).find(f => String(f.id) === String(frameId));
+            if (!variant) return;
+            selectedFrame = variant;
+            typedBuyFrameColor = '';
+            const custom = document.getElementById('buyFrameColorCustom');
+            if (custom) custom.value = '';
+            document.getElementById('buyFrameDetails').innerText =
+                `Color: ${variant.color} | Size: ${variant.size || 'Medium'} | Frame Price: ₹${variant.price}`;
+            if (typeof calculateTotal === 'function') calculateTotal();
+        }
+
+        function typeBuyFrameColor(value) {
+            typedBuyFrameColor = String(value || '').trim();
+            if (!typedBuyFrameColor) return;
+            const match = getBuyFrameVariants(selectedFrame).find(f =>
+                String(f.color || '').trim().toLowerCase() === typedBuyFrameColor.toLowerCase()
+            );
+            if (match) {
+                selectedFrame = match;
+                const select = document.getElementById('buyFrameColorSelect');
+                if (select) select.value = String(match.id);
+                document.getElementById('buyFrameDetails').innerText =
+                    `Color: ${match.color} | Size: ${match.size || 'Medium'} | Frame Price: ₹${match.price}`;
+                calculateTotal();
+            } else {
+                document.getElementById('buyFrameDetails').innerText =
+                    `Requested colour: ${typedBuyFrameColor} (store confirmation required) | Size: ${selectedFrame.size || 'Medium'} | Frame Price: ₹${selectedFrame.price}`;
+            }
         }
 
         function chooseCheckoutPayment(value) {
@@ -2197,7 +2297,7 @@ header{padding:8px 14px;gap:8px}
   const order = {
     orderId: 'ROK' + Math.floor(100000 + Math.random() * 900000),
     date: new Date().toLocaleDateString('hi-IN'),
-    frame: `${selectedFrame.model} (${selectedFrame.color}, ${selectedFrame.size || 'Medium'})`,
+    frame: `${selectedFrame.model} (${typedBuyFrameColor || selectedFrame.color}, ${selectedFrame.size || 'Medium'})`,
     lens: lens ? `${lens.brand} - ${lens.vision} (Index ${lens.index || 'Not specified'}; ${lens.feature})` : 'Frame Only (No Lenses)',
     power, customer: `${name} (${phone})`, phone: phone, address,
     payment: payMethod, utr: '',
@@ -2449,6 +2549,7 @@ async function renderCustomerOrders() {
                 const selectedPhotos = [f1, document.getElementById('fImg2').files[0],
                     document.getElementById('fImg3').files[0], document.getElementById('fImg4').files[0], document.getElementById('fImg5').files[0]].filter(Boolean);
                 photos = (await Promise.all(selectedPhotos.map(file => compressImage(file)))).filter(Boolean);
+                btn.innerText = `☁️ Saving ${photos.length} optimized photo(s)…`;
             } catch (photoError) {
                 btn.innerText = "🚀 Save & Publish Frame";
                 btn.disabled = false;
