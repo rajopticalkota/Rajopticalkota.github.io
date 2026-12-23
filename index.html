@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <link rel="manifest" id="dynamicManifest">
+    <link rel="manifest" id="dynamicManifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./icons/app-192.png">
+    <meta name="description" content="Raj Optical Kota — browse eyewear, choose frames and lenses, and order online across India.">
     <title>Raj Optical Kota - Official Online Eyewear Store</title>
     <style>
         :root { --primary: #0f172a; --accent: #2563eb; --success: #16a34a; --whatsapp: #25D366; --danger: #dc2626; --bg: #f1f5f9; }
@@ -60,6 +62,10 @@
         .meta { font-size: 13px; color: #475569; line-height: 1.5; }
         .policy-tag { display: inline-block; margin-top: 6px; font-size: 11px; color: #854d0e; background: #fef9c3; padding: 3px 7px; border-radius: 4px; font-weight: 600; }
         /* Customer-friendly individual lens comparison cards */
+        .purchase-mode-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:8px 0 10px; }
+        .purchase-mode-btn { border:1.5px solid #cbd5e1; background:#fff; color:#1e293b; padding:10px 7px; font-size:12px; min-height:44px; border-radius:9px; }
+        .purchase-mode-btn.active { border:2px solid #15803d; background:#ecfdf5; color:#166534; }
+        .purchase-mode-help { font-size:11px; color:#64748b; margin:2px 0 7px; line-height:1.4; }
         .vision-choice-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0 10px; }
         .vision-choice-btn { border:1.5px solid #cbd5e1; background:#fff; color:#1e293b; padding:12px 8px; font-size:13px; min-height:48px; }
         .vision-choice-btn.active { border:2px solid #2563eb; background:#eff6ff; color:#1d4ed8; }
@@ -540,8 +546,61 @@ footer,.store-footer{border-radius:14px}
   .card-body { padding:7px 8px !important; }
   .card-body > div[style*="padding: 0 14px 14px"] { padding:0 8px 8px !important; }
 }
-/* Remove repeated delivery/return strips from the shop header; policy remains in checkout/order details. */
-.delivery-banner, .policy-bar, .policy-tag { display:none !important; }
+/* Keep the 2-Day Return Policy clearly visible on the customer-facing store page.
+   Delivery and policy tags stay hidden where configured, but the main policy bar is shown. */
+.delivery-banner, .policy-tag { display:none !important; }
+.policy-bar { display:block !important; }
+</style>
+
+
+<style id="rajOpticalCompactRatingUpgrade">
+/* Compact, honest product ratings and shorter mobile product cards. */
+.product-review-box { margin: 4px 0 5px !important; padding: 0 !important; }
+.review-rating-line { display:flex; align-items:center; gap:4px; min-height:17px; font-size:11px; line-height:1.1; color:#263449; }
+.review-rating-line .review-stars { color:#d69a18; font-size:13px !important; letter-spacing:0 !important; margin:0 !important; line-height:1 !important; }
+.review-rating-line b { font-size:11px; font-weight:800; }
+.review-count { color:#64748b; font-size:10px; }
+.review-empty { color:#8490a0; font-size:9px; line-height:1.1; margin:0; }
+.product-review-box .review-snippet { font-size:9px !important; line-height:1.2 !important; margin:2px 0 !important; }
+.product-review-box .review-actions { margin:3px 0 0 !important; }
+.product-review-box .review-actions button { min-height:25px !important; padding:3px 7px !important; font-size:9px !important; line-height:1.1 !important; }
+@media (max-width:600px) {
+  .card-media { height:128px !important; }
+  .thumb-row { gap:4px !important; padding:4px 6px !important; }
+  .thumb-row img, .thumb-row span { width:28px !important; height:28px !important; }
+  .card-body { padding:6px 8px !important; }
+  .card-body h3, .card-body h4 { font-size:12px !important; line-height:1.2 !important; margin-bottom:3px !important; }
+  .price { font-size:15px !important; margin:2px 0 !important; }
+  .meta { font-size:10px !important; line-height:1.25 !important; }
+  .product-colour-options { margin:4px 0 3px !important; padding:5px !important; }
+  .product-colour-swatch { min-height:24px !important; padding:3px 6px !important; font-size:9px !important; }
+  .card-body button { font-size:10px !important; padding:6px 5px !important; }
+  .card-body .btn-outline, .card-body .btn-primary, .card-body .btn-dark { min-height:31px !important; }
+  .card-body > div[style*="padding: 0 14px 14px"] { padding:0 7px 7px !important; }
+}
+</style>
+
+
+<style id="product-photo-gallery-viewer">
+#productPhotoViewer{position:fixed;inset:0;z-index:10050;background:rgba(7,12,24,.97);display:none;flex-direction:column;color:#fff;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);}
+#productPhotoViewer.open{display:flex}
+#productPhotoViewer .ppv-top{height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+#productPhotoViewer .ppv-title{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#productPhotoViewer button{background:#263247;color:#fff;border:1px solid #64748b;border-radius:22px;min-width:38px;min-height:36px;padding:6px 11px;font-size:17px}
+#productPhotoViewer .ppv-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+#productPhotoViewer .ppv-image{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform:scale(1);transition:transform .18s ease;user-select:none;-webkit-user-drag:none;}
+#productPhotoViewer .ppv-video{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#000;}
+#productPhotoViewer .ppv-thumb-video{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#111827;color:#fff;font-size:20px;}
+#productPhotoViewer .ppv-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:#1e293bcc!important;font-size:25px!important;width:42px;height:48px;padding:0!important}
+#productPhotoViewer .ppv-prev{left:3px}#productPhotoViewer .ppv-next{right:3px}
+#productPhotoViewer .ppv-count{text-align:center;font-size:12px;color:#cbd5e1;padding:7px 0;flex:0 0 auto}
+#productPhotoViewer .ppv-thumbs{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 12px;justify-content:flex-start;flex:0 0 auto}
+#productPhotoViewer .ppv-thumb{width:62px;height:56px;flex:0 0 62px;border:2px solid #64748b;border-radius:8px;background:#fff;overflow:hidden;padding:2px}
+#productPhotoViewer .ppv-thumb.active{border:3px solid #fbbf24}
+#productPhotoViewer .ppv-thumb img{width:100%;height:100%;object-fit:contain}
+#productPhotoViewer .ppv-tools{display:flex;justify-content:center;gap:10px;padding:0 0 8px;flex:0 0 auto}
+.card-media{cursor:zoom-in}.thumb-row img{cursor:zoom-in}
+@media(min-width:700px){#productPhotoViewer{padding-left: min(8vw,100px);padding-right:min(8vw,100px)}#productPhotoViewer .ppv-thumb{width:76px;height:66px;flex-basis:76px}}
 </style>
 
 </head>
@@ -564,9 +623,20 @@ footer,.store-footer{border-radius:14px}
             <button class="btn-wa" onclick="openHomeVisitModal()">🏠 Book a Home Visit</button>
             <button class="btn-outline" onclick="openModal('ordersModal'); renderCustomerOrders();">📦 My Orders & Bill</button>
             <button type="button" class="btn-outline store-services-highlight" onclick="openModal('storeServicesModal')">🤗 Store Services</button>
+            <button type="button" class="btn-primary" onclick="toggleRokSmartPanel()" aria-controls="rokSmartPanel" aria-expanded="false">✨ Smart Helper</button>
             <button class="btn-dark" onclick="openAdmin()">⚙ Admin</button>
         </div>
     </header>
+
+    <div class="container rok-smart-host">
+        <section id="rokSmartPanel" class="rok-smart-inline rok-smart-hidden" role="region" aria-label="Raj Optical shopping helper">
+  <button type="button" class="rok-smart-close btn-outline" onclick="toggleRokSmartPanel(false)" aria-label="Close Smart Helper">✕ बंद करें</button>
+  <div class="rok-smart-inline-head"><div><span class="rok-smart-kicker">SMART SHOPPING</span><h2>✨ Raj Optical Smart Helper</h2><p>अपना बजट, रंग या फ्रेम की पसंद लिखें — उपलब्ध कलेक्शन में खोजें।</p></div><span class="rok-smart-live">● STORE ASSIST</span></div>
+  <div class="rok-smart-fields"><div><label for="rokHelperQuery"><b>क्या खोज रहे हैं?</b></label><input id="rokHelperQuery" type="text" placeholder="जैसे हल्का ब्लैक फ्रेम, ₹1000 तक" /></div><div><label for="rokFaceShape"><b>Face shape (अगर पता हो)</b></label><select id="rokFaceShape"><option value="">Select optional</option><option>Round</option><option>Oval</option><option>Square</option><option>Heart</option><option>Diamond</option></select></div><button type="button" class="btn-primary rok-smart-search" onclick="runRokSmartSearch()">मेरे लिए फ्रेम खोजें</button></div>
+  <div id="rokHelperAnswer" class="rok-answer" aria-live="polite">आप बजट, रंग या मॉडल लिखकर उपलब्ध फ्रेम खोज सकते हैं।</div>
+  <details class="rok-smart-guides"><summary>📏 Frame Size Guide और PD Measurement जानकारी</summary><div class="rok-guide-grid"><div><b>Frame Size Guide</b><p class="rok-small-note">अपने पुराने चश्मे की डंडी के अंदर लिखे जैसे 52□18-140 नंबर देखें।</p><input id="rokSizeText" placeholder="उदाहरण: 52-18-140" /><button type="button" class="btn-outline" onclick="checkRokSize()">साइज समझें</button><div id="rokSizeAnswer" class="rok-small-note"></div></div><div><b>PD Measurement</b><p class="rok-small-note">PD आंखों की पुतलियों के बीच की दूरी है। सही prescription lens के लिए ऑप्टिशियन से माप की पुष्टि कराएँ। सेल्फी से निकला अनुमान ऑर्डर के लिए पर्याप्त नहीं है।</p><button type="button" class="btn-wa" onclick="window.open('https://wa.me/917742280636?text='+encodeURIComponent('Namaste Raj Optical Kota, mujhe PD measurement aur lens guidance chahiye.'),'_blank','noopener')">WhatsApp पर मदद लें</button></div></div></details>
+</section>
+    </div>
 
     <section class="vip-trust-strip" aria-label="Raj Optical customer benefits">
       <div class="vip-trust-item"><span class="vip-trust-icon">✓</span><div><b>Trusted Optical Care</b><small>Store support before & after order</small></div></div>
@@ -583,7 +653,9 @@ footer,.store-footer{border-radius:14px}
             <div class="offer-slide-controls"><button type="button" class="btn-outline" onclick="changeOfferSlide(-1)" aria-label="Previous offer">‹</button><span id="offerSlideCount"></span><button type="button" class="btn-outline" onclick="changeOfferSlide(1)" aria-label="Next offer">›</button></div>
         </section>
 
-        <section class="shop-category-panel" aria-label="Shop by category">
+
+
+<section class="shop-category-panel" aria-label="Shop by category">
             <div class="shop-category-heading"><strong>🛍️ Apni pasand ka chashma chunein</strong><span>Category par tap karke products dekhein</span></div>
             <div class="shop-category-grid">
                 <button type="button" class="shop-category-chip active" data-filter-kind="all" onclick="setShopCategory('all','All')"><span>👓</span><b>All Frames</b></button>
@@ -597,6 +669,7 @@ footer,.store-footer{border-radius:14px}
                 <button type="button" class="shop-category-chip" data-filter-kind="cat" data-filter-value="Reading Power" onclick="setShopCategory('cat','Reading Power')"><span>📖</span><b>Reading Power</b></button>
             </div>
         </section>
+
         <div class="filters">
             <select id="filterCat" onchange="renderProducts()">
                 <option value="All">All Categories</option>
@@ -623,6 +696,10 @@ footer,.store-footer{border-radius:14px}
                 <option value="Large">Large</option>
             </select>
             <input type="text" id="searchBox" placeholder="🔍 Search by Model Number or Color..." onkeyup="debouncedRender()">
+            <button type="button" class="btn-outline" onclick="startVoiceSearch()" title="Voice search">🎙️ बोलकर खोजें</button>
+            <input type="number" id="rokMinPrice" min="0" inputmode="numeric" placeholder="Min ₹" aria-label="Minimum price" oninput="renderProducts()">
+            <input type="number" id="rokMaxPrice" min="0" inputmode="numeric" placeholder="Max ₹" aria-label="Maximum price" oninput="renderProducts()">
+            <button type="button" class="btn-outline" onclick="showRokWishlist()">♡ पसंदीदा <span id="rokWishlistCount">0</span></button>
         </div>
         <h2 style="margin-top:8px;">👓 Shop Eyewear — Available Products</h2>
         <div id="loadingOverlay">
@@ -671,7 +748,7 @@ footer,.store-footer{border-radius:14px}
     <div id="buyModal" class="modal">
         <div class="modal-content">
             <button class="close-btn" onclick="closeModal('buyModal')">✕</button>
-            <h2 id="buyFrameTitle">Book Your Eyewear</h2>
+            <h2 id="buyFrameTitle">फ्रेम और लेंस चुनें</h2>
             <p id="buyFrameDetails" class="meta" style="margin-top:4px;"></p>
             <div class="form-group" style="margin-top:10px;padding:10px;border:1px solid #bfdbfe;border-radius:9px;background:#eff6ff;">
                 <label for="buyFrameColorSelect">🎨 Choose Frame Colour *</label>
@@ -683,13 +760,21 @@ footer,.store-footer{border-radius:14px}
                 <small style="display:block;color:#475569;margin-top:5px;">Select a listed colour to use that variant's photos and price, or type a colour request.</small>
             </div>
             <div class="form-group" style="margin-top:10px;">
-                <label>1. Select Vision Type:</label>
+                <label>आप क्या लेना चाहते हैं?</label>
+                <div class="purchase-mode-grid" role="group" aria-label="Choose frame and lens">
+                    <button type="button" id="modeFrameLens" class="purchase-mode-btn active" onclick="choosePurchaseMode('withLens')">👓 फ्रेम + लेंस</button>
+                    <button type="button" id="modeFrameOnly" class="purchase-mode-btn" onclick="choosePurchaseMode('frameOnly')">🕶️ सिर्फ फ्रेम</button>
+                </div>
+                <p class="purchase-mode-help">फ्रेम के साथ चश्मे का लेंस चाहिए तो पहला विकल्प चुनें। बिना लेंस के सिर्फ फ्रेम चाहिए तो दूसरा।</p>
+                <div id="visionTypeSection">
+                <label>लेंस का प्रकार चुनें:</label>
                 <div class="vision-choice-grid" id="visionChoiceGrid">
                     <button type="button" class="vision-choice-btn active" data-vision="Single Vision" onclick="chooseVisionType('Single Vision')">👓 Single Vision</button>
                     <button type="button" class="vision-choice-btn" data-vision="Bifocal" onclick="chooseVisionType('Bifocal')">👓 Bifocal</button>
                     <button type="button" class="vision-choice-btn" data-vision="Progressive" onclick="chooseVisionType('Progressive')">👓 Progressive</button>
                     <button type="button" class="vision-choice-btn" data-vision="Zero Power" onclick="chooseVisionType('Zero Power')">💻 Zero Power Screen Lens</button>
                     <button type="button" class="vision-choice-btn" data-vision="Frame Only" onclick="chooseVisionType('Frame Only')">Only Frame</button>
+                </div>
                 </div>
                 <select id="selVision" onchange="syncVisionButtons(); updateLensDropdown();" style="display:none">
                     <option value="Single Vision">Single Vision</option><option value="Bifocal">Bifocal</option><option value="Progressive">Progressive</option><option value="Zero Power">Zero Power (Computer / Mobile Protection)</option><option value="Frame Only">Frame Only (No Lenses)</option>
@@ -965,12 +1050,12 @@ footer,.store-footer{border-radius:14px}
 
             <div id="tabOffers" class="admin-section">
                 <h3>🎉 Add Store Offers — Automatic Home Display</h3>
-                <p class="meta" style="margin:6px 0 12px;">The offer will appear on the homepage after saving. You can remove it manually at any time.</p>
+                <p class="meta" style="margin:6px 0 12px;">The offer and its video appear automatically near the top of the customer homepage. Video plays muted on loop; deleting the offer removes its video too.</p>
                 <div class="form-group"><label>Offer Heading *</label><input id="offerTitleInput" type="text" maxlength="70" placeholder="e.g. Buy 1 Get 1 Free"></div>
                 <div class="form-group"><label>Offer Details</label><textarea id="offerTextInput" rows="2" maxlength="180" placeholder="e.g. Selected frames par special discount"></textarea></div>
                 <div class="form-group"><label>Offer Badge / Discount</label><input id="offerBadgeInput" type="text" maxlength="35" placeholder="e.g. UP TO 50% OFF"></div>
                 <div class="row-2"><div class="form-group"><label>Start Date (Optional)</label><input id="offerStartInput" type="date"></div><div class="form-group"><label>End Date (Optional)</label><input id="offerEndInput" type="date"></div></div>
-                <div class="form-group"><label>HD Offer Video (MP4, max 20 MB)</label><input id="offerVideoInput" type="file" accept="video/mp4,video/*"><small class="meta">The original video quality will be retained. The video will appear on the customer page after upload.</small></div>
+                <div class="form-group"><label>HD Offer Video (MP4, max 20 MB)</label><input id="offerVideoInput" type="file" accept="video/mp4,video/*"><small class="meta">Original video quality is retained. After saving the offer, its video appears near the top of the customer homepage and autoplays muted on loop.</small></div>
                 <button id="saveOfferBtn" class="btn-success" style="width:100%;padding:11px;" onclick="addStoreOffer()">＋ Save & Display Offer</button>
                 <hr style="margin:15px 0;"><h3>My Offers (Delete Manually)</h3><div id="adminOffersList"></div>
             </div>
@@ -1640,9 +1725,13 @@ footer,.store-footer{border-radius:14px}
             const offerVideo = document.getElementById('offerSlideVideo');
             if (offer.video) {
                 offerVideo.style.display = 'block';
+                // Homepage offer video: autoplay muted, inline and loop for mobile browsers.
+                offerVideo.autoplay = true; offerVideo.muted = true; offerVideo.loop = true; offerVideo.playsInline = true; offerVideo.controls = true;
                 if (offerVideo.getAttribute('data-offer-id') !== String(offer.id) || offerVideo.src !== offer.video) {
                     offerVideo.pause(); offerVideo.src = offer.video; offerVideo.setAttribute('data-offer-id', String(offer.id)); offerVideo.load();
                 }
+                const playOfferVideo = offerVideo.play();
+                if (playOfferVideo && typeof playOfferVideo.catch === 'function') playOfferVideo.catch(() => {});
             } else { offerVideo.pause(); offerVideo.removeAttribute('src'); offerVideo.load(); offerVideo.style.display = 'none'; offerVideo.removeAttribute('data-offer-id'); }
             document.getElementById('offerSlideCount').textContent = `${currentOfferIndex + 1} / ${offers.length}`;
             if (offerRotationTimer) clearInterval(offerRotationTimer);
@@ -1668,6 +1757,22 @@ footer,.store-footer{border-radius:14px}
                 }, reject, resolve);
             });
             return { url: await fileRef.getDownloadURL(), path };
+        }
+
+        // Product videos are stored as original MP4 files in Firebase Storage (not base64 in the catalogue).
+        async function uploadProductVideoToStorage(file, frameId) {
+            if (!file) return { url: '', path: '' };
+            if (!file.type.startsWith('video/')) throw new Error('Please choose a valid video file.');
+            if (file.size > 20 * 1024 * 1024) throw new Error('Product video must be 20 MB or smaller.');
+            const ext = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+            const path = `product-videos/${frameId}.${ext}`;
+            const ref = offerStorage.ref().child(path);
+            const task = ref.put(file, { contentType: file.type || 'video/mp4' });
+            const status = document.getElementById('syncStatusText');
+            await new Promise((resolve, reject) => task.on('state_changed', snap => {
+                if (status) status.innerText = `Uploading HD product video… ${Math.round((snap.bytesTransferred / snap.totalBytes) * 100)}%`;
+            }, reject, resolve));
+            return { url: await ref.getDownloadURL(), path };
         }
 
         async function addStoreOffer() {
@@ -1727,6 +1832,10 @@ footer,.store-footer{border-radius:14px}
             if (removed && removed.videoPath) {
                 await offerStorage.ref().child(removed.videoPath).delete().catch(error => console.warn('Offer removed from database, but Storage cleanup failed:', error));
             }
+            // Deleting an offer also removes its homepage video immediately.
+            if (removed && removed.video && document.getElementById('offerSlideVideo')?.getAttribute('data-offer-id') === String(removed.id)) {
+                const v = document.getElementById('offerSlideVideo'); v.pause(); v.removeAttribute('src'); v.load(); v.style.display = 'none'; v.removeAttribute('data-offer-id');
+            }
             renderOffers(); renderAdminOffers();
         }
         function renderAdminOffers() {
@@ -1746,9 +1855,12 @@ footer,.store-footer{border-radius:14px}
         function productReviewMarkup(type, id) {
             const list = getApprovedReviews(type, id);
             const avg = list.length ? list.reduce((sum, r) => sum + Number(r.rating || 0), 0) / list.length : 0;
-            const stars = list.length ? '★'.repeat(Math.round(avg)) + '☆'.repeat(5-Math.round(avg)) : '☆☆☆☆☆';
-            const latest = list.slice(-2).reverse().map(r => `<div class="review-snippet"><span class="review-stars">${'★'.repeat(Number(r.rating)||0)}</span> ${escapeReviewText(r.comment)} <span style="color:#64748b;">— ${escapeReviewText(r.name)}</span></div>`).join('');
-            return `<div class="product-review-box"><div class="review-stars">${stars}</div><div class="review-summary">${list.length ? `${avg.toFixed(1)}/5 · ${list.length} customer review${list.length===1?'':'s'}` : 'Abhi koi approved review nahi hai'}</div>${latest}<div class="review-actions"><button type="button" class="btn-outline" onclick="openReviewForm('${type}','${String(id).replace(/'/g,'')}')">✍️ Write a Review</button></div></div>`;
+            const stars = list.length ? '★'.repeat(Math.round(avg)) + '☆'.repeat(5-Math.round(avg)) : '';
+            const latest = list.slice(-1).reverse().map(r => `<div class="review-snippet"><span class="review-stars">${'★'.repeat(Number(r.rating)||0)}</span> ${escapeReviewText(r.comment)} <span style="color:#64748b;">— ${escapeReviewText(r.name)}</span></div>`).join('');
+            const ratingLine = list.length
+                ? `<div class="review-rating-line"><span class="review-stars">${stars}</span><b>${avg.toFixed(1)}</b><span class="review-count">(${list.length})</span></div>`
+                : `<div class="review-empty">No reviews yet</div>`;
+            return `<div class="product-review-box">${ratingLine}${latest}<div class="review-actions"><button type="button" class="btn-outline" onclick="openReviewForm('${type}','${String(id).replace(/'/g,'')}')">✍️ Write a Review</button></div></div>`;
         }
         function escapeReviewText(value) { return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
         function openReviewForm(type, id) {
@@ -1865,6 +1977,9 @@ footer,.store-footer{border-radius:14px}
             const type = document.getElementById('filterType').value;
             const size = document.getElementById('filterSize').value;
             const search = document.getElementById('searchBox').value.toLowerCase();
+            const minPrice = Number(document.getElementById('rokMinPrice')?.value || 0);
+            const maxPriceRaw = document.getElementById('rokMaxPrice')?.value || '';
+            const maxPrice = maxPriceRaw === '' ? Infinity : Number(maxPriceRaw);
             document.querySelectorAll('.shop-category-chip').forEach(btn => {
                 const active = (cat === 'All' && type === 'All' && btn.dataset.filterKind === 'all') || (btn.dataset.filterKind === 'cat' && btn.dataset.filterValue === cat && type === 'All') || (btn.dataset.filterKind === 'type' && btn.dataset.filterValue === type && cat === 'All');
                 btn.classList.toggle('active', active); btn.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -1875,7 +1990,8 @@ footer,.store-footer{border-radius:14px}
                 (cat === 'All' || f.cat === cat) &&
                 (type === 'All' || (f.type || 'Full Frame') === type) &&
                 (size === 'All' || (f.size || 'Medium') === size) &&
-                ((f.model || '').toLowerCase().includes(search) || (f.color || '').toLowerCase().includes(search))
+                Number(f.price || 0) >= minPrice && Number(f.price || 0) <= maxPrice &&
+                ((f.model || '').toLowerCase().includes(search) || (f.color || '').toLowerCase().includes(search) || (f.cat || '').toLowerCase().includes(search) || (f.type || '').toLowerCase().includes(search))
             );
             if (!filtered.length) {
                 grid.innerHTML = "<p style='padding:15px; background:#fff; border-radius:8px;'>No frames found. Try changing your filters.</p>";
@@ -1887,13 +2003,13 @@ footer,.store-footer{border-radius:14px}
             const visible = Array.from(groups.entries()).map(([key, variants]) => variants.find(v => String(v.id) === productColourSelection.get(key)) || variants[0]);
             grid.innerHTML = visible.map(f => {
                 const photos = f.photos || [];
-                let thumbs = photos.map((p, idx) => `<img src="${p}" loading="lazy" class="${idx === 0 ? 'active' : ''}" onclick="switchMedia(${f.id}, 'img', '${p}', this)">`).join('');
-                if (f.video) thumbs += `<span onclick="switchMedia(${f.id}, 'video', '${f.video}', this)">▶ Video</span>`;
+                let thumbs = photos.map((p, idx) => `<img src="${p}" loading="lazy" class="${idx === 0 ? 'active' : ''}" alt="Product view ${idx+1}" onclick="openProductGallery(${f.id}, ${idx})">`).join('');
+                if (f.video) thumbs += `<span role="button" aria-label="Play product video" onclick="openProductGallery(${f.id}, ${(f.photos||[]).length})">▶ Video</span>`;
                 const mrpHtml = f.mrp && Number(f.mrp) > Number(f.price) ? `<span class="mrp-strike">₹${Number(f.mrp).toLocaleString('en-IN')}</span>${getDiscountBadge(f.price, f.mrp)}` : '';
                 return `
                     <div class="card">
                         <div>
-                            <div class="card-media" id="media-${f.id}"><img src="${photos[0] || ''}" loading="lazy" alt="Product photo"></div>
+                            <div class="card-media" id="media-${f.id}" onclick="openProductGallery(${f.id}, 0)" role="button" aria-label="Open product photos"><img src="${photos[0] || ''}" loading="lazy" alt="Product photo"></div>
                             <div class="thumb-row">${thumbs}</div>
                             <div class="card-body">
                                 <span class="badge">${f.cat} • ${f.type || 'Full Frame'}</span>
@@ -1902,12 +2018,15 @@ footer,.store-footer{border-radius:14px}
                                 <div class="meta">🎨 <b>Color:</b> ${f.color} | 📏 <b>Size:</b> ${f.size || 'Medium'}</div>
                                 ${productColourButtons(f)}
                                 ${productReviewMarkup('frame', f.id)}
-                                <span class="policy-tag">🔄 2-Day Return Policy (Manufacturing Defects / Incorrect Lens Power)</span>
                             </div>
                         </div>
                         <div style="padding: 0 14px 14px;">
                             <button class="btn-outline" style="width:100%; padding:10px; margin-bottom:7px;" onclick="openTryOn(${f.id})">📸 Try on Your Face</button>
-                            <button class="btn-primary" style="width:100%; padding:11px;" onclick="openBuyModal(${f.id})">👓 Choose a Lens & Book Now</button>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px;">
+                              <button class="btn-outline" type="button" onclick="toggleRokWishlist(${f.id})">♡ पसंदीदा</button>
+                              <button class="btn-outline" type="button" onclick="toggleRokCompare(${f.id})">⇄ Compare</button>
+                            </div>
+                            <button class="btn-primary" style="width:100%; padding:8px 9px; font-size:12px; border-radius:8px;" onclick="openBuyModal(${f.id})">👓 फ्रेम + लेंस चुनें</button>
                         </div>
                     </div>`;
             }).join('');
@@ -1920,6 +2039,67 @@ footer,.store-footer{border-radius:14px}
             el.classList.add('active');
         }
 
+        // Full-screen product gallery: photos and original-quality product video in one swipeable viewer.
+        let productGalleryFrame = null, productGalleryIndex = 0, productGalleryZoom = 1, productGalleryTouchX = 0;
+        function getProductGalleryItems(frame) {
+            const items = (frame.photos || []).map(src => ({type:'image',src}));
+            if (frame.video) items.push({type:'video',src:frame.video});
+            return items;
+        }
+        function ensureProductPhotoViewer() {
+            let viewer = document.getElementById('productPhotoViewer');
+            if (viewer) return viewer;
+            viewer = document.createElement('div'); viewer.id = 'productPhotoViewer'; viewer.setAttribute('role','dialog'); viewer.setAttribute('aria-modal','true'); viewer.setAttribute('aria-label','Product photos and video');
+            viewer.innerHTML = `<div class="ppv-top"><button type="button" class="ppv-close" aria-label="Close">✕</button><div class="ppv-title"></div><button type="button" class="ppv-counter-top" aria-label="Media count">1/1</button></div><div class="ppv-stage"><button type="button" class="ppv-arrow ppv-prev" aria-label="Previous">‹</button><img class="ppv-image" alt="Product photo"><button type="button" class="ppv-arrow ppv-next" aria-label="Next">›</button></div><div class="ppv-count"></div><div class="ppv-thumbs"></div><div class="ppv-tools"><button type="button" class="ppv-zoom-out" aria-label="Zoom out">−</button><button type="button" class="ppv-zoom-reset">Fit photo</button><button type="button" class="ppv-zoom-in" aria-label="Zoom in">＋</button></div>`;
+            document.body.appendChild(viewer);
+            viewer.querySelector('.ppv-close').addEventListener('click', closeProductGallery);
+            viewer.querySelector('.ppv-prev').addEventListener('click', () => moveProductGallery(-1));
+            viewer.querySelector('.ppv-next').addEventListener('click', () => moveProductGallery(1));
+            viewer.querySelector('.ppv-zoom-in').addEventListener('click', () => setProductGalleryZoom(Math.min(3, productGalleryZoom + .35)));
+            viewer.querySelector('.ppv-zoom-out').addEventListener('click', () => setProductGalleryZoom(Math.max(1, productGalleryZoom - .35)));
+            viewer.querySelector('.ppv-zoom-reset').addEventListener('click', () => setProductGalleryZoom(1));
+            viewer.querySelector('.ppv-stage').addEventListener('touchstart', e => { productGalleryTouchX = e.changedTouches[0].clientX; }, {passive:true});
+            viewer.querySelector('.ppv-stage').addEventListener('touchend', e => { const dx=e.changedTouches[0].clientX-productGalleryTouchX; if(Math.abs(dx)>45 && productGalleryZoom===1) moveProductGallery(dx<0?1:-1); }, {passive:true});
+            viewer.querySelector('.ppv-image').addEventListener('dblclick', () => setProductGalleryZoom(productGalleryZoom===1?2:1));
+            viewer.addEventListener('click', e => { if(e.target===viewer) closeProductGallery(); });
+            return viewer;
+        }
+        function openProductGallery(frameId, index=0) {
+            const frame = (storeData.frames || []).find(f => String(f.id) === String(frameId));
+            const items = frame ? getProductGalleryItems(frame) : [];
+            if (!frame || !items.length) return;
+            productGalleryFrame = frame; productGalleryIndex = Math.max(0, Math.min(Number(index)||0, items.length-1)); productGalleryZoom=1;
+            const viewer=ensureProductPhotoViewer(); viewer.classList.add('open'); document.body.style.overflow='hidden';
+            renderProductGallery();
+        }
+        function renderProductGallery() {
+            if(!productGalleryFrame) return;
+            const viewer=ensureProductPhotoViewer(), items=getProductGalleryItems(productGalleryFrame), item=items[productGalleryIndex];
+            viewer.querySelector('.ppv-title').textContent=productGalleryFrame.model || 'Product media';
+            viewer.querySelector('.ppv-counter-top').textContent=`${productGalleryIndex+1}/${items.length}`;
+            viewer.querySelector('.ppv-count').textContent=item.type==='video' ? `Product video · ${productGalleryIndex+1} of ${items.length}` : `Photo ${productGalleryIndex+1} of ${items.length} · Swipe to see more views`;
+            const stage=viewer.querySelector('.ppv-stage');
+            let media=stage.querySelector('.ppv-image, .ppv-video');
+            if(item.type==='video') {
+                if(!media || media.tagName!=='VIDEO') { if(media) media.remove(); media=document.createElement('video'); media.className='ppv-video'; media.controls=true; media.playsInline=true; media.setAttribute('playsinline',''); media.preload='metadata'; media.muted=true; stage.insertBefore(media,viewer.querySelector('.ppv-next')); }
+                if(media.src!==item.src) { media.src=item.src; media.load(); }
+                media.play().catch(()=>{});
+                viewer.querySelector('.ppv-tools').style.display='none';
+            } else {
+                if(!media || media.tagName!=='IMG') { if(media) { media.pause?.(); media.remove(); } media=document.createElement('img'); media.className='ppv-image'; media.alt='Product photo'; stage.insertBefore(media,viewer.querySelector('.ppv-next')); }
+                media.src=item.src; media.alt=`${productGalleryFrame.model||'Frame'} photo ${productGalleryIndex+1}`; media.style.transform=`scale(${productGalleryZoom})`;
+                viewer.querySelector('.ppv-tools').style.display='flex';
+            }
+            viewer.querySelector('.ppv-prev').style.display=items.length>1?'block':'none'; viewer.querySelector('.ppv-next').style.display=items.length>1?'block':'none';
+            const thumbs=viewer.querySelector('.ppv-thumbs'); thumbs.innerHTML='';
+            items.forEach((entry,i)=>{const b=document.createElement('button');b.type='button';b.className='ppv-thumb'+(i===productGalleryIndex?' active':'');b.setAttribute('aria-label',entry.type==='video'?'Play product video':`View photo ${i+1}`);if(entry.type==='video'){const v=document.createElement('span');v.className='ppv-thumb-video';v.textContent='▶';b.appendChild(v);}else{const im=document.createElement('img');im.src=entry.src;im.alt=`View ${i+1}`;b.appendChild(im);}b.addEventListener('click',()=>{productGalleryIndex=i;setProductGalleryZoom(1);renderProductGallery();});thumbs.appendChild(b);});
+            const active=thumbs.children[productGalleryIndex]; if(active) active.scrollIntoView({block:'nearest',inline:'center'});
+        }
+        function moveProductGallery(step){if(!productGalleryFrame)return;const n=getProductGalleryItems(productGalleryFrame).length;if(n<2)return;const current=document.querySelector('#productPhotoViewer .ppv-video');if(current){current.pause();current.removeAttribute('src');current.load();}productGalleryIndex=(productGalleryIndex+step+n)%n;setProductGalleryZoom(1);renderProductGallery();}
+        function setProductGalleryZoom(value){productGalleryZoom=value;const image=document.querySelector('#productPhotoViewer .ppv-image');if(image)image.style.transform=`scale(${value})`;}
+        function closeProductGallery(){const viewer=document.getElementById('productPhotoViewer');if(viewer){const video=viewer.querySelector('.ppv-video');if(video){video.pause();video.removeAttribute('src');video.load();}viewer.classList.remove('open');}document.body.style.overflow='';productGalleryFrame=null;}
+        document.addEventListener('keydown',e=>{const viewer=document.getElementById('productPhotoViewer');if(!viewer||!viewer.classList.contains('open'))return;if(e.key==='Escape')closeProductGallery();else if(e.key==='ArrowLeft')moveProductGallery(-1);else if(e.key==='ArrowRight')moveProductGallery(1);});
+
         const originalBuyModalContent=document.querySelector('#buyModal .modal-content').innerHTML;
         function openBuyModal(frameId) {
             document.querySelector("#buyModal .modal-content").innerHTML=originalBuyModalContent;
@@ -1931,10 +2111,11 @@ footer,.store-footer{border-radius:14px}
             typedBuyFrameColor = '';
             selectedFrame = storeData.frames.find(f => f.id === frameId);
             if (!selectedFrame) return alert('Product is unavailable. Please refresh the page.');
-            document.getElementById('buyFrameTitle').innerText = `Book: ${selectedFrame.model}`;
+            document.getElementById('buyFrameTitle').innerText = `फ्रेम और लेंस चुनें`;
             document.getElementById('buyFrameDetails').innerText = `Color: ${selectedFrame.color} | Size: ${selectedFrame.size || 'Medium'} | Frame Price: ₹${selectedFrame.price}`;
             populateBuyFrameColors(selectedFrame);
             document.getElementById('selVision').value = "Single Vision";
+            choosePurchaseMode('withLens');
             document.getElementById('payMethod').value = "UPI Online";
             toggleUpiBox();
             
@@ -2023,9 +2204,26 @@ footer,.store-footer{border-radius:14px}
             if (selectedFrame) calculateTotal();
         }
 
+        function choosePurchaseMode(mode) {
+            const withLens = mode === 'withLens';
+            document.getElementById('modeFrameLens')?.classList.toggle('active', withLens);
+            document.getElementById('modeFrameOnly')?.classList.toggle('active', !withLens);
+            const visionSection = document.getElementById('visionTypeSection');
+            if (visionSection) visionSection.style.display = withLens ? 'block' : 'none';
+            document.getElementById('selVision').value = withLens ? 'Single Vision' : 'Frame Only';
+            selectedLensBrand = 'All Branded';
+            syncVisionButtons();
+            updateLensDropdown();
+            calculateTotal();
+        }
+
         function chooseVisionType(type) {
             selectedLensBrand = 'All Branded';
             document.getElementById('selVision').value = type;
+            document.getElementById('modeFrameLens')?.classList.toggle('active', type !== 'Frame Only');
+            document.getElementById('modeFrameOnly')?.classList.toggle('active', type === 'Frame Only');
+            const visionSection = document.getElementById('visionTypeSection');
+            if (visionSection) visionSection.style.display = type === 'Frame Only' ? 'none' : 'block';
             syncVisionButtons();
             updateLensDropdown();
         }
@@ -2737,24 +2935,21 @@ async function renderCustomerOrders() {
                 btn.disabled = false;
                 return alert("The HD product video must be smaller than 20 MB.");
             }
-            let video = "";
-            try {
-                video = await readFileAsDataURL(vidFile);
-                if (vidFile && (!video || !String(video).startsWith('data:video/'))) throw new Error('Unable to read the video file.');
-            } catch (videoError) {
-                btn.innerText = "🚀 Save & Publish Frame";
-                btn.disabled = false;
-                return alert(videoError.message || 'The video could not be read. Try MP4 format.');
-            }
-
+            let video = '', videoPath = '';
             if (!storeData.frames) storeData.frames = [];
             const newFrameId = Date.now();
+            try {
+                if (vidFile) { btn.innerText = '☁️ Uploading original HD video…'; const uploaded = await uploadProductVideoToStorage(vidFile, newFrameId); video = uploaded.url; videoPath = uploaded.path; }
+            } catch (videoError) {
+                btn.innerText = '🚀 Save & Publish Frame'; btn.disabled = false;
+                return alert(videoError.message || 'Product video upload failed.');
+            }
             storeData.frames.unshift({
                 id: newFrameId, model, color, price: Number(price), mrp: mrp ? Number(mrp) : null,
                 size: document.getElementById('fSize').value,
                 cat: document.getElementById('fCat').value,
                 type: document.getElementById('fType').value,
-                photos, video
+                photos, video, videoPath
             });
 
             const saved = await saveCatalogData("frames");
@@ -2804,13 +2999,10 @@ async function renderCustomerOrders() {
                 let photos = [...(frame.photos || [])];
                 if (files.length) photos = (await Promise.all(files.slice(0,5).map(compressImage))).filter(Boolean);
                 const videoFile = document.getElementById('editFrameVideo').files[0];
-                let video = frame.video || '';
-                if (videoFile) {
-                    if (videoFile.size > 20 * 1024 * 1024) throw new Error('Video must be smaller than 20 MB.');
-                    video = await readFileAsDataURL(videoFile);
-                }
+                let video = frame.video || '', videoPath = frame.videoPath || '';
+                if (videoFile) { const uploaded = await uploadProductVideoToStorage(videoFile, frame.id); video = uploaded.url; videoPath = uploaded.path; }
                 Object.assign(frame, {model,color,price,mrp,cat:document.getElementById('editFrameCat').value,
-                    size:document.getElementById('editFrameSize').value,type:document.getElementById('editFrameType').value,photos,video});
+                    size:document.getElementById('editFrameSize').value,type:document.getElementById('editFrameType').value,photos,video,videoPath});
                 if (await saveCatalogData('frames')) {
                     renderAdminFrames(); renderProducts(); closeModal('editFrameModal'); editingFrameId = null;
                     alert('Product updated and published. Connected customer apps will receive the update automatically.');
@@ -3650,5 +3842,46 @@ async function renderCustomerOrders() {
   
 
     </script>
+
+<style id="rokSmartUpgradeStyles">
+
+.rok-smart-hidden{display:none!important}.rok-smart-host{padding-top:0}.rok-smart-close{display:block;margin:12px 0 0 auto;font-size:12px}
+#rokSmartPanel.rok-smart-inline{display:block;width:100%;position:relative;inset:auto;max-height:none;overflow:visible;z-index:1;margin:14px 0 16px;padding:17px;background:linear-gradient(135deg,#fff 0%,#f3f7ff 100%);border:1px solid #cbdaf5;border-radius:17px;box-shadow:0 7px 22px #0f172a12}
+.rok-smart-inline-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+.rok-smart-inline-head h2{font-size:20px;color:#0f172a;margin:3px 0 4px}.rok-smart-inline-head p{font-size:13px;color:#526176;line-height:1.45}
+.rok-smart-kicker{font-size:10px;letter-spacing:1.5px;font-weight:900;color:#2563eb}.rok-smart-live{white-space:nowrap;font-size:10px;font-weight:800;color:#166534;background:#dcfce7;padding:6px 9px;border-radius:20px}
+.rok-smart-fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,1fr) auto;gap:10px;align-items:end}.rok-smart-fields label{display:block;font-size:12px;color:#334155;margin-bottom:5px}
+#rokSmartPanel input,#rokSmartPanel select{width:100%;min-width:0;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:0;background:#fff;font-size:14px}.rok-smart-search{min-height:40px;white-space:nowrap}
+#rokSmartPanel .rok-answer{background:#eaf2ff;border:1px solid #d4e3ff;border-radius:10px;padding:10px;margin-top:11px;line-height:1.5;font-size:13px}
+.rok-smart-guides{margin-top:12px;border-top:1px solid #dbe4f0;padding-top:10px}.rok-smart-guides summary{cursor:pointer;font-size:13px;font-weight:750;color:#1e3a8a}.rok-guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.rok-guide-grid>div{padding:11px;background:#fff;border:1px solid #e2e8f0;border-radius:10px}.rok-guide-grid p{margin:6px 0}.rok-guide-grid button{margin-top:7px}.rok-small-note{font-size:11px;color:#64748b;line-height:1.45}
+#rokCompareTray{display:none;position:fixed;left:10px;right:10px;bottom:12px;z-index:8998;background:#0f172a;color:white;border-radius:14px;padding:12px;box-shadow:0 8px 30px #0004}#rokCompareTray button{margin:3px}
+@media(max-width:650px){#rokSmartPanel.rok-smart-inline{padding:13px;margin:10px 0 13px}.rok-smart-inline-head h2{font-size:17px}.rok-smart-fields{grid-template-columns:1fr 1fr}.rok-smart-fields>div:first-child{grid-column:1/-1}.rok-smart-search{grid-column:1/-1;width:100%}.rok-guide-grid{grid-template-columns:1fr}.rok-smart-live{font-size:9px;padding:5px 7px}}
+</style>
+<div id="rokCompareTray" aria-live="polite"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>⇄ Compare Frames <span id="rokCompareCount">0</span>/3</strong><button type="button" onclick="clearRokCompare()" class="btn-outline">Clear</button></div><div id="rokCompareItems" style="font-size:12px;margin:6px 0"></div><button type="button" class="btn-success" onclick="showRokComparison()">Compare Now</button></div>
+
+<script id="rokSmartUpgradeScript">
+(function(){
+ 'use strict';
+ const WKEY='rok_wishlist_v1';
+ let compareIds=[];
+ function getWish(){try{return JSON.parse(localStorage.getItem(WKEY)||'[]').map(String)}catch(e){return []}}
+ function setWish(a){try{localStorage.setItem(WKEY,JSON.stringify([...new Set(a)].slice(0,500)))}catch(e){};const el=document.getElementById('rokWishlistCount');if(el)el.textContent=String(getWish().length)}
+ function frameById(id){return ((typeof storeData !== 'undefined' && storeData.frames) || []).find(f=>String(f.id)===String(id))}
+ window.toggleRokWishlist=function(id){const a=getWish(),k=String(id),next=a.includes(k)?a.filter(x=>x!==k):[...a,k];setWish(next);alert(next.includes(k)?'पसंदीदा में जोड़ दिया।':'पसंदीदा से हटा दिया।')};
+ window.showRokWishlist=function(){const a=getWish();if(!a.length)return alert('अभी कोई पसंदीदा फ्रेम सेव नहीं है।');const rows=a.map((id,i)=>{const f=frameById(id);return f?`${i+1}. ${f.model||'Frame'} — ₹${Number(f.price||0).toLocaleString('en-IN')}`:null}).filter(Boolean);alert('आपके पसंदीदा फ्रेम:\n'+(rows.join('\n')||'Saved products are not currently in the catalogue.'))};
+ window.toggleRokCompare=function(id){const k=String(id);if(compareIds.includes(k))compareIds=compareIds.filter(x=>x!==k);else{if(compareIds.length>=3)return alert('एक बार में अधिकतम 3 फ्रेम compare कर सकते हैं।');compareIds.push(k)};renderCompare()};
+ function renderCompare(){const tray=document.getElementById('rokCompareTray'),items=document.getElementById('rokCompareItems');if(!tray)return;tray.style.display=compareIds.length?'block':'none';document.getElementById('rokCompareCount').textContent=compareIds.length;items.textContent=compareIds.map(id=>{const f=frameById(id);return f?`${f.model||'Frame'} ₹${Number(f.price||0).toLocaleString('en-IN')}`:'Unavailable'}).join('  |  ')}
+ window.clearRokCompare=function(){compareIds=[];renderCompare()};
+ window.showRokComparison=function(){const fs=compareIds.map(frameById).filter(Boolean);if(!fs.length)return;const lines=fs.map((f,i)=>`${i+1}. ${f.model||'Frame'}\nPrice: ₹${f.price||0}\nColour: ${f.color||'Not specified'}\nSize: ${f.size||'Not specified'}\nType: ${f.type||'Not specified'}\nCategory: ${f.cat||'Not specified'}`).join('\n\n');alert('FRAME COMPARISON\n\n'+lines)};
+
+ window.toggleRokSmartPanel=function(force){const panel=document.getElementById('rokSmartPanel');const btn=document.querySelector('button[aria-controls="rokSmartPanel"]');if(!panel)return;const open=typeof force==='boolean'?force:panel.classList.contains('rok-smart-hidden');panel.classList.toggle('rok-smart-hidden',!open);if(btn)btn.setAttribute('aria-expanded',String(open));if(open){panel.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.getElementById('rokHelperQuery')?.focus({preventScroll:true}),250);}};
+ window.runRokSmartSearch=function(){const q=(document.getElementById('rokHelperQuery').value||'').toLowerCase().trim(),shape=document.getElementById('rokFaceShape').value,answer=document.getElementById('rokHelperAnswer');let budget=Infinity;const m=q.match(/(?:under|below|upto|up to|₹|rs\.?\s*)(\d{2,6})/i);if(m)budget=Number(m[1]);const terms=q.replace(/[₹,]/g,' ').split(/\s+/).filter(t=>t.length>2&&!/^\d+$/.test(t));let list=((typeof storeData !== 'undefined' && storeData.frames) || []).filter(f=>Number(f.price||0)<=budget);if(terms.length)list=list.filter(f=>terms.some(t=>[f.model,f.color,f.cat,f.type].join(' ').toLowerCase().includes(t)));if(!list.length){answer.textContent='इस खोज से मेल खाता उपलब्ध फ्रेम नहीं मिला। बजट/रंग बदलकर देखें या स्टोर से संपर्क करें।';return}list=list.slice(0,6);answer.innerHTML='<b>आपके लिए उपलब्ध विकल्प:</b><br>'+list.map(f=>`<div style="padding:7px 0;border-bottom:1px solid #dbeafe"><b>${esc(f.model||'Frame')}</b> — ₹${Number(f.price||0).toLocaleString('en-IN')}<br><small>${esc(f.color||'')} · ${esc(f.size||'Medium')} · ${esc(f.type||'')}</small><br><button type="button" class="btn-primary" onclick="openBuyModal(${Number(f.id)})">चुनें</button></div>`).join('')+(shape?`<p class="rok-small-note">Face shape: ${esc(shape)}. यह केवल आपकी चुनी जानकारी है; इसे प्रमाणित AI face analysis न समझें।</p>`:'')};
+ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ window.checkRokSize=function(){const v=document.getElementById('rokSizeText').value.trim(),out=document.getElementById('rokSizeAnswer'),m=v.match(/(\d{2})\s*[-□/ ]\s*(\d{2})\s*[- ]\s*(\d{3})/);out.textContent=m?`Lens width ${m[1]} mm · Bridge ${m[2]} mm · Temple arm ${m[3]} mm. यह आपके पुराने फ्रेम के नंबर हैं; नया फ्रेम पहनकर फिटिंग जरूर जांचें।`:'नंबर 52□18-140 जैसे लिखें। पहले दो नंबर lens width और bridge, आखिरी नंबर temple arm length होता है।'};
+ window.startVoiceSearch=function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert('इस ब्राउज़र में voice search उपलब्ध नहीं है। आप लिखकर खोज सकते हैं।');const r=new SR();r.lang='hi-IN';r.onresult=e=>{document.getElementById('searchBox').value=e.results[0][0].transcript;window.debouncedRender?.()||document.getElementById('searchBox').dispatchEvent(new Event('keyup'))};r.onerror=()=>alert('Voice search नहीं हो पाई। कृपया लिखकर खोजें।');r.start()};
+ document.addEventListener('DOMContentLoaded',()=>setWish(getWish()));setWish(getWish());
+})();
+</script>
+
 </body>
 </html>
