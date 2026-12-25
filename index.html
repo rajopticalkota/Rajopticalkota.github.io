@@ -7,7 +7,7 @@
     <link rel="manifest" id="dynamicManifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icons/app-192.png">
     <meta name="description" content="Raj Optical Kota — browse eyewear, choose frames and lenses, and order online across India.">
-    <title>Raj Optical Kota - Official Online Eyewear Store</title>
+    <title>Raj Optical Kota - VIP Lens Catalogue & Online Eyewear Store</title>
     <style>
         :root { --primary: #0f172a; --accent: #2563eb; --success: #16a34a; --whatsapp: #25D366; --danger: #dc2626; --bg: #f1f5f9; }
         * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
@@ -227,6 +227,23 @@
         .product-colour-swatch:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
         .colour-dot{display:block;width:17px;height:17px;flex:0 0 17px;border-radius:50%;background:var(--swatch);border:1px solid #64748b}
         .product-colour-swatch b{font-size:10px;line-height:1;color:#15803d}
+
+/* VIP lens selector refresh: premium, compact and mobile-first */
+.vip-lens-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;margin:0 0 12px;border-radius:16px;background:linear-gradient(120deg,#071b3d,#123f75 58%,#167e9b);color:#fff;box-shadow:0 8px 22px rgba(9,36,77,.18)}
+.vip-lens-heading strong{display:block;font-size:16px;letter-spacing:.2px;color:#fff}.vip-lens-heading small{display:block;margin-top:4px;font-size:11px;line-height:1.4;color:#dbeafe}.vip-lens-seal{flex:0 0 auto;padding:6px 9px;border:1px solid rgba(255,255,255,.55);border-radius:30px;background:rgba(255,255,255,.13);font-size:9px;font-weight:900;letter-spacing:1px;color:#fff}
+.lens-brand-heading{font-size:15px;font-weight:900;color:#10294c;margin:12px 0 3px}.lens-brand-heading:after{content:'Choose a trusted brand to explore its available lenses';display:block;margin-top:4px;font-size:11px;font-weight:500;color:#64748b}
+.lens-brand-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 13px}
+.lens-brand-filter button{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:56px;padding:8px 10px;border:1px solid #d7e1ef;border-radius:13px;background:linear-gradient(145deg,#fff,#f5f8fc);color:#173456;font-size:12px;font-weight:800;text-align:left;box-shadow:0 2px 7px rgba(15,45,80,.05);transition:transform .16s,border-color .16s,box-shadow .16s}
+.lens-brand-filter button.active{border:2px solid #c69b42;background:linear-gradient(135deg,#fff9e9,#fff);color:#10294c;box-shadow:0 4px 14px rgba(177,132,39,.17)}
+.lens-brand-filter button .brand-filter-name{display:block;line-height:1.2}.lens-brand-filter button .brand-filter-count{display:block;margin-top:3px;font-size:10px;font-weight:600;color:#718096}.lens-brand-filter button.active .brand-filter-count{color:#87631f}
+.lens-brand-filter .brand-filter-all{justify-content:center;background:linear-gradient(135deg,#10294c,#1b5684);color:#fff;border-color:#10294c}.lens-brand-filter .brand-filter-all.active{background:linear-gradient(135deg,#d9b76a,#fff0c7);color:#24354a;border-color:#bd913b}
+.lens-brand-filter .brand-filter-logo{width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px;background:#fff;border:1px solid #e5eaf1}.lens-brand-filter .brand-filter-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.lens-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:11px;margin-top:10px}
+.lens-option-card{position:relative;border:1px solid #dbe4ef;border-radius:16px;padding:13px;background:linear-gradient(155deg,#fff 0%,#f9fbff 100%);box-shadow:0 4px 13px rgba(15,40,75,.06);gap:9px}
+.lens-option-card.selected{border:2px solid #c69b42;background:linear-gradient(145deg,#fffdf7,#f2f7ff);box-shadow:0 0 0 3px rgba(198,155,66,.13),0 8px 20px rgba(15,40,75,.09)}
+.lens-brand-line{align-items:center;gap:9px}.lens-brand{font-size:14px;color:#10294c}.lens-name{font-size:12px;line-height:1.35;color:#64748b}.lens-price{font-size:20px;color:#087443}.lens-chip{background:#edf3fa;color:#35516e;border:1px solid #e1eaf4}.lens-details{border-top:1px solid #e7edf5}.lens-select-btn{border-radius:10px;background:linear-gradient(100deg,#123b70,#176b91);font-weight:800;min-height:40px}.lens-option-card.selected .lens-select-btn{background:linear-gradient(100deg,#087443,#15945d)}
+@media(max-width:380px){.vip-lens-heading{padding:11px}.vip-lens-heading strong{font-size:14px}.vip-lens-seal{font-size:8px;padding:5px 7px}.lens-brand-filter{gap:6px}.lens-brand-filter button{padding:7px;min-height:52px;font-size:11px}.lens-brand-filter .brand-filter-logo{width:29px;height:29px;flex-basis:29px}}
+
 </style>
 <style id="compactServiceLayout">
 /* Restore normal page scrolling; keep service information compact. */
@@ -603,6 +620,64 @@ footer,.store-footer{border-radius:14px}
 @media(min-width:700px){#productPhotoViewer{padding-left: min(8vw,100px);padding-right:min(8vw,100px)}#productPhotoViewer .ppv-thumb{width:76px;height:66px;flex-basis:76px}}
 </style>
 
+
+<style id="vip-lens-brand-catalogue">
+.vip-lens-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 8px;padding:12px 13px;border-radius:12px;background:linear-gradient(115deg,#102b59,#1e4b87 62%,#b88a35);color:#fff;box-shadow:0 5px 16px rgba(15,35,70,.16);border:1px solid #d6b66c}
+.vip-lens-heading strong{display:block;font-size:15px;letter-spacing:.7px;text-transform:uppercase}
+.vip-lens-heading small{display:block;margin-top:3px;font-size:10px;color:#f8e9c4;letter-spacing:.35px}
+.vip-lens-seal{border:1px solid #f4d58d;border-radius:20px;padding:5px 9px;color:#ffe7a9;font-size:10px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.lens-brand-line{display:flex;align-items:center;gap:7px;min-width:0}
+.lens-company-logo{width:35px;height:35px;flex:0 0 35px;border-radius:8px;background:#f7f9fc;border:1px solid #d7dfeb;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#173b76;font-size:10px;font-weight:950;letter-spacing:-.6px;box-shadow:0 1px 3px #0f172a12}
+.lens-company-logo.essilor{color:#0872a8;font-size:8px;letter-spacing:-.7px}
+.lens-company-logo.crizal{color:#1555a0;font-size:10px;letter-spacing:.2px}
+.lens-company-logo.zeiss{color:#0873a8;font-size:12px;letter-spacing:1px}
+.lens-company-logo.ar-smart{background:#eaf5ff;color:#1682c4;font-size:8px;letter-spacing:-.4px}
+.lens-company-logo.generic{background:linear-gradient(145deg,#f8fafc,#e8eef8);color:#23416e}
+#buyModal .vip-lens-heading{margin-top:8px;padding:9px 10px}
+#buyModal .vip-lens-heading strong{font-size:12px}
+#buyModal .lens-company-logo{width:29px;height:29px;flex-basis:29px;font-size:9px}
+#buyModal .lens-brand-line{gap:5px}
+#buyModal .lens-brand{font-size:12px}
+@media(max-width:380px){.vip-lens-heading{padding:9px}.vip-lens-seal{font-size:9px}}
+</style>
+
+<style id="vipLensCompactLuxury">
+/* Compact premium lens catalogue: reduce height while keeping brand identity clear. */
+#lensSelectBox{padding:8px!important;margin:6px 0!important;border-radius:13px!important}
+.vip-lens-heading{padding:9px 11px!important;margin:0 0 8px!important;border-radius:11px!important;gap:7px!important;box-shadow:0 3px 10px rgba(9,36,77,.12)!important}
+.vip-lens-heading strong{font-size:14px!important;letter-spacing:.1px!important}
+.vip-lens-heading small{font-size:10px!important;margin-top:2px!important;line-height:1.25!important}
+.vip-lens-seal{font-size:8px!important;padding:4px 7px!important;letter-spacing:.6px!important}
+.lens-brand-heading{font-size:13px!important;margin:7px 0 2px!important}
+.lens-brand-heading:after{font-size:10px!important;margin-top:2px!important}
+.lens-brand-filter{gap:6px!important;margin:7px 0 9px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.lens-brand-filter button{min-height:43px!important;padding:5px 7px!important;gap:6px!important;border-radius:9px!important;font-size:11px!important;box-shadow:0 1px 4px rgba(15,45,80,.045)!important}
+.lens-brand-filter button .brand-filter-name{font-size:11px!important;line-height:1.1!important}
+.lens-brand-filter button .brand-filter-count{font-size:9px!important;margin-top:2px!important}
+.lens-brand-filter .brand-filter-logo{width:25px!important;height:25px!important;flex:0 0 25px!important;border-radius:6px!important}
+.lens-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))!important;gap:7px!important;margin-top:7px!important}
+.lens-option-card{padding:9px!important;border-radius:11px!important;gap:6px!important;box-shadow:0 2px 7px rgba(15,40,75,.045)!important}
+.lens-option-card.selected{box-shadow:0 0 0 2px rgba(198,155,66,.10)!important}
+.lens-brand-line{gap:6px!important}
+.lens-brand{font-size:12px!important}
+.lens-name{font-size:10px!important;line-height:1.25!important;margin-top:1px!important}
+.lens-price{font-size:17px!important}
+.lens-chips{gap:3px!important}
+.lens-chip{font-size:9px!important;padding:2px 5px!important}
+.lens-details{font-size:10px!important;line-height:1.3!important;padding-top:5px!important}
+.lens-select-btn{min-height:32px!important;padding:6px 9px!important;font-size:11px!important;border-radius:8px!important}
+#lensPreviewBox{margin-top:5px!important;font-size:10px!important}
+#lensHint{font-size:10px!important;line-height:1.3!important;margin-top:4px!important}
+@media(max-width:380px){.vip-lens-heading{padding:8px!important}.vip-lens-heading strong{font-size:13px!important}.lens-brand-filter button{min-height:40px!important;padding:4px 6px!important}.lens-brand-filter .brand-filter-logo{width:22px!important;height:22px!important;flex-basis:22px!important}.lens-card-grid{grid-template-columns:1fr!important}}
+</style>
+
+
+<style id="owner-admin-visibility">
+/* Admin entry is hidden from normal customer view. */
+.owner-hidden-admin { display: none !important; }
+.owner-admin-unlocked { display: inline-flex !important; }
+#storeLogo { cursor: default; }
+</style>
 </head>
 <body>
     <div class="top-banner">🏠 HOME EYE TESTING & EYEWEAR SERVICE — AVAILABLE IN KOTA & NEARBY AREAS! Book a Home Visit for Eye Testing, Frame Selection & Lens Selection! | 🎉 Blue Cut Lenses Starting at ₹349</div>
@@ -624,7 +699,7 @@ footer,.store-footer{border-radius:14px}
             <button class="btn-outline" onclick="openModal('ordersModal'); renderCustomerOrders();">📦 My Orders & Bill</button>
             <button type="button" class="btn-outline store-services-highlight" onclick="openModal('storeServicesModal')">🤗 Store Services</button>
             <button type="button" class="btn-primary" onclick="toggleRokSmartPanel()" aria-controls="rokSmartPanel" aria-expanded="false">✨ Smart Helper</button>
-            <button class="btn-dark" onclick="openAdmin()">⚙ Admin</button>
+            <button id="adminAccessBtn" class="btn-dark owner-hidden-admin" onclick="openAdmin()" aria-label="Admin login">⚙ Admin</button>
         </div>
     </header>
 
@@ -638,12 +713,7 @@ footer,.store-footer{border-radius:14px}
 </section>
     </div>
 
-    <section class="vip-trust-strip" aria-label="Raj Optical customer benefits">
-      <div class="vip-trust-item"><span class="vip-trust-icon">✓</span><div><b>Trusted Optical Care</b><small>Store support before & after order</small></div></div>
-      <div class="vip-trust-item"><span class="vip-trust-icon">👁</span><div><b>Free Eye Testing</b><small>Visit our Kota store</small></div></div>
-      <div class="vip-trust-item"><span class="vip-trust-icon">🛠</span><div><b>Repair & Lifetime Service</b><small>Ongoing after-sales assistance</small></div></div>
-      <div class="vip-trust-item"><span class="vip-trust-icon">🚚</span><div><b>All-India Delivery</b><small>Free with online / UPI payment</small></div></div>
-    </section>
+
 
     <div class="container">
 
@@ -782,7 +852,7 @@ footer,.store-footer{border-radius:14px}
             </div>
             <div class="form-group" id="lensSelectBox" style="display:none;">
                 <select id="selLens" onchange="calculateTotal()" style="display:none;"></select>
-                <div class="lens-brand-heading">Choose Your Lens Brand</div>
+                <div class="vip-lens-heading"><div><strong>Raj Optical · VIP Lens Price List</strong><small>Premium & International Lens Brands · Single Vision · Bifocal · Progressive</small></div><span class="vip-lens-seal">VIP COLLECTION</span></div><div class="lens-brand-heading">Choose Your Lens Brand</div>
                 <div id="lensBrandFilters" class="lens-brand-filter" aria-label="Choose lens brand"></div>
                 <div id="lensCards" class="lens-card-grid" aria-live="polite"></div>
                 <div id="lensPreviewBox" style="margin-top:8px; font-size:11px; color:#1e40af;"></div>
@@ -823,10 +893,13 @@ footer,.store-footer{border-radius:14px}
             </div>
 
             <div class="row-2">
-                <div class="form-group"><label>Customer Name *</label><input type="text" id="custName" placeholder="Full Name"></div>
-                <div class="form-group"><label>Mobile / WhatsApp Number *</label><input type="tel" id="custPhone" placeholder="10-digit Number"></div>
+                <div class="form-group"><label>Customer Name *</label><input type="text" id="custName" placeholder="Full Name" autocomplete="name"></div>
+                <div class="form-group"><label>Mobile / WhatsApp Number *</label><input type="tel" id="custPhone" placeholder="10-digit Number" autocomplete="tel"></div>
             </div>
-            <div class="form-group"><label>Full Delivery Address (with Pincode) *</label><textarea id="custAddress" rows="2" placeholder="House No, Colony, City, State, Pincode"></textarea></div>
+            <div class="row-2">
+                <div class="form-group"><label for="custAge">Customer Age (Optional)</label><input type="number" id="custAge" min="1" max="120" step="1" inputmode="numeric" placeholder="Age in years"></div>
+                <div class="form-group"><label for="custAddress">Full Delivery Address (with Pincode) *</label><textarea id="custAddress" rows="2" placeholder="House No, Colony, City, State, Pincode" autocomplete="street-address"></textarea></div>
+            </div>
 
             <!-- COUPON CODE BOX -->
             <div class="coupon-box">
@@ -883,19 +956,10 @@ footer,.store-footer{border-radius:14px}
     <div id="storeServicesModal" class="modal" role="dialog" aria-modal="true" aria-label="Store services">
         <div class="modal-content" style="max-width:520px;">
             <button class="close-btn" aria-label="Close store services" onclick="closeModal('storeServicesModal')">✕</button>
-        <section id="customerCare" aria-label="Customer care and store services" style="background:#f0fdfa;border:1px solid #99e6d5;border-radius:16px;padding:18px;margin:12px 0 20px;color:#163b3a;">
-            <h2 style="margin:0 0 8px;color:#000042;">Why Shop at Raj Optical Kota?</h2>
-            <p style="margin:0 0 12px;">Shop with confidence. We are here to help you before and after your purchase.</p>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;">
-                <div style="background:white;border-radius:10px;padding:12px;"><strong>Free Eye Testing</strong><p style="margin:5px 0 0;">Visit our store for free eye testing.</p></div>
-                <div style="background:white;border-radius:10px;padding:12px;"><strong>Free Repairs</strong><p style="margin:5px 0 0;">Get help with eyewear repairs at our store.</p></div>
-                <div style="background:white;border-radius:10px;padding:12px;"><strong>Free Lifetime Service</strong><p style="margin:5px 0 0;">Enjoy ongoing after-sales service for your eyewear.</p></div>
-                <div style="background:white;border-radius:10px;padding:12px;"><strong>Order Tracking</strong><p style="margin:5px 0 0;">Track your order using your order details.</p></div>
-            </div>
-            <p style="margin:12px 0 6px;"><strong>Have questions about your order or payment?</strong> Contact our store team before placing an order. Please keep your Order ID and payment receipt for reference.</p>
-            <p style="margin:10px 0 6px;"><strong>Team Leader:</strong> <a href="tel:+919358125418" style="color:#000042;font-weight:700;">+91 93581 25418</a> · <a href="https://wa.me/919358125418" target="_blank" rel="noopener" style="color:#000042;font-weight:700;">Contact on WhatsApp</a></p>
-            <p style="margin:6px 0 0;">Raj Optical Kota · A-111, Kishorpura, Kota, Rajasthan · <a href="tel:7742280636" style="color:#000042;font-weight:600;">Call 7742280636</a></p>
-            <p style="font-size:12px;margin:8px 0 0;">Please contact the store for service details and repair eligibility.</p>
+        <section id="customerCare" aria-label="Store contact" style="padding:12px;margin:12px 0 20px;">
+            <h2 style="margin:0 0 8px;color:#000042;">Raj Optical Kota</h2>
+            <p>Order assistance: <a href="tel:7742280636">7742280636</a></p>
+            <p>A-111, Kishorpura, Kota, Rajasthan</p>
         </section>
             <button class="btn-outline" onclick="closeModal('storeServicesModal')">Close</button>
         </div>
@@ -1028,7 +1092,7 @@ footer,.store-footer{border-radius:14px}
             <div id="tabLenses" class="admin-section">
                 <h3>Manage Lens Options</h3>
                 <div class="row-2" style="margin-top:10px;">
-                    <div class="form-group"><label>Lens Brand *</label><select id="lBrand"><option value="Crizal">Crizal</option><option value="AR Smart Blue Cut">AR Smart</option><option value="Zeiss">Zeiss</option><option value="Nova">Nova</option><option value="Kodak">Kodak</option><option value="Essilor">Essilor</option><option value="Raj Optical Special">Raj Optical Special</option><option value="Generic Zero Power">Generic Zero Power</option><option value="Computer Protection">Computer Protection</option></select></div>
+                    <div class="form-group"><label>Lens Brand *</label><select id="lBrand"><option value="Essilor Crizal">Essilor Crizal</option><option value="AR Smart Blue Cut">AR Smart</option><option value="Zeiss">Zeiss</option><option value="Raj Optical Special">Raj Optical Special</option><option value="Generic Zero Power">Generic Zero Power</option><option value="Computer Protection">Computer Protection</option></select></div>
                     <div class="form-group"><label>Vision Type *</label><select id="lVision"><option value="Single Vision">Single Vision</option><option value="Bifocal">Bifocal</option><option value="Progressive">Progressive</option><option value="Zero Power">Zero Power (Computer / Mobile)</option></select></div>
                 </div>
                 <div class="row-2">
@@ -1037,7 +1101,6 @@ footer,.store-footer{border-radius:14px}
                 </div>
                 <div class="form-group"><label>Lens Type / Features *</label><input type="text" id="lFeature" list="lensFeatureTypes" placeholder="HC, HMC, Blue Cut, Photochromic, Double Coating, Elements (enter one or more)"><datalist id="lensFeatureTypes"><option value="HC"><option value="HMC"><option value="Blue Cut"><option value="Photochromic"><option value="Double Coating"><option value="Elements"><option value="HC + HMC"><option value="HMC + Blue Cut"><option value="Photochromic + Blue Cut"><option value="Photochromic+Blue Cut"></datalist><small class="meta">Enter the available lens types for each brand. Separate multiple types with a comma or plus sign.</small></div>
                 <div class="row-2">
-                    <div class="form-group"><label>Benefits</label><textarea id="lBenefits" rows="2" placeholder="Is lens ke fayde likhein"></textarea></div>
                 </div>
                 <div class="row-2">
                     <div class="form-group"><label>Offer Price (₹) *</label><input type="number" id="lPrice" min="0" step="1" placeholder="e.g. 699"></div>
@@ -1281,6 +1344,326 @@ footer,.store-footer{border-radius:14px}
             openModal('appModal');
         }
 
+        // Crizal single-vision prices transcribed from the supplied FSV Crizal price list (price per pair).
+        // Feature descriptions follow the supplied Crizal comparison chart.
+        function buildCrizalSingleVisionPriceList() {
+            const rows = [
+                ["Easy Pro", "1.50", 2700, "Blue UV protection"],
+                ["Easy Pro", "1.56", 3400, "Clear or Blue UV Capture"],
+                ["Rock", "1.56", 3900, "Blue UV protection"],
+                ["Prevencia", "1.56", 6200, "Blue UV protection"],
+                ["Easy Pro", "1.59", 4100, "Blue UV protection"],
+                ["Rock", "1.59", 4600, "Blue UV protection"],
+                ["Prevencia", "1.59", 6900, "Blue UV protection"],
+                ["Easy Pro", "1.60", 4800, "Blue UV protection"],
+                ["Rock", "1.60", 5300, "Blue UV protection"],
+                ["Prevencia", "1.60", 7600, "Blue UV protection"],
+                ["Easy Pro", "1.67", 5800, "Blue UV protection"],
+                ["Rock", "1.67", 6300, "Blue UV protection"],
+                ["Prevencia", "1.67", 8600, "Blue UV protection"]
+            ];
+            const features = {
+                "Easy Pro": "Reduced Reflection; Resists Scratches; High Surface Density Process: Resists Smudges, Repels Water and Repels Dust; BlueUV Capture: Filters Blue-Violet Light and Allows Essential Blue Light; Complete UV Protection.",
+                "Rock": "Reduced Reflection; High-Resistance Technology: Resists Scratches; High Surface Density Process: Resists Smudges, Repels Water and Repels Dust; BlueUV Capture: Filters Blue-Violet Light and Allows Essential Blue Light; Complete UV Protection.",
+                "Prevencia": "Reduced Reflection; Resists Scratches; Resists Smudges; Repels Water; Repels Dust; Light Scan Technology: Filters Blue-Violet Light and Allows Essential Blue Light; Complete UV Protection; Unique Purple Hue."
+            };
+            return rows.map((r, i) => ({
+                id: 1001 + i, brand: "Crizal", vision: "Single Vision",
+                name: `Crizal ${r[0]} ${r[1]}`,
+                index: r[1], feature: features[r[0]],
+                benefits: `${r[3]}. Price per pair as shown in the supplied FSV Crizal price list. Final power availability to be confirmed by Raj Optical Kota.`,
+                price: r[2], img: "", priceListVersion: "FSV-CRIZAL-2026-12"
+            }));
+        }
+
+        // Essilor Transitions FSV and RX SV prices transcribed from the supplied chart (price per pair).
+        function buildEssilorTransitionsSingleVisionPriceList() {
+            const rows = [
+                // Transitions FSV — powered by Crizal
+                ["FSV Classic Powered by Crizal", "1.56", 4600, "Classic Grey only."],
+                ["FSV Gen S Powered by Crizal", "1.50", 8900, "India colours: Grey, Brown, Graphite Green, Ruby, Sapphire Blue, Amber Brown, Emerald Green and Amethyst Purple."],
+                ["FSV Gen S Powered by Crizal", "1.56", 11100, "India colours: Grey, Brown, Graphite Green, Ruby, Sapphire Blue, Amber Brown, Emerald Green and Amethyst Purple."],
+                ["FSV Gen S Powered by Crizal", "1.59", 13300, "India colours: Grey, Brown, Graphite Green, Ruby, Sapphire Blue, Amber Brown, Emerald Green and Amethyst Purple."],
+
+                // Transitions RX SV — prices shown for each Crizal coating.
+                ["RX SV Classic Crizal EasyPro", "1.50", 9200, "Classic India colours: Grey and Brown."],
+                ["RX SV Classic Crizal Rock", "1.50", 10900, "Classic India colours: Grey and Brown."],
+                ["RX SV Gen S Crizal EasyPro", "1.50", 13500, "Gen S India colours available; international colours on eligible indices (+₹3,000)."],
+                ["RX SV Gen S / Xtractive New Gen Crizal Rock", "1.50", 15200, "Gen S India colours and Xtractive New Gen India colours available."],
+
+                ["RX SV Classic Crizal EasyPro", "1.59", 12100, "Classic India: Grey. Gen S India colours available; international colours on eligible indices (+₹3,000)."],
+                ["RX SV Classic Crizal Rock", "1.59", 13800, "Classic India: Grey. Gen S India colours available; Xtractive New Gen India colours available."],
+                ["RX SV Gen S Crizal EasyPro", "1.59", 16400, "Gen S India colours available; international colours on eligible indices (+₹3,000)."],
+                ["RX SV Gen S / Xtractive New Gen Crizal Rock", "1.59", 18100, "Gen S India colours and Xtractive New Gen India/international colours available (+₹3,000 for international)."],
+
+                ["RX SV Gen S Crizal EasyPro", "1.60", 16400, "Gen S India and international colours available (+₹3,000 for international)."],
+                ["RX SV Gen S / Xtractive New Gen Crizal Rock", "1.60", 18100, "Gen S international colours and Xtractive New Gen India colours available (+₹3,000 for international)."],
+
+                ["RX SV Gen S Crizal EasyPro", "1.67", 18400, "Gen S India and international colours available (+₹3,000 for international)."],
+                ["RX SV Gen S / Xtractive New Gen Crizal Rock", "1.67", 20100, "Gen S and Xtractive New Gen international colours available (+₹3,000 for international)."]
+            ];
+            return rows.map((r, i) => ({
+                id: 3001 + i,
+                brand: "Transitions",
+                vision: "Single Vision",
+                name: `Essilor Transitions ${r[0]}`,
+                index: r[1],
+                feature: `${r[0]} • ${r[3]} Gen S colours other than Grey have +1 day turnaround time. International orders: +₹3,000 and up to 15 days. RX SV add-ons: Fog Free Vision +₹2,000/pair and Essidrive +₹2,000/pair over Crizal Rock; Titus is available at the EasyPro price. Essidrive is unavailable on international orders and Xtractive New Gen local orders. Final colour, power and availability to be confirmed by Raj Optical Kota.`,
+                benefits: "Essilor Transitions photochromic single-vision lens. Price per pair from the supplied Essilor Transitions chart.",
+                price: r[2],
+                img: "",
+                priceListVersion: "ESSILOR-TRANSITIONS-SV-2026-12"
+            }));
+        }
+
+        // Essilor Essentials Plus Digital Progressive prices transcribed from the supplied chart.
+        // Only Crizal EasyPro / Rock options are listed here; unavailable combinations are omitted.
+        function buildEssilorCrizalProgressivePriceList() {
+            const rows = [
+                ["Everyday Plus", "1.50", "Crizal EasyPro", 6000],
+                ["Everyday Plus", "1.50", "Crizal Rock", 7700],
+                ["Everyday Plus", "1.50", "Crizal EasyPro Transitions Classic Grey", 9000],
+                ["Everyday Plus", "1.50", "Crizal Rock Transitions Classic Grey", 10700],
+                ["Everyday Plus", "1.56", "Crizal EasyPro", 6700],
+                ["Everyday Plus", "1.56", "Crizal Rock", 8400],
+                ["Everyday Plus", "1.59", "Crizal EasyPro", 8300],
+                ["Everyday Plus", "1.59", "Crizal Rock", 10000],
+                ["Everyday Plus", "1.59", "Crizal EasyPro Transitions Classic Grey", 11300],
+                ["Everyday Plus", "1.59", "Crizal Rock Transitions Classic Grey", 13000],
+                ["Everyday Plus", "1.60", "Crizal EasyPro", 8300],
+                ["Everyday Plus", "1.60", "Crizal Rock", 10000],
+                ["Everyday Plus", "1.60", "Crizal EasyPro Transitions Classic Grey", 11300],
+                ["Everyday Plus", "1.60", "Crizal Rock Transitions Classic Grey", 13000],
+                ["Active Plus", "1.50", "Crizal EasyPro", 7800],
+                ["Active Plus", "1.50", "Crizal Rock", 9500],
+                ["Active Plus", "1.50", "Crizal EasyPro Transitions Classic Grey", 10800],
+                ["Active Plus", "1.50", "Crizal Rock Transitions Classic Grey", 12500],
+                ["Active Plus", "1.56", "Crizal EasyPro", 8200],
+                ["Active Plus", "1.56", "Crizal Rock", 9900],
+                ["Active Plus", "1.59", "Crizal EasyPro", 11600],
+                ["Active Plus", "1.59", "Crizal Rock", 13300],
+                ["Active Plus", "1.59", "Crizal EasyPro Transitions Classic Grey", 14600],
+                ["Active Plus", "1.59", "Crizal Rock Transitions Classic Grey", 16300],
+                ["Active Plus", "1.60", "Crizal EasyPro", 11600],
+                ["Active Plus", "1.60", "Crizal Rock", 13300],
+                ["Active Plus", "1.60", "Crizal EasyPro Transitions Classic Grey", 14600],
+                ["Active Plus", "1.60", "Crizal Rock Transitions Classic Grey", 16300]
+            ].filter(r => r[3] > 0);
+            // Features are matched to the supplied Crizal comparison chart.
+            // Prevencia is not included as a progressive price option in the supplied Essilor price table.
+            const coatingFeatures = {
+                "Crizal EasyPro": "Reduced Reflection; Resists Scratches; High Surface Density Process – Resists Smudges; High Surface Density Process – Repels Water; High Surface Density Process – Repels Dust; BlueUV Capture – Filters Blue-Violet Light; BlueUV Capture – Allows Essential Blue Light; Complete UV Protection.",
+                "Crizal Rock": "Reduced Reflection; Enhanced Scratch Resistance (High-Resistance Technology); High Surface Density Process – Resists Smudges; High Surface Density Process – Repels Water; High Surface Density Process – Repels Dust; BlueUV Capture – Filters Blue-Violet Light; BlueUV Capture – Allows Essential Blue Light; Complete UV Protection."
+            };
+            return rows.map((r, i) => ({
+                id: 2001 + i,
+                brand: "Crizal",
+                vision: "Progressive",
+                name: `Essilor ${r[0]} ${r[2]}`,
+                index: r[1],
+                feature: `${r[0]} • ${r[2]} | ${coatingFeatures[r[2].includes("Rock") ? "Crizal Rock" : "Crizal EasyPro"]}`,
+                benefits: `Essilor Essentials Plus digital progressive lens. ${r[2].includes("Transitions") ? "Transitions Classic Grey." : "Clear lens."} Price per pair as shown in the supplied Essilor price chart. Confirm prescription power, corridor and availability with Raj Optical Kota before ordering.`,
+                price: r[3],
+                img: "",
+                priceListVersion: "ESSILOR-CRIZAL-PROGRESSIVE-FEATURES-V2"
+            }));
+        }
+
+        // ZEISS price lists transcribed from the user's supplied catalogue images.
+        // All prices are INR per pair, inclusive of GST as stated in the catalogue.
+        function buildZeissSingleVisionPriceList() {
+            const rows = [
+                ["ClearView BlueGuard", "1.50", 4600, "BlueGuard material; anti-reflective DuraVision Platinum UV BlueGuard coating; blue-light protection."],
+                ["ClearView BlueGuard", "1.56", 6500, "BlueGuard material; anti-reflective DuraVision Platinum UV BlueGuard coating; blue-light protection."],
+                ["ClearView BlueGuard", "1.59", 6700, "BlueGuard material; anti-reflective DuraVision Platinum UV BlueGuard coating; blue-light protection."],
+                ["ClearView BlueGuard", "1.60", 7900, "BlueGuard material; anti-reflective DuraVision Platinum UV BlueGuard coating; blue-light protection."],
+                ["ClearView BlueGuard", "1.67", 8900, "BlueGuard material; anti-reflective DuraVision Platinum UV BlueGuard coating; blue-light protection."],
+
+                ["ClearView UVProtect", "1.56", 5900, "UVProtect material with DuraVision Platinum UV coating; UV protection."],
+                ["ClearView UVProtect", "1.60", 7200, "UVProtect material with DuraVision Platinum UV coating; UV protection."],
+                ["ClearView UVProtect", "1.67", 7800, "UVProtect material with DuraVision Platinum UV coating; UV protection."],
+                ["ClearView UVProtect", "1.74", 20600, "UVProtect material with DuraVision Platinum UV coating; UV protection."],
+
+                ["ClearView PhotoFusion X Extra Grey", "1.56", 14200, "PhotoFusion X photochromic lens; Extra Grey only; DuraVision Platinum UV PhotoFusion X."],
+                ["ClearView PhotoFusion X Extra Grey", "1.60", 16500, "PhotoFusion X photochromic lens; Extra Grey only; DuraVision Platinum UV PhotoFusion X."]
+            ];
+            return rows.map((r, i) => ({
+                id: 4001 + i, brand: "Zeiss", vision: "Single Vision",
+                name: `ZEISS FSV ${r[0]}`, index: r[1], feature: r[3],
+                benefits: "ZEISS FSV ClearView. Price per pair from the supplied ZEISS price list. Power, diameter and cylinder availability must be checked against the prescription.",
+                price: r[2], img: "", priceListVersion: "ZEISS-SV-CLEARVIEW-2026-12"
+            }));
+        }
+
+        function buildZeissBifocalPriceList() {
+            const rows = [
+                ["Hard Coat UV", "1.50", "Clear", 4500, "Basic hard coat with UV protection."],
+                ["DuraVision Chrome UV", "1.50", "Clear", 6100, "Anti-reflective coating; easy to clean; helps resist smudges, water and dust; scratch-resistant surface; UV protection."],
+                ["DuraVision Platinum UV", "1.50", "Clear", 8100, "Premium anti-reflective coating; easy to clean; helps resist smudges, water and dust; enhanced scratch resistance; UV protection."],
+                ["DuraVision BlueProtect UV", "1.50", "Clear", 10100, "BlueProtect coating for blue-light protection with UV protection."],
+                ["Hard Coat UV", "1.50", "PhotoFusion Grey", 9500, "PhotoFusion Grey photochromic lens; hard coat and UV protection."],
+                ["DuraVision Chrome UV", "1.50", "PhotoFusion Grey", 11100, "PhotoFusion Grey photochromic lens; anti-reflective, easy-clean, smudge/water/dust-repellent surface and UV protection."],
+                ["DuraVision Platinum UV", "1.50", "PhotoFusion Grey", 13100, "PhotoFusion Grey photochromic lens; premium anti-reflective, easy-clean, smudge/water/dust-repellent and scratch-resistant surface; UV protection."],
+                ["DuraVision BlueProtect UV", "1.50", "PhotoFusion Grey", 15100, "PhotoFusion Grey photochromic lens; BlueProtect coating and UV protection."]
+            ];
+            return rows.map((r, i) => ({
+                id: 4101 + i, brand: "Zeiss", vision: "Bifocal",
+                name: `ZEISS Rx Bifocal FT28 ${r[0]} ${r[2]}`, index: r[1],
+                feature: `${r[0]} • ${r[2]} • ${r[4]} Addition 1.00 to 3.00. Clear power range: -10 to +8, cyl 4 (Ø65E/70); PhotoFusion Grey: -6 to +6, cyl 4 and -4 to +4, cyl 4 (Ø65-70). PhotoFusion is available in Grey only.`,
+                benefits: "ZEISS Rx Bifocal FT28. Price per pair from the supplied ZEISS price list. Power range, diameter and cylinder must be verified against the prescription.",
+                price: r[3], img: "", priceListVersion: "ZEISS-BIFOCAL-FT28-2026-12"
+            }));
+        }
+
+        function buildZeissProgressivePriceList() {
+            const rows = [
+                ["1.50", "Hard Coat UV", "Clear", 3450],
+                ["1.50", "DuraVision Chrome UV", "Clear", 4700],
+                ["1.50", "DuraVision Platinum UV", "Clear", 7300],
+                ["1.50", "DuraVision BlueProtect UV", "Clear", 7800],
+                ["1.50", "Hard Coat UV", "Photo Grey", 8300],
+                ["1.50", "DuraVision Chrome UV", "Photo Grey", 8900],
+                ["1.50", "DuraVision Platinum UV", "Photo Grey", 11300],
+                ["1.50", "DuraVision BlueProtect UV", "Photo Grey", 11800],
+
+                ["1.59", "Hard Coat UV", "Clear", 5400],
+                ["1.59", "DuraVision Chrome UV", "Clear", 7100],
+                ["1.59", "DuraVision Platinum UV", "Clear", 9000],
+                ["1.59", "DuraVision BlueProtect UV", "Clear", 9500],
+
+                ["1.60", "Hard Coat UV", "Clear", 5400],
+                ["1.60", "DuraVision Chrome UV", "Clear", 7100],
+                ["1.60", "DuraVision Platinum UV", "Clear", 9000],
+                ["1.60", "DuraVision BlueProtect UV", "Clear", 9500],
+                ["1.60", "Hard Coat UV", "Photo Grey", 10500],
+                ["1.60", "DuraVision Chrome UV", "Photo Grey", 11100],
+                ["1.60", "DuraVision Platinum UV", "Photo Grey", 13000],
+                ["1.60", "DuraVision BlueProtect UV", "Photo Grey", 13500],
+
+                ["1.67", "DuraVision Chrome UV", "Clear", 9300],
+                ["1.67", "DuraVision Platinum UV", "Clear", 10900],
+                ["1.67", "DuraVision BlueProtect UV", "Clear", 11400]
+            ];
+            const coatingFeatures = {
+                "Hard Coat UV": "Basic hard coat with UV protection.",
+                "DuraVision Chrome UV": "Anti-reflective coating; easy to clean; helps resist smudges, water and dust; scratch-resistant surface; UV protection.",
+                "DuraVision Platinum UV": "Premium anti-reflective coating; easy to clean; helps resist smudges, water and dust; enhanced scratch resistance; UV protection.",
+                "DuraVision BlueProtect UV": "BlueProtect coating for blue-light protection with UV protection."
+            };
+            return rows.map((r, i) => ({
+                id: 4201 + i, brand: "Zeiss", vision: "Progressive",
+                name: `ZEISS GT2 FreeForm ${r[1]} ${r[2]}`, index: r[0],
+                feature: `${r[1]} • ${r[2]} • ${coatingFeatures[r[1]]} Addition 0.75 to 3.50. Power range by index: 1.50 Ø55E-70E -7 to +5 cyl 4 (Photo Ø55E-65E); Ø75E -6 to +4 cyl 4. 1.59 Ø55E-70E -10 to +6 cyl 6; Ø75E -5 to +6 cyl 4. 1.60 Ø55E-70E -10 to +6 cyl 6; Ø75E -5 to +6 cyl 4. 1.67 Ø55E-70E -12 to +8 cyl 6; Ø75E -10 to +8 cyl 4. BlueGuard upgrade +₹1,000 (indices 1.50, 1.59, 1.60, 1.67); Tint upgrade +₹800 (indices 1.50, 1.60, 1.67). Photo Grey only; ZEISS Photo 1.67 is not available.`,
+                benefits: "ZEISS GT2 FreeForm digital progressive lens. Price per pair from the supplied ZEISS price list. BlueGuard upgrade +₹1,000 (indices 1.50, 1.59, 1.60, 1.67); Tint upgrade +₹800 (indices 1.50, 1.60, 1.67). Confirm power, diameter and availability before ordering.",
+                price: r[3], img: "", priceListVersion: "ZEISS-PROGRESSIVE-GT2-2026-12"
+            }));
+        }
+
+        // Current AIR SMART catalogue transcribed from the newly supplied catalogue photos.
+        // Prices are per pair; power ranges are kept as printed in the catalogue.
+        function buildArSmartCatalogue() {
+            const rows = [
+                // Single Vision — AIR SMART 1.60 HMC Bluecut Evergreen
+                ["Single Vision","AIR SMART 1.60 HMC Evergreen","1.60","Blue Cut HMC; Evergreen coating","-8 to -2",800],
+                ["Single Vision","AIR SMART 1.60 HMC Evergreen","1.60","Blue Cut HMC; Evergreen coating","+4 to +2; +1.75 to -2",900],
+                ["Single Vision","AIR SMART 1.60 HMC Evergreen","1.60","Blue Cut HMC; Evergreen coating","-10 to -2; -6 to -4; +3.75 to -4",1300],
+                ["Single Vision","AIR SMART 1.60 HMC Evergreen","1.60","Blue Cut HMC; Evergreen coating","-6 to -6; +5.75 to -6; +2 to +4; +6 to +2",2500],
+                // Single Vision — AIR SMART 1.56 HMC Crystal Blue
+                ["Single Vision","AIR SMART 1.56 HMC Crystal Blue","1.56","Blue Cut HMC; Crystal Blue coating","-6 to -2",900],
+                ["Single Vision","AIR SMART 1.56 HMC Crystal Blue","1.56","Blue Cut HMC; Crystal Blue coating","+4 to +2; +1.75 to -2",1000],
+                // Single Vision — 1.59 Poly catalogue
+                ["Single Vision","AIR SMART 1.59 Poly Evergreen","1.59","Evergreen coating; Poly","-6 to -2",1350],
+                ["Single Vision","AIR SMART 1.59 Poly Evergreen","1.59","Evergreen coating; Poly","-8 to -2",1850],
+                ["Single Vision","AIR SMART 1.59 Poly Evergreen","1.59","Evergreen coating; Poly","+1.75 to -2; +4 to +2",1450],
+                ["Single Vision","AIR SMART 1.59 Poly Evergreen","1.59","Evergreen coating; Poly","-6 to -4; +3.75 to -4",1850],
+                ["Single Vision","AIR SMART 1.59 Poly Evergreen","1.59","Evergreen coating; Poly","+4 CYL; +6 SPH",2500],
+                ["Single Vision","AIR SMART 1.59 Poly Volt Dark Blue","1.59","Dark Blue coating; Poly","-6 to -2",1550],
+                ["Single Vision","AIR SMART 1.59 Poly Volt Dark Blue","1.59","Dark Blue coating; Poly","+2; +1",1650],
+                ["Single Vision","AIR SMART 1.59 Poly Shine Blue + Green","1.59","Blue + Green coating; Poly","-6 to -2",1850],
+                ["Single Vision","AIR SMART 1.59 Poly Shine Blue + Green","1.59","Blue + Green coating; Poly","+4; +2",1950],
+                ["Single Vision","AIR SMART 1.59 Poly Opal LRB","1.59","LRB coating; Poly","-6 to -2",2000],
+                ["Single Vision","AIR SMART 1.59 Poly Opal LRB","1.59","LRB coating; Poly","+1.75 to -2; +4 to +2",2100],
+                // Single Vision — AIR SMART 1.56 PhotoFast range
+                ["Single Vision","AIR SMART PhotoFast 1.56 Evergreen","1.56","PhotoFast; Evergreen coating; B.cut SV","DIA 72: -6 to -2",2200],
+                ["Single Vision","AIR SMART PhotoFast 1.56 Evergreen","1.56","PhotoFast; Evergreen coating; B.cut SV","DIA 65: +1.75 to -2; +4 to +2",2300],
+                ["Single Vision","AIR SMART PhotoFast 1.56 Evergreen","1.56","PhotoFast; Evergreen coating; B.cut SV","DIA 70: -6 to -4",2700],
+                ["Single Vision","AIR SMART PhotoFast 1.56 Evergreen","1.56","PhotoFast; Evergreen coating; B.cut SV","DIA 65: +3.75 to -4",2800],
+                ["Single Vision","AIR SMART PhotoFast 1.56 Volt Dark Blue","1.56","PhotoFast; Dark Blue coating; B.cut SV","DIA 72: -6 to -2",2400],
+                ["Single Vision","AIR SMART PhotoFast 1.56 Volt Dark Blue","1.56","PhotoFast; Dark Blue coating; B.cut SV","DIA 65: +1.75 to -2; +4 to +2",2500],
+                ["Single Vision","AIR SMART PhotoFast 1.56 Volt Dark Blue","1.56","PhotoFast; Dark Blue coating; B.cut SV","DIA 70: -6 to -4",2900],
+                ["Single Vision","AIR SMART PhotoFast 1.56 Opal LRB","1.56","PhotoFast; LRB Blue coating; B.cut SV","DIA 72: -6 to -2",3000],
+                ["Single Vision","AIR SMART PhotoFast 1.56 Opal LRB","1.56","PhotoFast; LRB Blue coating; B.cut SV","DIA 65: +1.75 to -2; +4 to +2",3100],
+                ["Single Vision","AIR SMART PhotoFast 1.56 Opal LRB","1.56","PhotoFast; LRB Blue coating; B.cut SV","DIA 70: -6 to -4",3500],
+                ["Single Vision","AIR SMART PhotoFast 1.56 Opal LRB","1.56","PhotoFast; LRB Blue coating; B.cut SV","DIA 65: +3.75 to -4",3500],
+                // Low-price AIR SMART 1.56 HC Progressive (new catalogue photo, DIA 72)
+                ["Progressive","AIR SMART 1.56 HC Progressive (Rapid Short HC)","1.56","HC; Rapid Short HC varifocal progressive; DIA 72","DIA 72: +3/ADD, -3/ADD",1200],
+                ["Progressive","AIR SMART 1.56 HC Progressive (Rapid Short HC)","1.56","HC; Rapid Short HC varifocal progressive; DIA 72","DIA 72: CYL +2 (180), -2 (90)",1700],
+                ["Progressive","AIR SMART 1.56 HC Progressive (Rapid Short HC)","1.56","HC; Rapid Short HC varifocal progressive; DIA 72","DIA 72: COMP +2+1 (180), -2-1 (90)",1800],
+                // Progressive — AIR SMART catalogue page 6
+                ["Progressive","AIR SMART 1.56 Evergreen Progressive","1.56","Evergreen coating; Progressive; DIA 72","+3/ADD 3",1800],
+                ["Progressive","AIR SMART 1.56 Evergreen Progressive","1.56","Evergreen coating; Progressive; DIA 72","-2/ADD",2000],
+                ["Progressive","AIR SMART 1.56 Evergreen Progressive","1.56","Evergreen coating; Progressive; DIA 72","CYL +2 (180), CYL -2 (90)",2000],
+                ["Progressive","AIR SMART 1.56 Evergreen Progressive","1.56","Evergreen coating; Progressive; DIA 72","REV +2 (90), -2 (180)",2200],
+                ["Progressive","AIR SMART 1.56 Evergreen Progressive","1.56","Evergreen coating; Progressive; DIA 72","+2+1 (180), -2-1 (90)",2400],
+                ["Progressive","AIR SMART 1.56 Evergreen Progressive","1.56","Evergreen coating; Progressive; DIA 72","+1+2 (180), -3+1 (180)",2600],
+                ["Progressive","AIR SMART 1.56 Volt Dark Blue Progressive","1.56","Dark Blue coating; Progressive; DIA 72","+3/ADD",2300],
+                ["Progressive","AIR SMART 1.56 Volt Dark Blue Progressive","1.56","Dark Blue coating; Progressive; DIA 72","-2/ADD",2500],
+                ["Progressive","AIR SMART 1.56 Volt Dark Blue Progressive","1.56","Dark Blue coating; Progressive; DIA 72","+2 (180), -2 (90)",2500],
+                ["Progressive","AIR SMART 1.56 Shine Blue-Green Progressive","1.56","Blue-Green coating; Progressive; DIA 72","+3/ADD 3",3500],
+                // Bifocal — AIR SMART catalogue page 6
+                ["Bifocal","AIR SMART 1.56 Evergreen Bifocal","1.56","Evergreen coating; B.cut; DIA 65","+3/ADD 3; -3/ADD 3",1400],
+                ["Bifocal","AIR SMART 1.56 Evergreen Bifocal","1.56","Evergreen coating; B.cut; DIA 65","+4/ADD; -4/ADD",1500],
+                ["Bifocal","AIR SMART 1.56 Evergreen Bifocal","1.56","Evergreen coating; B.cut; DIA 65","CYL +3 (180), -2 (90)",1400],
+                ["Bifocal","AIR SMART 1.56 Evergreen Bifocal","1.56","Evergreen coating; B.cut; DIA 65","REV CYL +2 (90), -2 (180)",1500],
+                ["Bifocal","AIR SMART 1.56 Evergreen Bifocal","1.56","Evergreen coating; B.cut; DIA 65","+2 CYL (45,135)",1500],
+                ["Bifocal","AIR SMART 1.56 Evergreen Bifocal","1.56","Evergreen coating; B.cut; DIA 65","COMP +3+1, +2+2 (180)",1800],
+                ["Bifocal","AIR SMART 1.56 Evergreen Bifocal","1.56","Evergreen coating; B.cut; DIA 65","COMP -3-1, -2-2 (180)",1900],
+                ["Bifocal","AIR SMART 1.56 Evergreen Bifocal","1.56","Evergreen coating; B.cut; DIA 65","CROSS COMP 2 CYL (90)",2000],
+                ["Bifocal","AIR SMART 1.56 Volt Dark Blue Bifocal","1.56","Dark Blue coating; B.cut; DIA 65","+3/ADD",1600],
+                ["Bifocal","AIR SMART 1.56 Volt Dark Blue Bifocal","1.56","Dark Blue coating; B.cut; DIA 65","-2/ADD",1800],
+                ["Bifocal","AIR SMART 1.56 Volt Dark Blue Bifocal","1.56","Dark Blue coating; B.cut; DIA 65","CYL +2, -2 (180,90)",2000],
+                ["Bifocal","AIR SMART 1.56 Opal LRB Bifocal","1.56","LRB Blue coating; B.cut; DIA 65","+3/ADD",2500],
+                ["Bifocal","AIR SMART 1.56 Opal LRB Bifocal","1.56","LRB Blue coating; B.cut; DIA 65","-2/ADD",2600],
+                ["Bifocal","AIR SMART 1.56 Opal LRB Bifocal","1.56","LRB Blue coating; B.cut; DIA 65","CYL +2, -2 (180,90)",2800],
+                ["Bifocal","AIR SMART 1.56 Opal LRB Bifocal","1.56","LRB Blue coating; B.cut; DIA 65","REV CYL +2, -2 (90,180)",3000],
+                ["Bifocal","AIR SMART 1.56 Opal LRB Bifocal","1.56","LRB Blue coating; B.cut; DIA 65","COMP +2+1, -2-1 (180,90)",3100]
+            ];
+            // Product-specific features transcribed from the supplied catalogue photos.
+            // Keep the coating/technology distinct for each model; do not show one generic feature list on every lens.
+            const productFeatures = {
+                "AIR SMART 1.60 HMC Evergreen": "Blue Cut HMC; Evergreen coating; 1.60 index; aspheric design; hard-to-break construction; filters HEV blue light to help reduce digital eye strain.",
+                "AIR SMART 1.56 HMC Crystal Blue": "Blue Cut HMC; Crystal Blue coating; 1.56 index; filters HEV blue light to help reduce digital eye strain.",
+                "AIR SMART 1.59 Poly Evergreen": "1.59 polycarbonate; Evergreen coating; UV 420 protection; scratch resistant; smudge resistant; dust and water resistant; anti-reflection; blue-violet light filter; easy adaptation; sharper vision; thinner and lighter.",
+                "AIR SMART 1.59 Poly Volt Dark Blue": "1.59 polycarbonate; Volt Dark Blue coating; UV 420 protection; scratch resistant; smudge resistant; dust and water resistant; anti-reflection; blue-violet light filter; easy adaptation; sharper vision; thinner and lighter.",
+                "AIR SMART 1.59 Poly Shine Blue + Green": "1.59 polycarbonate; Shine Blue + Green coating; UV 420 protection; scratch resistant; smudge resistant; dust and water resistant; anti-reflection; blue-violet light filter; easy adaptation; sharper vision; thinner and lighter.",
+                "AIR SMART 1.59 Poly Opal LRB": "1.59 polycarbonate; Opal LRB blue coating; UV 420 protection; scratch resistant; smudge resistant; dust and water resistant; anti-reflection; blue-violet light filter; easy adaptation; sharper vision; thinner and lighter.",
+                "AIR SMART PhotoFast 1.56 Evergreen": "Photochromic PhotoFast lens; Evergreen coating; adapts to changing light indoors and outdoors; UV 420 protection; sharper vision; extra dark tint; silky-smooth coating; easy adaptation; dust and water resistant.",
+                "AIR SMART PhotoFast 1.56 Volt Dark Blue": "Photochromic PhotoFast lens; Volt Dark Blue coating; adapts to changing light indoors and outdoors; UV 420 protection; sharper vision; extra dark tint; silky-smooth coating; easy adaptation; dust and water resistant.",
+                "AIR SMART PhotoFast 1.56 Opal LRB": "Photochromic PhotoFast lens; Opal LRB blue coating; adapts to changing light indoors and outdoors; UV 420 protection; sharper vision; extra dark tint; silky-smooth coating; easy adaptation; dust and water resistant.",
+                "AIR SMART 1.56 HC Progressive (Rapid Short HC)": "Low-price 1.56 index hard-coated (HC) progressive lens; Rapid Short HC varifocal design; designed for far, intermediate and near vision; DIA 72. Catalogue power ranges and prices are shown separately.",
+                "AIR SMART 1.56 Evergreen Progressive": "Evergreen coating; progressive design; silky-smooth coating; easy adaptation; UV 420 protection; dust proof; high clarity; reduced eye strain; DIA 72.",
+                "AIR SMART 1.56 Volt Dark Blue Progressive": "Volt Dark Blue coating; progressive design; silky-smooth coating; easy adaptation; UV 420 protection; dust proof; high clarity; reduced eye strain; DIA 72.",
+                "AIR SMART 1.56 Shine Blue-Green Progressive": "Shine Blue-Green coating; progressive design; silky-smooth coating; easy adaptation; UV 420 protection; dust proof; high clarity; reduced eye strain; DIA 72.",
+                "AIR SMART 1.56 Evergreen Bifocal": "Evergreen coating; bifocal design; B-cut; silky-smooth coating; easy adaptation; UV 420 protection; dust proof; high clarity; reduced eye strain; DIA 65.",
+                "AIR SMART 1.56 Volt Dark Blue Bifocal": "Volt Dark Blue coating; bifocal design; B-cut; silky-smooth coating; easy adaptation; UV 420 protection; dust proof; high clarity; reduced eye strain; DIA 65.",
+                "AIR SMART 1.56 Opal LRB Bifocal": "Opal LRB blue coating; bifocal design; B-cut; silky-smooth coating; easy adaptation; UV 420 protection; dust proof; high clarity; reduced eye strain; DIA 65."
+            };
+            return rows.map((r, i) => ({
+                id: 6001 + i, brand: "AR Smart", vision: r[0], name: r[1],
+                index: r[2], feature: productFeatures[r[1]] || r[3], powerRange: r[4],
+                benefits: `Catalogue power range: ${r[4]}. Price per pair. Features are specific to ${r[1]}.`,
+                price: r[5], img: "", priceListVersion: "AR-SMART-CATALOGUE-2026-12-FEATURES-3"
+            }));
+        }
+
+        function migrateArSmartCatalogue(lenses) {
+            const current = Array.isArray(lenses) ? lenses : [];
+            const hasCurrent = current.some(l => l.priceListVersion === "AR-SMART-CATALOGUE-2026-12-FEATURES-2");
+            if (hasCurrent) return { lenses: current, changed: false };
+            const kept = current.filter(l => !/^ar\s*smart\b/i.test(String(l.brand || '').trim()));
+            return { lenses: [...kept, ...buildArSmartCatalogue()], changed: true };
+        }
+
         let storeData = {
             pass: "2026",
             logo: "",
@@ -1289,12 +1672,14 @@ footer,.store-footer{border-radius:14px}
             offers: [],
             frames: [],
             lenses: [
-                { id: 1, brand: "AR Smart Blue Cut", vision: "Single Vision", index: "1.56", feature: "Blue Cut Lens Offer", price: 349, img: "" },
-                { id: 2, brand: "Crizal", vision: "Single Vision", index: "1.56", feature: "Prevencia Blue Cut", price: 1499, img: "" },
-                { id: 3, brand: "Essilor", vision: "Bifocal", index: "1.50", feature: "Kryptok Hard Coat", price: 999, img: "" },
-                { id: 4, brand: "Zeiss", vision: "Progressive", index: "1.60", feature: "SmartLife Progressive", price: 3499, img: "" },
-                { id: 5, brand: "Nova", vision: "Single Vision", index: "1.56", feature: "Drive & Night Blue Cut", price: 899, img: "" },
-                { id: 6, brand: "Kodak", vision: "Progressive", index: "1.56", feature: "Easy2 Digital Multifocal", price: 2499, img: "" }
+                ...buildArSmartCatalogue(),
+                ...buildCrizalSingleVisionPriceList(),
+                ...buildEssilorTransitionsSingleVisionPriceList(),
+                ...buildEssilorCrizalProgressivePriceList(),
+                { id: 30, brand: "Essilor", vision: "Bifocal", index: "1.50", feature: "Kryptok Hard Coat", price: 999, img: "" },
+                ...buildZeissSingleVisionPriceList(),
+                ...buildZeissBifocalPriceList(),
+                ...buildZeissProgressivePriceList(),
             ],
             orders: [],
             reviews: []
@@ -1363,12 +1748,49 @@ footer,.store-footer{border-radius:14px}
             } catch (e) { return null; }
         }
 
+        function isRemovedLensBrand(brand) {
+            const key = String(brand || '').trim().toLowerCase();
+            return key === 'nova' || key === 'kodak';
+        }
+
         function applyCachedStore(parsed) {
             if (!parsed || typeof parsed !== 'object') return false;
             Object.assign(storeData, parsed);
             if (!Array.isArray(storeData.offers)) storeData.offers = [];
             if (!Array.isArray(storeData.frames)) storeData.frames = [];
             if (!Array.isArray(storeData.lenses)) storeData.lenses = [];
+            const removedLegacyBrands = storeData.lenses.some(l => isRemovedLensBrand(l.brand));
+            if (removedLegacyBrands) storeData.lenses = storeData.lenses.filter(l => !isRemovedLensBrand(l.brand));
+            const arSmartCacheMigration = migrateArSmartCatalogue(storeData.lenses);
+            storeData.lenses = arSmartCacheMigration.lenses;
+            if ((arSmartCacheMigration.changed || removedLegacyBrands) && typeof saveCatalogData === "function") { try { saveCatalogData("lenses"); } catch (e) {} }
+            const hasCurrentZeissLists = storeData.lenses.some(l => l.priceListVersion === 'ZEISS-SV-CLEARVIEW-2026-12')
+                && storeData.lenses.some(l => l.priceListVersion === 'ZEISS-BIFOCAL-FT28-2026-12')
+                && storeData.lenses.some(l => l.priceListVersion === 'ZEISS-PROGRESSIVE-GT2-2026-12');
+            const hasLegacyZeissRows = storeData.lenses.some(l => String(l.brand || '').trim().toLowerCase() === 'zeiss' && !String(l.priceListVersion || '').startsWith('ZEISS-'));
+            if (!hasCurrentZeissLists || hasLegacyZeissRows) {
+                storeData.lenses = storeData.lenses.filter(l => String(l.brand || '').trim().toLowerCase() !== 'zeiss');
+                storeData.lenses = [...storeData.lenses, ...buildZeissSingleVisionPriceList(), ...buildZeissBifocalPriceList(), ...buildZeissProgressivePriceList()];
+            }
+            if (!storeData.lenses.some(l => l.priceListVersion === 'ESSILOR-TRANSITIONS-SV-2026-12')) {
+                storeData.lenses = [...storeData.lenses, ...buildEssilorTransitionsSingleVisionPriceList()];
+            }
+            const refreshedCrizalProgressives = buildEssilorCrizalProgressivePriceList();
+            const refreshedCrizalById = new Map(refreshedCrizalProgressives.map(l => [Number(l.id), l]));
+            let crizalProgressiveFeaturesChanged = false;
+            storeData.lenses = storeData.lenses.map(l => {
+                const fresh = refreshedCrizalById.get(Number(l.id));
+                if (!fresh || String(l.brand || '').toLowerCase() !== 'crizal' || String(l.vision || '').toLowerCase() !== 'progressive') return l;
+                if (l.feature !== fresh.feature || l.priceListVersion !== fresh.priceListVersion) crizalProgressiveFeaturesChanged = true;
+                return { ...l, feature: fresh.feature, priceListVersion: fresh.priceListVersion };
+            });
+            if (!storeData.lenses.some(l => l.priceListVersion === 'ESSILOR-CRIZAL-PROGRESSIVE-FEATURES-V2')) {
+                storeData.lenses = [...storeData.lenses, ...refreshedCrizalProgressives];
+                crizalProgressiveFeaturesChanged = true;
+            }
+            if (crizalProgressiveFeaturesChanged && typeof saveCatalogData === 'function') {
+                try { saveCatalogData('lenses'); } catch (e) { console.warn('Could not save refreshed Crizal progressive features:', e); }
+            }
             if (!Array.isArray(storeData.orders)) storeData.orders = [];
             if (!Array.isArray(storeData.reviews)) storeData.reviews = [];
             applyStoreBranding();
@@ -1419,13 +1841,60 @@ footer,.store-footer{border-radius:14px}
                 const overlay = document.getElementById('loadingOverlay');
                 const kinds = ['frames', 'lenses', 'logo', 'appIcon', 'offers', 'reviews'];
                 let failures = 0;
+                let crizalPriceListMigrationNeeded = false;
+                let transitionsPriceListMigrationNeeded = false;
+                let zeissPriceListMigrationNeeded = false;
+                let arSmartPriceListMigrationNeeded = false;
+                let removedLegacyLensBrands = false;
                 await Promise.all(kinds.map(async kind => {
                     try {
                         const value = await fetchFirebaseChild(kind);
                         if (value !== null) {
                             if (['frames','lenses','offers','reviews'].includes(kind)) {
                                 const items = Array.isArray(value) ? value.filter(Boolean) : Object.values(value).filter(Boolean);
-                                storeData[kind] = kind === 'lenses' ? items.map(l => ({...l, index: l.index || ((String(l.feature || '').match(/\b1\.(?:[0-9]{2})\b/) || [])[0] || 'Not specified')})) : items;
+                                if (kind === 'lenses') {
+                                    const normalized = items.map(l => ({...l, index: l.index || ((String(l.feature || '').match(/\b1\.(?:[0-9]{2})\b/) || [])[0] || 'Not specified')}));
+                                    const withoutRemovedBrands = normalized.filter(l => !isRemovedLensBrand(l.brand));
+                                    if (withoutRemovedBrands.length !== normalized.length) removedLegacyLensBrands = true;
+                                    const hasNewCrizalList = withoutRemovedBrands.some(l => l.brand === 'Crizal' && l.vision === 'Single Vision' && l.priceListVersion === 'FSV-CRIZAL-2026-12');
+                                    let merged = withoutRemovedBrands;
+                                    const arSmartCloudMigration = migrateArSmartCatalogue(merged);
+                                    merged = arSmartCloudMigration.lenses;
+                                    if (arSmartCloudMigration.changed) arSmartPriceListMigrationNeeded = true;
+                                    if (!hasNewCrizalList) {
+                                        const kept = merged.filter(l => !(String(l.brand || '').trim().toLowerCase() === 'crizal' && String(l.vision || '').trim().toLowerCase() === 'single vision'));
+                                        merged = [...kept, ...buildCrizalSingleVisionPriceList()];
+                                        crizalPriceListMigrationNeeded = true;
+                                    }
+                                    const refreshedCrizalProgressives = buildEssilorCrizalProgressivePriceList();
+                                    const refreshedCrizalById = new Map(refreshedCrizalProgressives.map(l => [Number(l.id), l]));
+                                    const hasCrizalFeatureV2 = merged.some(l => l.priceListVersion === 'ESSILOR-CRIZAL-PROGRESSIVE-FEATURES-V2');
+                                    merged = merged.map(l => {
+                                        const fresh = refreshedCrizalById.get(Number(l.id));
+                                        if (!fresh || String(l.brand || '').toLowerCase() !== 'crizal' || String(l.vision || '').toLowerCase() !== 'progressive') return l;
+                                        if (l.feature !== fresh.feature || l.priceListVersion !== fresh.priceListVersion) crizalPriceListMigrationNeeded = true;
+                                        return { ...l, feature: fresh.feature, priceListVersion: fresh.priceListVersion };
+                                    });
+                                    if (!hasCrizalFeatureV2) {
+                                        const presentIds = new Set(merged.map(l => Number(l.id)));
+                                        merged = [...merged, ...refreshedCrizalProgressives.filter(l => !presentIds.has(Number(l.id)))];
+                                        crizalPriceListMigrationNeeded = true;
+                                    }
+                                    const hasEssilorTransitions = merged.some(l => l.priceListVersion === 'ESSILOR-TRANSITIONS-SV-2026-12');
+                                    if (!hasEssilorTransitions) {
+                                        merged = [...merged, ...buildEssilorTransitionsSingleVisionPriceList()];
+                                        transitionsPriceListMigrationNeeded = true;
+                                    }
+                                    const hasCurrentZeissLists = merged.some(l => l.priceListVersion === 'ZEISS-SV-CLEARVIEW-2026-12')
+                                        && merged.some(l => l.priceListVersion === 'ZEISS-BIFOCAL-FT28-2026-12')
+                                        && merged.some(l => l.priceListVersion === 'ZEISS-PROGRESSIVE-GT2-2026-12');
+                                    if (!hasCurrentZeissLists || merged.some(l => String(l.brand || '').trim().toLowerCase() === 'zeiss' && !String(l.priceListVersion || '').startsWith('ZEISS-'))) {
+                                        merged = merged.filter(l => String(l.brand || '').trim().toLowerCase() !== 'zeiss');
+                                        merged = [...merged, ...buildZeissSingleVisionPriceList(), ...buildZeissBifocalPriceList(), ...buildZeissProgressivePriceList()];
+                                        zeissPriceListMigrationNeeded = true;
+                                    }
+                                    storeData.lenses = merged;
+                                } else storeData[kind] = items;
                             } else storeData[kind] = value;
                         }
                         if (kind === 'frames') {
@@ -1441,6 +1910,10 @@ footer,.store-footer{border-radius:14px}
                     }
                 }));
                 overlay.style.display = 'none';
+                if (crizalPriceListMigrationNeeded || transitionsPriceListMigrationNeeded || zeissPriceListMigrationNeeded || arSmartPriceListMigrationNeeded || removedLegacyLensBrands) {
+                    // Preserve other brands while replacing outdated ZEISS entries with the supplied price lists.
+                    await saveCatalogData('lenses');
+                }
                 status.innerText = failures ? 'Some data unavailable • Saved catalogue shown' : 'Cloud Connected ✓';
                 renderProducts();
                 await saveLocalCache();
@@ -2239,11 +2712,10 @@ footer,.store-footer{border-radius:14px}
         // Customer-facing brand filters are intentionally limited to these five brands.
         // Older catalogue entries (including legacy Hoksan records) remain visible under All Branded.
         const CUSTOMER_LENS_BRANDS = [
-            { label: 'Crizal', match: brand => lensBrandKey(brand) === 'crizal' },
-            { label: 'AR Smart', match: brand => lensBrandKey(brand) === 'ar smart' || lensBrandKey(brand).startsWith('ar smart ') },
-            { label: 'Zeiss', match: brand => lensBrandKey(brand) === 'zeiss' },
-            { label: 'Nova', match: brand => lensBrandKey(brand) === 'nova' },
-            { label: 'Kodak', match: brand => lensBrandKey(brand) === 'kodak' }
+            { label: 'Essilor Crizal', match: brand => /essilor|crizal/.test(lensBrandKey(brand)) },
+            { label: 'Transitions', match: brand => /transitions/.test(lensBrandKey(brand)) },
+            { label: 'AR Smart', match: brand => lensBrandKey(brand) === 'ar smart' || lensBrandKey(brand).startsWith('ar smart ') || /air smart/.test(lensBrandKey(brand)) },
+            { label: 'Zeiss', match: brand => /zeiss/.test(lensBrandKey(brand)) },
         ];
         function lensesForCustomerBrand(lenses, brandLabel) {
             const brand = CUSTOMER_LENS_BRANDS.find(item => item.label === brandLabel);
@@ -2283,10 +2755,11 @@ footer,.store-footer{border-radius:14px}
                         selectedLensBrand = 'All Branded';
                     }
                     if (brandFilters) {
-                        brandFilters.innerHTML = `<button type="button" data-lens-brand="All Branded" class="${selectedLensBrand === 'All Branded' ? 'active' : ''}">All Branded (${matching.length})</button>` +
+                        brandFilters.innerHTML = `<button type="button" data-lens-brand="All Branded" class="brand-filter-all ${selectedLensBrand === 'All Branded' ? 'active' : ''}"><span class="brand-filter-logo">✦</span><span><span class="brand-filter-name">All Brands</span><span class="brand-filter-count">${matching.length} available</span></span></button>` +
                             CUSTOMER_LENS_BRANDS.map(brand => {
                                 const count = lensesForCustomerBrand(matching, brand.label).length;
-                                return `<button type="button" data-lens-brand="${brand.label}" class="${selectedLensBrand === brand.label ? 'active' : ''}">${brand.label} (${count})</button>`;
+                                if (!count) return '';
+                                return `<button type="button" data-lens-brand="${brand.label}" class="${selectedLensBrand === brand.label ? 'active' : ''}"><span class="brand-filter-logo">${lensCompanyLogo(brand.label)}</span><span><span class="brand-filter-name">${brand.label}</span><span class="brand-filter-count">${count} ${count === 1 ? 'lens' : 'lenses'}</span></span></button>`;
                             }).join('');
                         brandFilters.querySelectorAll('button[data-lens-brand]').forEach(button => {
                             button.addEventListener('click', () => filterLensBrand(button.dataset.lensBrand));
@@ -2335,6 +2808,21 @@ footer,.store-footer{border-radius:14px}
             if (!items.length) return '';
             return `<div class="lens-info-group"><div class="lens-info-heading">${kind === 'features' ? '✨ Lens Features' : '📋 Lens Details / Benefits'}</div><div class="lens-info-list">${items.map((item, i) => `<div class="lens-info-row"><span class="lens-info-number">${i + 1}</span><span class="lens-info-icon" aria-hidden="true">${lensInfoIcon(item)}</span><span>${escapeOfferText(item)}</span></div>`).join('')}</div></div>`;
         }
+        function displayLensBrandName(brand) {
+            return /essilor|crizal/i.test(String(brand || '')) ? 'Essilor Crizal' : (brand || 'Lens Brand');
+        }
+
+        function lensCompanyLogo(brand) {
+            const raw = String(brand || 'Lens').trim();
+            const key = lensBrandKey(raw);
+            if (/essilor|crizal/.test(key)) return '<span class="lens-company-logo essilor-crizal" aria-label="Essilor Crizal logo"><img alt="Essilor logo" src="data:image/jpeg;base64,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" style="width:34px;height:34px;object-fit:contain;border-radius:5px;background:#0872a8;"></span>';
+            if (/zeiss/.test(key)) return '<span class="lens-company-logo zeiss" aria-label="ZEISS logo">ZEISS</span>';
+            if (/ar smart|air smart/.test(key)) return '<span class="lens-company-logo ar-smart" aria-label="Air Smart logo">AIR<br>SMART</span>';
+            const clean = raw.replace(/[^a-z0-9 ]/gi,' ').trim().split(/\s+/).filter(Boolean);
+            const mark = clean.length > 1 ? clean.slice(0,2).map(x=>x[0]).join('') : (clean[0] || 'L').slice(0,4);
+            return `<span class="lens-company-logo generic" aria-label="${escapeOfferText(raw)} brand mark">${escapeOfferText(mark.toUpperCase())}</span>`;
+        }
+
         function renderCustomerLensCards(matching) {
             const sel = document.getElementById('selLens');
             const cards = document.getElementById('lensCards');
@@ -2344,18 +2832,17 @@ footer,.store-footer{border-radius:14px}
             const nameOf = l => l.name || l.feature || 'Optical Lens';
             const currentId = Number(sel.value);
             const selectedStillVisible = visible.some(l => Number(l.id) === currentId);
-            sel.innerHTML = visible.map(l => `<option value="${l.id}">${escapeOfferText(l.brand || 'Lens')} ${escapeOfferText(l.name || '')} | Index ${escapeOfferText(l.index || 'Not specified')} | ₹${Number(l.price || 0).toLocaleString('en-IN')}</option>`).join('');
+            sel.innerHTML = visible.map(l => `<option value="${l.id}">${escapeOfferText(displayLensBrandName(l.brand))} ${escapeOfferText(l.name || '')} | Index ${escapeOfferText(l.index || 'Not specified')} | ₹${Number(l.price || 0).toLocaleString('en-IN')}</option>`).join('');
             sel.disabled = visible.length === 0;
             if (visible.length) sel.value = String(selectedStillVisible ? currentId : visible[0].id);
             cards.innerHTML = visible.map(l => {
                 const safeId = Number(l.id);
                 const name = nameOf(l);
-                const benefits = l.benefits || 'Contact the store for details about this lens.';
                 return `<article class="lens-option-card" id="lens-card-${safeId}">
-                    <div class="lens-card-top"><div><div class="lens-brand">${escapeOfferText(l.brand || 'Lens Brand')}</div><div class="lens-name">${escapeOfferText(name)}</div></div><div style="text-align:right;"><div class="lens-price">₹${Number(l.price || 0).toLocaleString('en-IN')}</div>${l.mrp && Number(l.mrp) > Number(l.price) ? `<div><span class="mrp-strike">₹${Number(l.mrp).toLocaleString('en-IN')}</span>${getDiscountBadge(l.price, l.mrp)}</div>` : ''}</div></div>
+                    <div class="lens-card-top"><div class="lens-brand-line">${lensCompanyLogo(l.brand)}<div><div class="lens-brand">${escapeOfferText(displayLensBrandName(l.brand))}</div><div class="lens-name">${escapeOfferText(name)}</div></div></div><div style="text-align:right;"><div class="lens-price">₹${Number(l.price || 0).toLocaleString('en-IN')}</div>${l.mrp && Number(l.mrp) > Number(l.price) ? `<div><span class="mrp-strike">₹${Number(l.mrp).toLocaleString('en-IN')}</span>${getDiscountBadge(l.price, l.mrp)}</div>` : ''}</div></div>
                     <div class="lens-chips"><span class="lens-chip">${escapeOfferText(l.vision || '')}</span><span class="lens-chip">Index ${escapeOfferText(l.index || 'Not specified')}</span></div>
                     ${l.img ? `<img src="${l.img}" alt="${escapeOfferText(name)}" style="width:100%;height:105px;object-fit:contain;border-radius:7px;background:#f8fafc;">` : ''}
-                    <div class="lens-details lens-info">${numberedLensInfo(l.feature, 'features') || '<p>Features not specified.</p>'}${numberedLensInfo(l.benefits, 'details')}</div>
+                    ${l.feature ? `<div class="lens-info">${numberedLensInfo(l.feature, 'features')}</div>` : ''}
                     ${productReviewMarkup('lens', l.id)}
                     <button type="button" class="lens-select-btn" onclick="selectLensCard(${safeId})">Select This Lens</button>
                 </article>`;
@@ -2644,12 +3131,29 @@ footer,.store-footer{border-radius:14px}
                 alert('Photo delete nahi ho payi: ' + (e.message || 'Please try again.'));
             }
         }
+        function continueFromCustomerDetails() {
+            const name = document.getElementById('custName');
+            const phone = document.getElementById('custPhone');
+            const address = document.getElementById('custAddress');
+            const msg = document.getElementById('customerDetailsNextMsg');
+            const digits = (phone.value || '').replace(/\D/g, '');
+            if (!name.value.trim()) { msg.textContent = 'कृपया अपना नाम भरें।'; name.focus(); return; }
+            if (digits.length !== 10) { msg.textContent = 'कृपया 10 अंकों का मोबाइल नंबर भरें।'; phone.focus(); return; }
+            if (!address.value.trim()) { msg.textContent = 'कृपया पूरा डिलीवरी पता और पिनकोड भरें।'; address.focus(); return; }
+            msg.style.color = '#15803d';
+            msg.textContent = 'जानकारी सेव हो गई। अब भुगतान का तरीका चुनें।';
+            const payment = document.querySelector('#buyModal .payment-picker');
+            if (payment) payment.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
         async function placeOrder() {
   const btn = document.getElementById('confirmOrderBtn');
   if (orderSubmissionInProgress || orderSubmittedForCurrentSelection) return;
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
   const address = document.getElementById('custAddress').value.trim();
+  const ageInput = document.getElementById('custAge');
+  const age = ageInput && ageInput.value.trim() ? Number(ageInput.value) : null;
   const payMethod = document.getElementById('payMethod').value;
   if (!selectedFrame) return alert('Please select a product again.');
   if (!name || !phone || !address) return alert('Please enter your name, mobile number and delivery address.');
@@ -2671,7 +3175,7 @@ footer,.store-footer{border-radius:14px}
     date: new Date().toLocaleDateString('hi-IN'),
     frame: `${selectedFrame.model} (${typedBuyFrameColor || selectedFrame.color}, ${selectedFrame.size || 'Medium'})`,
     lens: lens ? `${lens.brand} - ${lens.vision} (Index ${lens.index || 'Not specified'}; ${lens.feature})` : 'Frame Only (No Lenses)',
-    power, customer: `${name} (${phone})`, phone: phone, address,
+    power, customer: `${name} (${phone})`, phone: phone, age, address,
     payment: payMethod, utr: '',
     paymentStatus: payMethod === 'UPI Online' ? 'Pending Verification' : 'COD',
     trackingCode: generateUniqueTrackingCode(),
@@ -2832,7 +3336,7 @@ async function renderCustomerOrders() {
                         <div class="track-steps">${stepsHtml}</div>
                         ${o.trackingNumber ? `<p style="font-size:13px;"><b>AWB / Tracking Number:</b> ${shipmentEscape(o.trackingNumber)}</p>` : ''}
                         ${shipmentUrl(o.trackingLink) ? `<a href="${shipmentEscape(shipmentUrl(o.trackingLink))}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#2563eb;color:white;padding:8px 12px;border-radius:7px;text-decoration:none;font-weight:700;">🚚 Track Live Parcel</a>` : ''}
-                        <p style="font-size:13px;"><b>Customer:</b> ${o.customer || ''}</p>
+                        <p style="font-size:13px;"><b>Customer:</b> ${o.customer || ''}${o.age ? ` | <b>Age:</b> ${o.age}` : ''}</p>
                         <p style="font-size:13px;"><b>Frame:</b> ${o.frame} | <b>Lens:</b> ${o.lens}</p>
                         <p style="font-size:13px;"><b>Eye Power:</b> ${o.power || 'Not provided'}</p>
                         <p style="font-size:13px;"><b>Delivery Address:</b> ${o.address || ''}</p>
@@ -2871,7 +3375,7 @@ async function renderCustomerOrders() {
                 <p>📍 A-111, Kishorpura, Kota, Rajasthan | 📞 7742280636 | UPI: 7742280636-3@ybl</p><hr>
                 <h3>TAX INVOICE / ORDER RECEIPT</h3>
                 <p><b>Order ID:</b> ${o.orderId} &nbsp;|&nbsp; <b>Date:</b> ${o.date || ''}</p>
-                <p><b>Customer:</b> ${o.customer}</p>
+                <p><b>Customer:</b> ${o.customer}${o.age ? ` | <b>Age:</b> ${o.age}` : ''}</p>
                 <p><b>Delivery Address:</b> ${o.address}</p>
                 <table>
                     <tr><th>Item Description</th><th>Details</th></tr>
@@ -3103,7 +3607,7 @@ async function renderCustomerOrders() {
         }
 
         function renderAdminLenses() {
-            document.getElementById('adminLensesList').innerHTML = (storeData.lenses || []).map((l, index) => `<div class="list-item"><div><strong>${l.brand || ''} ${l.name || ''} (${l.vision || ''})</strong><br><small>Index ${l.index || 'Not specified'} | ${l.feature || 'No features'} | Offer ₹${Number(l.price || 0).toLocaleString('en-IN')} ${l.mrp && Number(l.mrp) > Number(l.price) ? `| MRP ₹${Number(l.mrp).toLocaleString('en-IN')} | ${Math.round((Number(l.mrp)-Number(l.price))/Number(l.mrp)*100)}% OFF` : ''}</small><br><small>Benefits: ${l.benefits || 'Not added'}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-outline" onclick="editLensAt(${index})">Edit</button><button class="btn-danger" onclick="deleteLensAt(${index})">Delete</button></div></div>`).join('') || '<p>No lens options added yet.</p>';
+            document.getElementById('adminLensesList').innerHTML = (storeData.lenses || []).map((l, index) => `<div class="list-item"><div><strong>${l.brand || ''} ${l.name || ''} (${l.vision || ''})</strong><br><small>Index ${l.index || 'Not specified'} | ${l.feature || 'No features'} | Offer ₹${Number(l.price || 0).toLocaleString('en-IN')} ${l.mrp && Number(l.mrp) > Number(l.price) ? `| MRP ₹${Number(l.mrp).toLocaleString('en-IN')} | ${Math.round((Number(l.mrp)-Number(l.price))/Number(l.mrp)*100)}% OFF` : ''}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-outline" onclick="editLensAt(${index})">Edit</button><button class="btn-danger" onclick="deleteLensAt(${index})">Delete</button></div></div>`).join('') || '<p>No lens options added yet.</p>';
         }
         function editLensAt(index) { const lens=(storeData.lenses||[])[index]; if(!lens) return alert('Lens list changed. Reopen Branded Lenses.'); return editLens(lens.id ?? `__index_${index}`); }
 
@@ -3131,7 +3635,7 @@ async function renderCustomerOrders() {
                     : o.cancelRequestStatus === 'Rejected' ? `<p style="font-size:12px;color:#64748b;">Last cancellation request rejected.</p>` : '';
                 return `
                 <div class="list-item" style="flex-direction:column; align-items:flex-start;">
-                    <strong>${o.orderId} - ${o.customer}</strong>
+                    <strong>${o.orderId} - ${o.customer}${o.age ? ` (Age: ${o.age})` : ''}</strong>
                     <p style="font-size:13px;">Frame: ${o.frame} | Lens: ${o.lens}<br><b>Power:</b> ${o.power}<br>Address: ${o.address} | Payment: ${o.payment || 'Online'} | Total: ₹${o.total}<br><b>Order Status:</b> ${o.status || 'Order Placed'}</p>
                     ${cancelPanel}
                     ${cancelled ? '' : `<div style="width:100%;padding:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;display:grid;gap:6px;">
@@ -3856,6 +4360,7 @@ async function renderCustomerOrders() {
 .rok-smart-guides{margin-top:12px;border-top:1px solid #dbe4f0;padding-top:10px}.rok-smart-guides summary{cursor:pointer;font-size:13px;font-weight:750;color:#1e3a8a}.rok-guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.rok-guide-grid>div{padding:11px;background:#fff;border:1px solid #e2e8f0;border-radius:10px}.rok-guide-grid p{margin:6px 0}.rok-guide-grid button{margin-top:7px}.rok-small-note{font-size:11px;color:#64748b;line-height:1.45}
 #rokCompareTray{display:none;position:fixed;left:10px;right:10px;bottom:12px;z-index:8998;background:#0f172a;color:white;border-radius:14px;padding:12px;box-shadow:0 8px 30px #0004}#rokCompareTray button{margin:3px}
 @media(max-width:650px){#rokSmartPanel.rok-smart-inline{padding:13px;margin:10px 0 13px}.rok-smart-inline-head h2{font-size:17px}.rok-smart-fields{grid-template-columns:1fr 1fr}.rok-smart-fields>div:first-child{grid-column:1/-1}.rok-smart-search{grid-column:1/-1;width:100%}.rok-guide-grid{grid-template-columns:1fr}.rok-smart-live{font-size:9px;padding:5px 7px}}
+.lens-company-logo.essilor-crizal{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:#eaf5fb;border-radius:7px;overflow:hidden;flex:0 0 40px}.lens-company-logo.essilor-crizal img{display:block}
 </style>
 <div id="rokCompareTray" aria-live="polite"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>⇄ Compare Frames <span id="rokCompareCount">0</span>/3</strong><button type="button" onclick="clearRokCompare()" class="btn-outline">Clear</button></div><div id="rokCompareItems" style="font-size:12px;margin:6px 0"></div><button type="button" class="btn-success" onclick="showRokComparison()">Compare Now</button></div>
 
@@ -3883,5 +4388,33 @@ async function renderCustomerOrders() {
 })();
 </script>
 
+
+<script id="owner-admin-secret-entry">
+/* Owner shortcut: tap the store logo 5 times quickly, then use the existing password. */
+(function () {
+  let taps = 0;
+  let resetHandle;
+  function initOwnerShortcut() {
+    const logo = document.getElementById('storeLogo');
+    const adminBtn = document.getElementById('adminAccessBtn');
+    if (!logo || !adminBtn) return;
+    logo.setAttribute('title', 'Store');
+    logo.addEventListener('click', function () {
+      taps += 1;
+      clearTimeout(resetHandle);
+      resetHandle = setTimeout(function () { taps = 0; }, 2500);
+      if (taps >= 5) {
+        adminBtn.classList.add('owner-admin-unlocked');
+        taps = 0;
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initOwnerShortcut);
+  } else {
+    initOwnerShortcut();
+  }
+})();
+</script>
 </body>
 </html>
