@@ -1062,7 +1062,7 @@ footer,.store-footer{border-radius:14px}
             </div>
 
             <div id="tabFrames" class="admin-section active">
-                <h3>Add a New Frame (Up to 5 HD Photos + Video)</h3><p class="meta">Colour variants: har colour ke liye bilkul same Model / Title, Category, Size aur Frame Type rakhein. Sirf Color aur us colour ki photos badlein. Customer colour select karega to photo, price, try-on aur order usi variant ka hoga.</p>
+                <h3>Add a New Frame (Up to 5 HD Photos + Video)</h3><p class="meta">Ek hi product mein yahin se multiple colours add karein. Har colour ke liye maximum 5 photos aur alag price de sakte hain. Customer ko sirf ek product listing dikhegi; colour dot chunne par usi rang ke photos, price, try-on aur order details badlenge.</p>
                 <div class="row-2" style="margin-top:10px;">
                     <div class="form-group"><label>Frame Model / Title *</label><input type="text" id="fModel" placeholder="e.g. ROK-2026-GLD"></div>
                     <div class="form-group"><label>Category</label><select id="fCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Unisex">Unisex</option><option value="Reading Power">Reading Power</option><option value="Sunglasses">Sunglasses</option><option value="Computer Glasses">Computer Glasses</option></select></div>
@@ -1084,6 +1084,12 @@ footer,.store-footer{border-radius:14px}
                     <div class="form-group"><label>Photo 5 (Frame on Face)</label><input type="file" id="fImg5" accept="image/*"></div>
                 </div>
                 <div class="form-group"><label>Product Video (Optional MP4 - HD, Max 20MB)</label><input type="file" id="fVideo" accept="video/mp4,video/*"></div>
+                <div style="margin:14px 0;padding:12px;border:1px dashed #94a3b8;border-radius:12px;background:#f8fafc">
+                    <strong>🎨 Add more colours to this same product</strong>
+                    <p class="meta" style="margin:5px 0 9px">Har colour ke liye alag price aur maximum 5 photos add karein. Customer ko sab rang ek hi product listing mein milenge.</p>
+                    <div id="extraFrameColourRows"></div>
+                    <button type="button" class="btn-outline" style="width:100%" onclick="addFrameColourRow()">＋ Add Another Colour</button>
+                </div>
                 <button id="uploadFrameBtn" class="btn-success" style="width:100%; padding:12px;" onclick="addFrame()">🚀 Save & Publish Frame</button>
             </div>
 
@@ -3406,63 +3412,99 @@ async function renderCustomerOrders() {
             document.getElementById(tabId).classList.add('active');
         }
 
+        let extraFrameColourRowCount = 0;
+        function addFrameColourRow() {
+            const host = document.getElementById('extraFrameColourRows');
+            if (!host) return;
+            const n = ++extraFrameColourRowCount;
+            const row = document.createElement('div');
+            row.className = 'card extra-frame-colour-row';
+            row.style.cssText = 'border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:10px 0;background:#f8fafc';
+            row.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>Additional colour ${n}</strong><button type="button" class="btn-danger" onclick="this.closest('.extra-frame-colour-row').remove()">Remove</button></div>
+                <div class="row-2" style="margin-top:8px">
+                  <div class="form-group"><label>Colour name *</label><input class="variant-color" type="text" placeholder="e.g. Brown"></div>
+                  <div class="form-group"><label>Offer Price (₹) *</label><input class="variant-price" type="number" min="0" placeholder="e.g. 999"></div>
+                  <div class="form-group"><label>MRP (₹ - Optional)</label><input class="variant-mrp" type="number" min="0" placeholder="e.g. 1499"></div>
+                </div>
+                <div class="row-2">
+                  ${[1,2,3,4,5].map((i)=>`<div class="form-group"><label>Photo ${i}${i===1?' (Main) *':''}</label><input class="variant-photo" data-photo="${i}" type="file" accept="image/*"></div>`).join('')}
+                </div>`;
+            host.appendChild(row);
+        }
+
         async function addFrame() {
             const model = document.getElementById('fModel').value.trim();
             const price = document.getElementById('fPrice').value;
             const mrp = document.getElementById('fMrp').value;
             const color = document.getElementById('fColor').value.trim();
-            const f1 = document.getElementById('fImg1').files[0];
-            if (!model || !price || !color || !f1) return alert("Model, offer price, color, and Photo 1 are required.");
-            
+            const firstPhoto = document.getElementById('fImg1').files[0];
+            const extraRows = Array.from(document.querySelectorAll('#extraFrameColourRows .extra-frame-colour-row'));
+            const variants = [{
+                color, price, mrp,
+                files: [1,2,3,4,5].map(i => document.getElementById('fImg'+i).files[0]).filter(Boolean)
+            }];
+            for (const row of extraRows) {
+                variants.push({
+                    color: row.querySelector('.variant-color').value.trim(),
+                    price: row.querySelector('.variant-price').value,
+                    mrp: row.querySelector('.variant-mrp').value,
+                    files: Array.from(row.querySelectorAll('.variant-photo')).map(x => x.files[0]).filter(Boolean)
+                });
+            }
+            if (!model || !color || !price || !firstPhoto) return alert('Model, first colour, offer price and its Photo 1 are required.');
+            for (let i=1;i<variants.length;i++) {
+                if (!variants[i].color || !variants[i].price || !variants[i].files.length) return alert(`Please enter colour, price and at least one photo for additional colour ${i+1}.`);
+            }
             const btn = document.getElementById('uploadFrameBtn');
             if (btn.disabled) return;
             btn.disabled = true;
-            btn.innerText = "⏳ Compressing photos…";
-            btn.disabled = true;
-
-            let photos = [];
+            const originalFrames = [...(storeData.frames || [])];
             try {
-                const selectedPhotos = [f1, document.getElementById('fImg2').files[0],
-                    document.getElementById('fImg3').files[0], document.getElementById('fImg4').files[0], document.getElementById('fImg5').files[0]].filter(Boolean);
-                photos = (await Promise.all(selectedPhotos.map(file => compressImage(file)))).filter(Boolean);
-                btn.innerText = `☁️ Saving ${photos.length} optimized photo(s)…`;
-            } catch (photoError) {
-                btn.innerText = "🚀 Save & Publish Frame";
+                const vidFile = document.getElementById('fVideo').files[0];
+                if (vidFile && vidFile.size > 20 * 1024 * 1024) throw new Error('The HD product video must be smaller than 20 MB.');
+                if (!storeData.frames) storeData.frames = [];
+                const prepared = [];
+                for (let i=0;i<variants.length;i++) {
+                    const v = variants[i];
+                    btn.innerText = `⏳ Preparing ${v.color} photos (${i+1}/${variants.length})…`;
+                    const photos = (await Promise.all(v.files.slice(0,5).map(compressImage))).filter(Boolean);
+                    let video = '', videoPath = '';
+                    if (i===0 && vidFile) {
+                        btn.innerText = '☁️ Uploading product video…';
+                        const uploaded = await uploadProductVideoToStorage(vidFile, Date.now());
+                        video = uploaded.url; videoPath = uploaded.path;
+                    }
+                    prepared.push({
+                        id: Date.now() + i, model, color:v.color, price:Number(v.price),
+                        mrp:v.mrp ? Number(v.mrp) : null,
+                        size:document.getElementById('fSize').value,
+                        cat:document.getElementById('fCat').value,
+                        type:document.getElementById('fType').value,
+                        photos, video, videoPath
+                    });
+                }
+                storeData.frames.unshift(...prepared);
+                btn.innerText = '☁️ Publishing all colours…';
+                const saved = await saveCatalogData('frames');
+                if (!saved) { storeData.frames = originalFrames; renderProducts(); return; }
+                alert(`✅ One product published with ${prepared.length} colour option(s). Customers will see one listing with selectable colours.`);
+                renderProducts();
+                closeModal('adminModal');
+                document.getElementById('fModel').value = '';
+                document.getElementById('fPrice').value = '';
+                document.getElementById('fMrp').value = '';
+                document.getElementById('fColor').value = '';
+                [1,2,3,4,5].forEach(i=>document.getElementById('fImg'+i).value='');
+                document.getElementById('fVideo').value = '';
+                document.getElementById('extraFrameColourRows').innerHTML = '';
+                extraFrameColourRowCount = 0;
+            } catch (e) {
+                storeData.frames = originalFrames;
+                alert(e.message || 'Unable to publish frame colours.');
+            } finally {
+                btn.innerText = '🚀 Save & Publish Frame';
                 btn.disabled = false;
-                return alert(photoError.message || 'Unable to compress the photo.');
             }
-
-            btn.innerText = "☁️ Uploading to Firebase…";
-            const vidFile = document.getElementById('fVideo').files[0];
-            if (vidFile && vidFile.size > 20 * 1024 * 1024) {
-                btn.innerText = "🚀 Save & Publish Frame";
-                btn.disabled = false;
-                return alert("The HD product video must be smaller than 20 MB.");
-            }
-            let video = '', videoPath = '';
-            if (!storeData.frames) storeData.frames = [];
-            const newFrameId = Date.now();
-            try {
-                if (vidFile) { btn.innerText = '☁️ Uploading original HD video…'; const uploaded = await uploadProductVideoToStorage(vidFile, newFrameId); video = uploaded.url; videoPath = uploaded.path; }
-            } catch (videoError) {
-                btn.innerText = '🚀 Save & Publish Frame'; btn.disabled = false;
-                return alert(videoError.message || 'Product video upload failed.');
-            }
-            storeData.frames.unshift({
-                id: newFrameId, model, color, price: Number(price), mrp: mrp ? Number(mrp) : null,
-                size: document.getElementById('fSize').value,
-                cat: document.getElementById('fCat').value,
-                type: document.getElementById('fType').value,
-                photos, video, videoPath
-            });
-
-            const saved = await saveCatalogData("frames");
-            btn.innerText = "🚀 Save & Publish Frame";
-            btn.disabled = false;
-            if (!saved) { storeData.frames = storeData.frames.filter(f => f.id !== newFrameId); renderProducts(); return; }
-            alert("✅ Frame published successfully!");
-            renderProducts();
-            closeModal('adminModal');
         }
 
         function renderAdminFrames() {
