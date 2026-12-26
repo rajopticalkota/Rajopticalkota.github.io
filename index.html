@@ -2234,23 +2234,40 @@ footer,.store-footer{border-radius:14px}
         async function uploadProductPhotoToStorage(file, frameId, photoIndex) {
             if (!file) return '';
             if (!file.type || !file.type.startsWith('image/')) throw new Error(`Photo ${photoIndex}: please choose a JPG, PNG or WebP image.`);
-            if (!offerStorage || typeof offerStorage.ref !== 'function') throw new Error('Firebase Storage is not available. Refresh the page and try again.');
+            // Prepare a compact JPEG first. If Firebase Storage is unavailable or misconfigured,
+            // keep the compressed image in the Realtime Database catalogue so publishing can
+            // still complete and the product appears on customer pages.
             const dataUrl = await compressImage(file);
             if (!dataUrl || !dataUrl.includes(',')) throw new Error('Unable to prepare product photo.');
+            const status = document.getElementById('syncStatusText');
             const safeId = String(frameId).replace(/[^a-zA-Z0-9_-]/g, '');
             const path = `product-photos/${safeId}-${photoIndex}-${Date.now()}.jpg`;
-            const ref = offerStorage.ref().child(path);
-            const base64 = dataUrl.split(',')[1];
-            const task = ref.putString(base64, 'base64', { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000,immutable' });
-            const status = document.getElementById('syncStatusText');
-            await new Promise((resolve, reject) => {
-                let settled = false;
-                const timeout = setTimeout(() => { if (!settled) { settled = true; try { task.cancel(); } catch (_) {} reject(new Error('Photo upload timed out. Check the internet connection and retry.')); } }, 120000);
-                task.on('state_changed', snap => {
-                    if (status && snap.totalBytes) status.innerText = `Uploading photo ${photoIndex}… ${Math.round(snap.bytesTransferred / snap.totalBytes * 100)}%`;
-                }, err => { if (!settled) { settled = true; clearTimeout(timeout); reject(err); } }, () => { if (!settled) { settled = true; clearTimeout(timeout); resolve(); } });
-            });
-            return await ref.getDownloadURL();
+            try {
+                if (!offerStorage || typeof offerStorage.ref !== 'function') throw new Error('Firebase Storage is not available.');
+                const ref = offerStorage.ref().child(path);
+                const base64 = dataUrl.split(',')[1];
+                const task = ref.putString(base64, 'base64', { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000,immutable' });
+                await new Promise((resolve, reject) => {
+                    let settled = false;
+                    const timeout = setTimeout(() => {
+                        if (!settled) { settled = true; try { task.cancel(); } catch (_) {} reject(new Error('Firebase Storage upload timed out.')); }
+                    }, 30000);
+                    task.on('state_changed', snap => {
+                        if (status && snap.totalBytes) status.innerText = `Uploading photo ${photoIndex}… ${Math.round(snap.bytesTransferred / snap.totalBytes * 100)}%`;
+                    }, err => {
+                        if (!settled) { settled = true; clearTimeout(timeout); reject(err); }
+                    }, () => {
+                        if (!settled) { settled = true; clearTimeout(timeout); resolve(); }
+                    });
+                });
+                return await ref.getDownloadURL();
+            } catch (storageError) {
+                console.warn('Firebase Storage unavailable; using compressed catalogue image instead:', storageError);
+                if (status) status.innerText = `Photo ${photoIndex}: saving directly with product…`;
+                // Realtime Database already stores the product catalogue. A data URL works
+                // as an ordinary <img src> and is synced to every customer page with the product.
+                return dataUrl;
+            }
         }
 
         function compressImage(file) {
@@ -3712,7 +3729,7 @@ async function renderCustomerOrders() {
                 if (!ok) { storeData.frames = original; throw new Error('Could not publish. Please check Firebase permissions and retry.'); }
                 renderProducts(); renderAdminContactProducts();
                 ['clName','clColour','clBottleSize','clPrice','clMrp','clPhoto1','clPhoto2','clPhoto3','clPhoto4','clPhoto5'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
-                alert('Contact lens / solution product published successfully.');
+                alert('Contact lens / solution product published successfully. It is now saved in the live catalogue.');
             } catch (e) { storeData.frames = original; alert(e.message || 'Unable to publish this product.'); }
             finally { btn.disabled = false; btn.textContent = '☁️ Save & Publish Contact Product'; }
         }
