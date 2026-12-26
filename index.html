@@ -19,7 +19,8 @@
         .brand img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #eff6ff; }
         .brand h1 { font-size: 20px; color: var(--primary); }
         .brand p { font-size: 12px; color: #475569; margin-top: 2px; }
-        .live-badge { display: inline-flex; align-items: center; gap: 5px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; margin-top: 4px; }
+        .live-badge { display: none; align-items: center; gap: 5px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; margin-top: 4px; }
+        body.admin-mode .live-badge { display: inline-flex; }
         .live-dot { width: 7px; height: 7px; background: #16a34a; border-radius: 50%; display: inline-block; }
         .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
         button { cursor: pointer; border: none; border-radius: 7px; padding: 9px 14px; font-weight: 600; font-size: 13px; transition: 0.2s; }
@@ -678,7 +679,15 @@ footer,.store-footer{border-radius:14px}
 .owner-admin-unlocked { display: inline-flex !important; }
 #storeLogo { cursor: default; }
 </style>
-
+<style id="rok-trust-strip-style">
+.rok-trust-strip{margin:10px 12px 14px;padding:14px;border:1px solid #dbeafe;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#eff6ff 55%,#f0fdf4 100%);box-shadow:0 5px 18px rgba(15,23,42,.06);color:#0f172a}
+.rok-trust-title{text-align:center;font-weight:900;font-size:16px;margin-bottom:11px;color:#12356b}
+.rok-trust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.rok-trust-grid>div{display:grid;grid-template-columns:27px 1fr;column-gap:7px;align-items:center;padding:9px;background:rgba(255,255,255,.88);border:1px solid #e2e8f0;border-radius:11px}
+.rok-trust-grid span{grid-row:span 2;font-size:21px}.rok-trust-grid strong{font-size:12px}.rok-trust-grid small{font-size:10px;color:#475569;line-height:1.3}
+.rok-trust-note{text-align:center;font-size:11px;line-height:1.5;color:#334155;margin-top:10px}
+@media(min-width:700px){.rok-trust-strip{max-width:1100px;margin:14px auto}.rok-trust-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
 
 <style id="ourPromiseCompactStyle">
 .our-promise-nav{background:#eaf5ef!important;color:#14532d!important;border:1px solid #b7ddc5!important;font-weight:700!important;white-space:nowrap}
@@ -753,6 +762,23 @@ footer,.store-footer{border-radius:14px}
             </div>
         </section>
 
+        <section id="contactLensCategories" style="margin:22px 0 18px;">
+            <h2 style="margin:0 0 14px;font-size:clamp(21px,4vw,28px);color:#08083d;">Contact Lenses &amp; Lens Solution</h2>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+                <button type="button" onclick="setShopCategory('cat','Contact Lenses - Clear')" style="border:0;background:transparent;padding:0;text-align:center;color:#34345f;cursor:pointer;">
+                    <span style="display:flex;align-items:center;justify-content:center;aspect-ratio:1;background:#f7f8fc;border:1px solid #e8eaf2;border-radius:16px;font-size:clamp(32px,7vw,54px);">💧</span>
+                    <b style="display:block;margin-top:8px;font-size:14px;">Clear</b>
+                </button>
+
+                <button type="button" onclick="setShopCategory('cat','Lens Solution')" style="border:0;background:transparent;padding:0;text-align:center;color:#34345f;cursor:pointer;">
+                    <span style="display:flex;align-items:center;justify-content:center;aspect-ratio:1;background:#f7f8fc;border:1px solid #e8eaf2;border-radius:16px;font-size:clamp(32px,7vw,54px);">🧴</span>
+                    <b style="display:block;margin-top:8px;font-size:14px;">Solution</b>
+                </button>
+
+            </div>
+            <p style="margin:10px 0 0;color:#68708a;font-size:12px;line-height:1.5;">Contact lens details, availability and suitability should be confirmed with an eye-care professional before ordering.</p>
+        </section>
+
         <div class="filters">
             <select id="filterCat" onchange="renderProducts()">
                 <option value="All">All Categories</option>
@@ -763,6 +789,8 @@ footer,.store-footer{border-radius:14px}
                 <option value="Reading Power">📖 Reading Power</option>
                 <option value="Sunglasses">🕶 Sunglasses</option>
                 <option value="Computer Glasses">💻 Computer Glasses</option>
+                <option value="Contact Lenses - Clear">💧 Contact Lenses - Clear</option>
+                <option value="Lens Solution">🧴 Lens Solution</option>
             </select>
             <select id="filterType" onchange="renderProducts()">
                 <option value="All">All Frame Styles</option>
@@ -879,6 +907,14 @@ footer,.store-footer{border-radius:14px}
               <input type="file" id="eyePowerPhoto" accept="image/jpeg,image/png,image/webp">
               <p id="eyePowerPhotoStatus" role="status" style="font-size:12px;"></p>
             </div>
+            <div id="contactLensPowerBox" class="form-group" style="display:none;padding:12px;border:1px solid #99d5e8;border-radius:12px;background:#f0fbff;margin:10px 0;">
+                <strong style="display:block;color:#075985;margin-bottom:6px;">Bausch + Lomb iConnect — Contact Lens Power</strong>
+                <p style="font-size:12px;color:#334155;margin:0 0 9px;">अपने मौजूदा contact-lens prescription के अनुसार दोनों आंखों की SPH power चुनें। उपलब्ध विकल्प −1.00 से −9.00 तक हैं। सही fitting और power eye-care professional से confirm करें।</p>
+                <div class="row-2">
+                    <div class="form-group"><label for="contactRightPower">Right Eye (OD) SPH *</label><select id="contactRightPower"><option value="">Select power</option></select></div>
+                    <div class="form-group"><label for="contactLeftPower">Left Eye (OS) SPH *</label><select id="contactLeftPower"><option value="">Select power</option></select></div>
+                </div>
+            </div>
             <!-- EYE POWER TABLE -->
             <div id="eyePowerBox" class="power-box">
                 <label style="color:#1e3a8a; font-weight:700; font-size:13px;">3. Enter Your Eye Prescription (Prescription Lenses Only):</label>
@@ -981,17 +1017,17 @@ footer,.store-footer{border-radius:14px}
         <div class="modal-content our-promise-content" style="max-width:480px;">
             <button class="close-btn" aria-label="Close Our Promise" onclick="closeModal('ourPromiseModal')">✕</button>
             <h2 id="ourPromiseTitle" style="margin:0 42px 8px 0;color:#123b2b;">🤝 Our Promise</h2>
-            <p style="margin:0 0 15px;color:#64748b;font-size:13px;">Quality eyewear, helpful service, and support you can count on.</p>
-            <div class="promise-detail"><span>👁️</span><div><b>Free Eye Testing</b><small>Eye testing service, subject to availability.</small></div></div>
-            <div class="promise-detail"><span>🛠️</span><div><b>Lifetime Free Repairing</b><small>Lifetime free basic frame repairs. Service conditions apply.</small></div></div>
-            <div class="promise-detail"><span>🚚</span><div><b>All India Delivery</b><small>Delivery available across India.</small></div></div>
-            <div class="promise-detail"><span>💬</span><div><b>Customer Support</b><small>Contact us for frame, lens, and order assistance.</small></div></div>
+            <p style="margin:0 0 15px;color:#64748b;font-size:13px;">Raj Optical Kota — आपकी आंखों और आपके भरोसे की देखभाल।</p>
+            <div class="promise-detail"><span>👁️</span><div><b>Free Eye Testing</b><small>आंखों की जांच की सुविधा।</small></div></div>
+            <div class="promise-detail"><span>🛠️</span><div><b>Lifetime Free Repairing</b><small>चश्मे की बेसिक रिपेयरिंग पर आजीवन मुफ्त सेवा।</small></div></div>
+            <div class="promise-detail"><span>🚚</span><div><b>All India Delivery</b><small>भारतभर में डिलीवरी की सुविधा।</small></div></div>
+            <div class="promise-detail"><span>💬</span><div><b>Customer Support</b><small>फ्रेम, लेंस और ऑर्डर में सहायता के लिए हमसे संपर्क करें।</small></div></div>
             <div style="margin-top:14px;padding:12px;border-radius:10px;background:#f0fdf4;text-align:center;">
                 <b style="color:#14532d;">RAJ OPTICAL KOTA</b>
                 <p style="margin:4px 0;font-size:12px;color:#475569;">A-111, Kishorpura, Kota, Rajasthan</p>
                 <a href="tel:7742280636" style="font-weight:700;color:#166534;">📞 7742280636</a>
             </div>
-            <p style="font-size:11px;color:#64748b;margin:10px 0 0;">Please confirm service availability and repair coverage with the store.</p>
+            <p style="font-size:11px;color:#64748b;margin:10px 0 0;">Eye testing और repair service की उपलब्धता/सेवा-सीमा स्टोर से पुष्टि करें।</p>
         </div>
     </div>
 
@@ -1062,7 +1098,7 @@ footer,.store-footer{border-radius:14px}
                 <div class="form-group"><label>Frame Colour *</label><input id="editFrameColor" type="text"></div>
                 <div class="form-group"><label>Offer Price (₹) *</label><input id="editFramePrice" type="number" min="0"></div>
                 <div class="form-group"><label>MRP (₹)</label><input id="editFrameMrp" type="number" min="0"></div>
-                <div class="form-group"><label>Category</label><select id="editFrameCat"><option>Men</option><option>Women</option><option>Kids</option><option>Unisex</option><option>Reading Power</option><option>Sunglasses</option><option>Computer Glasses</option></select></div>
+                <div class="form-group"><label>Category</label><select id="editFrameCat"><option>Men</option><option>Women</option><option>Kids</option><option>Unisex</option><option>Reading Power</option><option>Sunglasses</option><option>Computer Glasses</option><option>Contact Lenses - Clear</option><option>Lens Solution</option></select></div>
                 <div class="form-group"><label>Size</label><select id="editFrameSize"><option>Small</option><option>Medium</option><option>Large</option></select></div>
             </div>
             <div class="form-group"><label>Frame Type</label><select id="editFrameType"><option>Full Frame</option><option>Half Frame</option><option>Rimless</option><option>Unisex Frame</option><option>Supra Frame</option></select></div>
@@ -1093,10 +1129,10 @@ footer,.store-footer{border-radius:14px}
             </div>
 
             <div id="tabFrames" class="admin-section active">
-                <h3>Add a New Frame (Up to 5 HD Photos + Video)</h3><p class="meta">Ek hi product mein yahin se multiple colours add karein. Har colour ke liye maximum 5 photos aur alag price de sakte hain. Customer ko sirf ek product listing dikhegi; colour dot chunne par usi rang ke photos, price, try-on aur order details badlenge.</p>
+                <h3>Add Product (Frames, Contact Lenses &amp; Lens Solution)</h3><p class="meta">Contact lens listing ke liye Category mein “Contact Lenses - Clear” chunen. Product title mein brand/model, jaise Bausch + Lomb iConnect, likhen. Customer checkout par dono aankhon ki SPH power chun sakega. Ek hi product mein yahin se multiple colours add karein. Har colour ke liye maximum 5 photos aur alag price de sakte hain. Customer ko sirf ek product listing dikhegi; colour dot chunne par usi rang ke photos, price, try-on aur order details badlenge.</p>
                 <div class="row-2" style="margin-top:10px;">
-                    <div class="form-group"><label>Frame Model / Title *</label><input type="text" id="fModel" placeholder="e.g. ROK-2026-GLD"></div>
-                    <div class="form-group"><label>Category</label><select id="fCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Unisex">Unisex</option><option value="Reading Power">Reading Power</option><option value="Sunglasses">Sunglasses</option><option value="Computer Glasses">Computer Glasses</option></select></div>
+                    <div class="form-group"><label>Frame Model / Title *</label><input type="text" id="fModel" placeholder="e.g. Bausch + Lomb iConnect Monthly Disposable"></div>
+                    <div class="form-group"><label>Category</label><select id="fCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Unisex">Unisex</option><option value="Reading Power">Reading Power</option><option value="Sunglasses">Sunglasses</option><option value="Computer Glasses">Computer Glasses</option><option value="Contact Lenses - Clear">Contact Lenses - Clear</option><option value="Lens Solution">Lens Solution</option></select></div>
                 </div>
                 <div class="row-2">
                     <div class="form-group"><label>Offer Price (₹) *</label><input type="number" id="fPrice" placeholder="e.g. 999"></div>
@@ -1951,7 +1987,7 @@ footer,.store-footer{border-radius:14px}
                     // Preserve other brands while replacing outdated ZEISS entries with the supplied price lists.
                     await saveCatalogData('lenses');
                 }
-                status.innerText = failures ? 'Some data unavailable • Saved catalogue shown' : 'Cloud Connected ✓';
+                status.innerText = failures ? `Admin notice: ${failures} catalogue section(s) could not sync; cached products remain available.` : 'Cloud Connected ✓';
                 renderProducts();
                 await saveLocalCache();
             })().finally(() => { cloudLoadPromise = null; });
@@ -1977,18 +2013,26 @@ footer,.store-footer{border-radius:14px}
             const desired = Array.isArray(storeData[kind]) ? storeData[kind] : [];
             status.innerText = 'Saving products…';
             try {
-                const response = await fetch(url, {
-                    method: 'PUT',
-                    cache: 'no-store',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(desired)
-                });
-                const responseText = await response.text();
-                if (!response.ok) {
-                    throw new Error(`Firebase ${response.status}: ${responseText || response.statusText}`);
+                const payload = JSON.stringify(desired);
+                let response = null, lastError = null;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try {
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 45000);
+                        try {
+                            response = await fetch(url, { method: 'PUT', cache: 'no-store', signal: controller.signal,
+                                headers: { 'Content-Type': 'application/json' }, body: payload });
+                        } finally { clearTimeout(timeoutId); }
+                        if (response.ok) break;
+                        const detail = await response.text();
+                        throw new Error(`Firebase ${response.status}: ${detail || response.statusText}`);
+                    } catch (err) {
+                        lastError = err;
+                        if (attempt === 2 || (err && /^Firebase 4(00|01|03)/.test(err.message || ''))) throw err;
+                        await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+                    }
                 }
-                // Firebase omits null-valued properties in its response, so byte-for-byte
-                // JSON comparison incorrectly rejects successful updates.
+                if (!response || !response.ok) throw lastError || new Error('Cloud save did not complete.');
                 status.innerText = 'Cloud Saved ✓';
                 await saveLocalCache();
                 return true;
@@ -2166,6 +2210,8 @@ footer,.store-footer{border-radius:14px}
         // This prevents large base64 photo payloads from slowing every catalogue publish.
         async function uploadProductPhotoToStorage(file, frameId, photoIndex) {
             if (!file) return '';
+            if (!file.type || !file.type.startsWith('image/')) throw new Error(`Photo ${photoIndex}: please choose a JPG, PNG or WebP image.`);
+            if (!offerStorage || typeof offerStorage.ref !== 'function') throw new Error('Firebase Storage is not available. Refresh the page and try again.');
             const dataUrl = await compressImage(file);
             if (!dataUrl || !dataUrl.includes(',')) throw new Error('Unable to prepare product photo.');
             const safeId = String(frameId).replace(/[^a-zA-Z0-9_-]/g, '');
@@ -2174,9 +2220,13 @@ footer,.store-footer{border-radius:14px}
             const base64 = dataUrl.split(',')[1];
             const task = ref.putString(base64, 'base64', { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000,immutable' });
             const status = document.getElementById('syncStatusText');
-            await new Promise((resolve, reject) => task.on('state_changed', snap => {
-                if (status && snap.totalBytes) status.innerText = `Uploading product photos… ${Math.round(snap.bytesTransferred / snap.totalBytes * 100)}%`;
-            }, reject, resolve));
+            await new Promise((resolve, reject) => {
+                let settled = false;
+                const timeout = setTimeout(() => { if (!settled) { settled = true; try { task.cancel(); } catch (_) {} reject(new Error('Photo upload timed out. Check the internet connection and retry.')); } }, 120000);
+                task.on('state_changed', snap => {
+                    if (status && snap.totalBytes) status.innerText = `Uploading photo ${photoIndex}… ${Math.round(snap.bytesTransferred / snap.totalBytes * 100)}%`;
+                }, err => { if (!settled) { settled = true; clearTimeout(timeout); reject(err); } }, () => { if (!settled) { settled = true; clearTimeout(timeout); resolve(); } });
+            });
             return await ref.getDownloadURL();
         }
 
@@ -2629,6 +2679,21 @@ footer,.store-footer{border-radius:14px}
         document.addEventListener('keydown',e=>{const viewer=document.getElementById('productPhotoViewer');if(!viewer||!viewer.classList.contains('open'))return;if(e.key==='Escape')closeProductGallery();else if(e.key==='ArrowLeft')moveProductGallery(-1);else if(e.key==='ArrowRight')moveProductGallery(1);});
 
         const originalBuyModalContent=document.querySelector('#buyModal .modal-content').innerHTML;
+        function isContactLensProduct(product = selectedFrame) { return !!product && String(product.cat || '').toLowerCase() === 'contact lenses - clear'; }
+        function populateContactLensPowers() {
+            const options = ['<option value="">Select power</option>'];
+            for (let n = 4; n <= 36; n++) { const value = (n * 0.25).toFixed(2); options.push(`<option value="-${value}">-${value}</option>`); }
+            ['contactRightPower','contactLeftPower'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=options.join(''); });
+        }
+        function syncContactLensCheckout() {
+            const contact = isContactLensProduct();
+            const ids = ['buyFrameColorSelect','buyFrameColorCustom'];
+            ids.forEach(id => { const el=document.getElementById(id); if(el) el.closest('.form-group').style.display=contact?'none':''; });
+            const mode=document.querySelector('#buyModal .form-group:has(#modeFrameLens)'); if(mode) mode.style.display=contact?'none':'';
+            ['lensSelectBox','eyePowerUploadBox','eyePowerBox'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=contact?'none':'';});
+            const power=document.getElementById('contactLensPowerBox'); if(power) power.style.display=contact?'block':'none';
+            if(contact){ document.getElementById('selVision').value='Frame Only'; populateContactLensPowers(); document.getElementById('buyFrameTitle').innerText='Contact Lens Order'; document.getElementById('buyFrameDetails').innerText=`${selectedFrame.model} · Product price: ₹${selectedFrame.price}`; }
+        }
         function openBuyModal(frameId) {
             document.querySelector("#buyModal .modal-content").innerHTML=originalBuyModalContent;
             // A fresh product selection starts a fresh order form; previous successful submissions stay locked.
@@ -2652,6 +2717,7 @@ footer,.store-footer{border-radius:14px}
             document.getElementById('couponMsg').innerText = "";
             ['reSph', 'reCyl', 'reAxis', 'reAdd', 'leSph', 'leCyl', 'leAxis', 'leAdd'].forEach(id => document.getElementById(id).value = "");
 
+            syncContactLensCheckout();
             updateLensDropdown();
             openModal('buyModal');
         }
@@ -3212,7 +3278,8 @@ footer,.store-footer{border-radius:14px}
   const payMethod = document.getElementById('payMethod').value;
   if (!selectedFrame) return alert('Please select a product again.');
   if (!name || !phone || !address) return alert('Please enter your name, mobile number and delivery address.');
-  if (document.getElementById('selVision').value !== 'Frame Only' && !getBillDetails().lens) {
+  if (isContactLensProduct() && (!document.getElementById('contactRightPower').value || !document.getElementById('contactLeftPower').value)) return alert('Please select SPH power for both eyes as written on your current contact-lens prescription.');
+  if (!isContactLensProduct() && document.getElementById('selVision').value !== 'Frame Only' && !getBillDetails().lens) {
     return alert('No lens is available for this vision type. Please choose another type or contact the store.');
   }
 
@@ -3223,13 +3290,14 @@ footer,.store-footer{border-radius:14px}
   const photoInput = document.getElementById('eyePowerPhoto');
   const vision = document.getElementById('selVision').value;
   const photoFile = ['Zero Power','Frame Only'].includes(vision) ? null : photoInput.files[0];
-  const power = photoFile ? 'Eye power photo attached' : getFormattedPower();
+  const contactLens = isContactLensProduct();
+  const power = contactLens ? `Contact Lens SPH — OD: ${document.getElementById('contactRightPower').value}, OS: ${document.getElementById('contactLeftPower').value}` : (photoFile ? 'Eye power photo attached' : getFormattedPower());
   const couponText = isCouponApplied ? `RAJ200 (-₹${discount})` : 'None';
   const order = {
     orderId: 'ROK' + Math.floor(100000 + Math.random() * 900000),
     date: new Date().toLocaleDateString('hi-IN'),
     frame: `${selectedFrame.model} (${typedBuyFrameColor || selectedFrame.color}, ${selectedFrame.size || 'Medium'})`,
-    lens: lens ? `${lens.brand} - ${lens.vision} (Index ${lens.index || 'Not specified'}; ${lens.feature})` : 'Frame Only (No Lenses)',
+    lens: contactLens ? 'Bausch + Lomb iConnect Clear Contact Lenses' : (lens ? `${lens.brand} - ${lens.vision} (Index ${lens.index || 'Not specified'}; ${lens.feature})` : 'Frame Only (No Lenses)'),
     power, customer: `${name} (${phone})`, phone: phone, age, address,
     payment: payMethod, utr: '',
     paymentStatus: payMethod === 'UPI Online' ? 'Pending Verification' : 'COD',
@@ -3517,7 +3585,14 @@ async function renderCustomerOrders() {
                     const v = variants[i];
                     btn.innerText = `⏳ Preparing ${v.color} photos (${i+1}/${variants.length})…`;
                     const productId = `${Date.now()}-${i}-${Math.random().toString(36).slice(2,7)}`;
-                    const photos = (await Promise.all(v.files.slice(0,5).map((file, photoIndex) => uploadProductPhotoToStorage(file, productId, photoIndex + 1)))).filter(Boolean);
+                    const photos = [];
+                    const photoFiles = v.files.slice(0, 5);
+                    for (let photoIndex = 0; photoIndex < photoFiles.length; photoIndex++) {
+                        btn.innerText = `☁️ Uploading ${v.color} photo ${photoIndex + 1}/${photoFiles.length}…`;
+                        const photoUrl = await uploadProductPhotoToStorage(photoFiles[photoIndex], productId, photoIndex + 1);
+                        if (photoUrl) photos.push(photoUrl);
+                    }
+                    if (!photos.length) throw new Error(`No photos were uploaded for ${v.color}. Please choose a clear product photo and retry.`);
                     let video = '', videoPath = '';
                     if (i===0 && vidFile) {
                         btn.innerText = '☁️ Uploading product video…';
@@ -4302,8 +4377,21 @@ async function renderCustomerOrders() {
             if (grid) grid.scrollIntoView({behavior:'smooth', block:'start'});
         }
 
-        function openModal(id) { document.getElementById(id).style.display = 'block'; }
-        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        // Shopper-safe global error handling: no technical dialogs or stack traces are shown to customers.
+        window.addEventListener('error', event => {
+            console.error('Store runtime error:', event.error || event.message);
+            const status = document.getElementById('syncStatusText');
+            if (status && document.body.classList.contains('admin-mode')) status.innerText = 'Admin notice: a store component reported an error. Check browser console for details.';
+        });
+        window.addEventListener('unhandledrejection', event => {
+            console.error('Store background task failed:', event.reason);
+            const status = document.getElementById('syncStatusText');
+            if (status && document.body.classList.contains('admin-mode')) status.innerText = 'Admin notice: a background sync task failed. Check connection and retry.';
+        });
+
+        function openModal(id) { document.getElementById(id).style.display = 'block'; if (id === 'adminModal') document.body.classList.add('admin-mode'); }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; if (id === 'adminModal') document.body.classList.remove('admin-mode'); }
 // लेंसकार्ट जैसा 3D Head-Turn + लाइव 360° चारों तरफ घूमने वाला व्यू कोड
 // एडमिन पैनल में 1-क्लिक HD स्लो-मोशन 360° शोकेस (बिना डाउनलोड)
 (function addAdmin3DVideoButton() {
