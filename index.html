@@ -762,21 +762,19 @@ footer,.store-footer{border-radius:14px}
             </div>
         </section>
 
-        <section id="contactLensCategories" style="margin:22px 0 18px;">
-            <h2 style="margin:0 0 14px;font-size:clamp(21px,4vw,28px);color:#08083d;">Contact Lenses &amp; Lens Solution</h2>
-            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
-                <button type="button" onclick="setShopCategory('cat','Contact Lenses - Clear')" style="border:0;background:transparent;padding:0;text-align:center;color:#34345f;cursor:pointer;">
-                    <span style="display:flex;align-items:center;justify-content:center;aspect-ratio:1;background:#f7f8fc;border:1px solid #e8eaf2;border-radius:16px;font-size:clamp(32px,7vw,54px);">💧</span>
-                    <b style="display:block;margin-top:8px;font-size:14px;">Clear</b>
+        <section id="contactLensCategories" aria-label="Contact lens and solution categories" style="margin:14px 0 16px;">
+            <h2 style="margin:0 0 9px;font-size:17px;font-weight:750;color:#101744;">Contact Lens &amp; Care</h2>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:520px;">
+                <button type="button" onclick="setShopCategory('cat','Contact Lenses - Clear')" style="display:flex;align-items:center;gap:10px;min-height:68px;border:1px solid #cce9e8;background:linear-gradient(135deg,#effcfb,#e1f5f4);padding:10px 12px;border-radius:13px;text-align:left;color:#123d4b;cursor:pointer;box-shadow:0 2px 7px rgba(14,116,124,.07);">
+                    <span aria-hidden="true" style="width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:#c9f0ed;font-size:23px;">💧</span>
+                    <span style="min-width:0;"><b style="display:block;font-size:13px;line-height:1.25;">Clear Contact Lenses</b><small style="display:block;margin-top:3px;font-size:10px;color:#52717a;">Shop lenses</small></span>
                 </button>
-
-                <button type="button" onclick="setShopCategory('cat','Lens Solution')" style="border:0;background:transparent;padding:0;text-align:center;color:#34345f;cursor:pointer;">
-                    <span style="display:flex;align-items:center;justify-content:center;aspect-ratio:1;background:#f7f8fc;border:1px solid #e8eaf2;border-radius:16px;font-size:clamp(32px,7vw,54px);">🧴</span>
-                    <b style="display:block;margin-top:8px;font-size:14px;">Solution</b>
+                <button type="button" onclick="setShopCategory('cat','Lens Solution')" style="display:flex;align-items:center;gap:10px;min-height:68px;border:1px solid #d9d5f5;background:linear-gradient(135deg,#f5f3ff,#eae7ff);padding:10px 12px;border-radius:13px;text-align:left;color:#29245e;cursor:pointer;box-shadow:0 2px 7px rgba(78,65,160,.07);">
+                    <span aria-hidden="true" style="width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:#ded9ff;font-size:23px;">🧴</span>
+                    <span style="min-width:0;"><b style="display:block;font-size:13px;line-height:1.25;">Lens Solution</b><small style="display:block;margin-top:3px;font-size:10px;color:#68628c;">Lens care</small></span>
                 </button>
-
             </div>
-            <p style="margin:10px 0 0;color:#68708a;font-size:12px;line-height:1.5;">Contact lens details, availability and suitability should be confirmed with an eye-care professional before ordering.</p>
+            <p style="margin:7px 0 0;color:#68708a;font-size:10px;line-height:1.4;">Contact lens suitability and prescription should be confirmed with an eye-care professional.</p>
         </section>
 
         <div class="filters">
